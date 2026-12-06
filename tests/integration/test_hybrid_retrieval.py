@@ -29,8 +29,9 @@ pytestmark = pytest.mark.integration
 TENANT = UUID("00000000-0000-0000-0000-0000000000c1")
 
 _TRUNCATE = """
-TRUNCATE impact_alerts, outbox_events, canonical_edges, document_chunks, documents,
-         canonical_entity_aliases, canonical_entities, tool_audit_log
+TRUNCATE decision_requests, impact_alerts, outbox_events, canonical_edges,
+         document_chunks, documents, canonical_entity_aliases, canonical_entities,
+         tool_audit_log
 RESTART IDENTITY CASCADE
 """
 
@@ -150,9 +151,10 @@ def test_hybrid_search_links_entities_and_fuses_paths(
     names = {node.canonical_name for node in context.linked_entities}
     assert "Alpha Service" in names
     assert context.items
-    assert any(item.kind == "chunk" for item in context.items)
-    assert any(item.kind == "path" for item in context.items)
+    assert any(item.source_type == "chunk" for item in context.items)
     assert all(item.score > 0 for item in context.items)
+    assert context.retrieval_mode == "HYBRID_GRAPH"
+    assert context.link_confidence > 0
     assert context.token_estimate <= settings.max_context_tokens
 
 
@@ -176,7 +178,7 @@ def test_tools_persist_alerts_and_audit(
 
     alert_args = {
         "target_id": linked,
-        "severity": "high",
+        "severity": "low",
         "summary": "policy drift detected",
         "idempotency_key_value": "integration-key-1",
         "tenant_id": TENANT,
@@ -197,6 +199,54 @@ def test_tools_persist_alerts_and_audit(
         ).fetchone()
     assert alerts is not None and alerts["c"] == 1
     assert audits is not None and audits["c"] >= 4
+
+
+def test_pending_decision_is_approved_and_becomes_alert(
+    settings: Settings, pool: Any, driver: Any, redis_client: redis.Redis
+) -> None:
+    ingest_and_project(settings, pool, driver)
+    service = build_tool_service(
+        settings=settings,
+        pool=pool,
+        driver=driver,
+        redis_client=redis_client,
+        embedder=FakeEmbeddingProvider(dims=settings.embedding_dims),
+    )
+
+    search = service.search_hybrid_context("Alpha Service", tenant_id=TENANT, caller_id="test")
+    linked = UUID(search["linked_entities"][0]["canonical_id"])
+
+    pending = service.create_impact_alert(
+        target_id=linked,
+        severity="medium",
+        summary="needs human review",
+        idempotency_key_value="integration-approval-1",
+        tenant_id=TENANT,
+        caller_id="test",
+    )
+
+    assert pending["status"] == "pending_approval"
+    approved = service.approve_decision(
+        tenant_id=TENANT,
+        decision_id=UUID(pending["decision_id"]),
+        action="approve",
+        approved_by="reviewer",
+    )
+    assert approved["status"] == "APPROVED"
+    assert approved["alert"]["summary"] == "needs human review"
+
+    with pool.connection() as conn:
+        alert = conn.execute(
+            "SELECT count(*) AS c FROM impact_alerts WHERE tenant_id = %s", (TENANT,)
+        ).fetchone()
+        decision = conn.execute(
+            "SELECT status, approved_by FROM decision_requests WHERE tenant_id = %s",
+            (TENANT,),
+        ).fetchone()
+    assert alert is not None and alert["c"] == 1
+    assert decision is not None
+    assert decision["status"] == "APPROVED"
+    assert decision["approved_by"] == "reviewer"
 
 
 def test_hybrid_search_is_tenant_scoped(settings: Settings, pool: Any, driver: Any) -> None:

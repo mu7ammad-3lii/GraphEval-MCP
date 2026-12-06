@@ -45,6 +45,20 @@ class PostgresVectorStore:
             rows = cur.fetchall()
         return [_chunk_from_row(row) for row in rows]
 
+    def fetch_by_ids(self, tenant_id: UUID, chunk_ids: list[UUID]) -> list[ChunkHit]:
+        """Fetch chunks by id for a targeted re-retrieval loop."""
+        if not chunk_ids:
+            return []
+        query = (
+            "SELECT chunk_id, document_id, doc_version, content, metadata, "
+            "0.0 AS similarity "
+            "FROM document_chunks WHERE tenant_id = %s AND chunk_id = ANY(%s)"
+        )
+        with self._pool.connection() as conn, conn.cursor() as cur:
+            cur.execute(query, (tenant_id, chunk_ids))
+            rows = cur.fetchall()
+        return [_chunk_from_row(row) for row in rows]
+
 
 def _chunk_from_row(row: Any) -> ChunkHit:
     return ChunkHit(

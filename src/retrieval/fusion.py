@@ -8,18 +8,31 @@ from src.ingestion.chunking import count_tokens
 from src.retrieval.models import RetrievalItem
 
 
-def reciprocal_rank_fusion(rankings: Iterable[Sequence[str]], *, k: int = 60) -> dict[str, float]:
-    """Fuse several ranked id lists using ``1 / (k + rank)``.
+def reciprocal_rank_fusion(
+    rankings: Iterable[Sequence[str]],
+    *,
+    k: int = 60,
+    weights: Sequence[float] | None = None,
+) -> dict[str, float]:
+    """Fuse several ranked id lists using weight-adjusted RRF.
 
-    Items absent from a ranking contribute nothing for that path, which is the
-    standard RRF behaviour. Returns a mapping of item id to fused score.
+    ``weights`` aligns with ``rankings``; ``alpha`` for the graph path and
+    ``1 - alpha`` for the vector path implement the graph trust weight. Items
+    absent from a ranking contribute nothing for that path.
     """
     if k <= 0:
         raise ValueError("k must be positive")
+    ranking_list = list(rankings)
+    if weights is None:
+        weight_list = [1.0] * len(ranking_list)
+    else:
+        weight_list = list(weights)
+        if len(weight_list) != len(ranking_list):
+            raise ValueError("weights must align with rankings")
     scores: dict[str, float] = {}
-    for ranking in rankings:
+    for weight, ranking in zip(weight_list, ranking_list, strict=True):
         for rank, item_id in enumerate(ranking, start=1):
-            scores[item_id] = scores.get(item_id, 0.0) + 1.0 / (k + rank)
+            scores[item_id] = scores.get(item_id, 0.0) + weight / (k + rank)
     return scores
 
 

@@ -16,6 +16,7 @@ from src.config import Settings
 from src.ingestion.models import CanonicalEntity, EntityMatch
 from src.ingestion.normalization import normalize_name
 from src.providers.base import EmbeddingProvider
+from src.retrieval.models import LinkResult
 
 
 class EntityDirectory(Protocol):
@@ -42,6 +43,45 @@ class QueryEntityLinker:
         self._embedder = embedder
         self._link_threshold = settings.link_threshold
 
+    def link_query(
+        self,
+        directory: EntityDirectory,
+        *,
+        tenant_id: UUID,
+        query: str,
+        limit: int = 10,
+        embedding: list[float] | None = None,
+    ) -> LinkResult:
+        normalized = normalize_name(query)
+        if not normalized:
+            return LinkResult(entities=(), confidence=0.0, method="none")
+
+        exact = directory.find_by_text(tenant_id, normalized, limit=limit)
+        if exact:
+            return LinkResult(
+                entities=tuple(_dedupe(exact)[:limit]),
+                confidence=1.0,
+                method="exact",
+            )
+
+        vector = embedding if embedding is not None else self._embedder.embed([query])[0]
+        matches = directory.nearest(
+            tenant_id,
+            vector,
+            min_similarity=self._link_threshold,
+            limit=limit,
+        )
+        if not matches:
+            return LinkResult(entities=(), confidence=0.0, method="none")
+
+        confidence = max(match.similarity for match in matches)
+        entities = _dedupe([match.entity for match in matches])[:limit]
+        return LinkResult(
+            entities=tuple(entities),
+            confidence=max(0.0, min(1.0, confidence)),
+            method="ann",
+        )
+
     def link(
         self,
         directory: EntityDirectory,
@@ -50,22 +90,9 @@ class QueryEntityLinker:
         query: str,
         limit: int = 10,
     ) -> list[CanonicalEntity]:
-        normalized = normalize_name(query)
-        if not normalized:
-            return []
-
-        exact = directory.find_by_text(tenant_id, normalized, limit=limit)
-        if exact:
-            return _dedupe(exact)[:limit]
-
-        embedding = self._embedder.embed([query])[0]
-        matches = directory.nearest(
-            tenant_id,
-            embedding,
-            min_similarity=self._link_threshold,
-            limit=limit,
+        return list(
+            self.link_query(directory, tenant_id=tenant_id, query=query, limit=limit).entities
         )
-        return _dedupe([match.entity for match in matches])[:limit]
 
 
 def _dedupe(entities: list[CanonicalEntity]) -> list[CanonicalEntity]:

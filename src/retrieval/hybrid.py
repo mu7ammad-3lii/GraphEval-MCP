@@ -1,7 +1,8 @@
-"""Hybrid GraphRAG retrieval: pgvector + Neo4j fused with RRF."""
+"""Hybrid GraphRAG retrieval: pgvector + Neo4j fused with weighted RRF."""
 
 from __future__ import annotations
 
+from dataclasses import replace
 from uuid import UUID
 
 from src.config import Settings
@@ -10,12 +11,15 @@ from src.retrieval.entity_linker import EntityDirectory, QueryEntityLinker
 from src.retrieval.fusion import order_by_fusion, pack_within_budget, reciprocal_rank_fusion
 from src.retrieval.graph_store import Neo4jGraphStore
 from src.retrieval.models import (
+    EvidenceItem,
     GraphNode,
     GraphPath,
     HybridContext,
+    LinkResult,
     RetrievalItem,
 )
 from src.retrieval.vector_store import PostgresVectorStore
+from src.telemetry.otel import query_attributes, span
 
 
 class HybridRetriever:
@@ -38,6 +42,52 @@ class HybridRetriever:
         self._embedder = embedder
         self._settings = settings
 
+    def link(self, tenant_id: UUID, query: str) -> LinkResult:
+        with span("retrieval.link_entities", attributes={"tenant.id": str(tenant_id)}):
+            return self._linker.link_query(
+                self._directory,
+                tenant_id=tenant_id,
+                query=query,
+                limit=self._settings.retrieval_graph_limit,
+            )
+
+    def fetch_evidence(
+        self,
+        tenant_id: UUID,
+        *,
+        chunk_ids: list[UUID],
+        edge_ids: list[UUID],
+    ) -> tuple[EvidenceItem, ...]:
+        """Fetch cited chunks/edges for one targeted re-retrieval pass."""
+        items: dict[str, EvidenceItem] = {}
+        for chunk in self._vector_store.fetch_by_ids(tenant_id, chunk_ids):
+            item_id = f"chunk:{chunk.chunk_id}"
+            items[item_id] = EvidenceItem(
+                evidence_id=item_id,
+                source_type="chunk",
+                text=chunk.content,
+                score=chunk.similarity,
+                chunk_ids=(chunk.chunk_id,),
+                metadata=chunk.metadata,
+            )
+        for path in self._graph_store.paths_by_edge_ids(tenant_id, edge_ids):
+            item_id = f"path:{path.path_id}"
+            items[item_id] = EvidenceItem(
+                evidence_id=item_id,
+                source_type="edge",
+                text=path.serialize(),
+                score=0.0,
+                node_ids=tuple(node.canonical_id for node in path.nodes),
+                chunk_ids=tuple(
+                    edge.evidence_chunk_id
+                    for edge in path.edges
+                    if edge.evidence_chunk_id is not None
+                ),
+                edge_ids=tuple(edge.edge_id for edge in path.edges if edge.edge_id is not None),
+                metadata={"path_id": path.path_id},
+            )
+        return tuple(items.values())
+
     def search(
         self,
         tenant_id: UUID,
@@ -45,26 +95,47 @@ class HybridRetriever:
         *,
         hops: int | None = None,
         top_k: int | None = None,
+        vector_only: bool = False,
+        alpha: float | None = None,
+        linked: LinkResult | None = None,
     ) -> HybridContext:
         depth = hops if hops is not None else self._settings.retrieval_default_hops
+        if depth > self._settings.retrieval_max_hops:
+            raise ValueError(f"hops must be <= {self._settings.retrieval_max_hops}")
         k = top_k if top_k is not None else self._settings.retrieval_vector_top_k
+        trust = self._settings.graph_fusion_weight if alpha is None else max(0.1, min(0.9, alpha))
 
-        linked = self._linker.link(
-            self._directory,
-            tenant_id=tenant_id,
-            query=query,
-            limit=self._settings.retrieval_graph_limit,
-        )
         embedding = self._embedder.embed([query])[0]
-        chunks = self._vector_store.search(tenant_id, embedding, top_k=k)
-        paths = self._graph_store.subgraph(
-            tenant_id,
-            [entity.canonical_id for entity in linked],
-            hops=depth,
-            limit=self._settings.retrieval_graph_limit,
-        )
+        link_result = linked or self.link(tenant_id, query)
+
+        with span(
+            "retrieval.vector",
+            attributes={"tenant.id": str(tenant_id), "retrieval.top_k": k},
+        ):
+            chunks = self._vector_store.search(tenant_id, embedding, top_k=k)
+
+        paths: list[GraphPath] = []
+        if not vector_only and link_result.entities:
+            with span(
+                "retrieval.neo4j",
+                attributes={
+                    "tenant.id": str(tenant_id),
+                    "retrieval.hops": depth,
+                    "retrieval.entities": len(link_result.entities),
+                },
+            ):
+                paths = self._graph_store.subgraph(
+                    tenant_id,
+                    [entity.canonical_id for entity in link_result.entities],
+                    hops=depth,
+                    limit=self._settings.retrieval_graph_limit,
+                )
+
+        top_chunk_ids = {chunk.chunk_id for chunk in chunks[:3]}
+        paths = [path for path in paths if not _overlaps_evidence(path, top_chunk_ids)]
 
         items: dict[str, RetrievalItem] = {}
+        evidence: dict[str, EvidenceItem] = {}
         for chunk in chunks:
             item_id = f"chunk:{chunk.chunk_id}"
             items[item_id] = RetrievalItem(
@@ -80,6 +151,15 @@ class HybridRetriever:
                     "metadata": chunk.metadata,
                 },
             )
+            evidence[item_id] = EvidenceItem(
+                evidence_id=item_id,
+                source_type="chunk",
+                text=chunk.content,
+                score=chunk.similarity,
+                chunk_ids=(chunk.chunk_id,),
+                metadata=chunk.metadata,
+            )
+
         for path in paths:
             item_id = f"path:{path.path_id}"
             items[item_id] = RetrievalItem(
@@ -89,10 +169,29 @@ class HybridRetriever:
                 score=0.0,
                 source=_path_source(path),
             )
+            evidence[item_id] = EvidenceItem(
+                evidence_id=item_id,
+                source_type="edge",
+                text=path.serialize(),
+                score=0.0,
+                node_ids=tuple(node.canonical_id for node in path.nodes),
+                chunk_ids=tuple(
+                    edge.evidence_chunk_id
+                    for edge in path.edges
+                    if edge.evidence_chunk_id is not None
+                ),
+                edge_ids=tuple(edge.edge_id for edge in path.edges if edge.edge_id is not None),
+                metadata={"path_id": path.path_id},
+            )
 
         vector_ranking = [f"chunk:{chunk.chunk_id}" for chunk in chunks]
         graph_ranking = [f"path:{path.path_id}" for path in paths]
-        scores = reciprocal_rank_fusion([vector_ranking, graph_ranking], k=self._settings.rrf_k)
+        with span("retrieval.rrf", attributes={"rrf.k": self._settings.rrf_k}):
+            scores = reciprocal_rank_fusion(
+                [vector_ranking, graph_ranking],
+                k=self._settings.rrf_k,
+                weights=[1.0 - trust, trust],
+            )
         ordered = order_by_fusion(items, scores)
         scored = [_with_score(item, scores[item.item_id]) for item in ordered]
 
@@ -101,6 +200,9 @@ class HybridRetriever:
             max_tokens=self._settings.max_context_tokens,
             encoding_name=self._settings.tokenizer_encoding,
         )
+        kept_evidence = tuple(
+            replace(evidence[item.item_id], score=scores[item.item_id]) for item in kept
+        )
 
         linked_nodes = tuple(
             GraphNode(
@@ -108,25 +210,40 @@ class HybridRetriever:
                 entity_type=entity.entity_type,
                 canonical_name=entity.canonical_name,
             )
-            for entity in linked
+            for entity in link_result.entities
         )
+        retrieval_mode = "VECTOR_ONLY" if vector_only else "HYBRID_GRAPH"
+        with span(
+            "retrieval.context",
+            attributes={
+                **query_attributes(query),
+                "retrieval.mode": retrieval_mode,
+                "retrieval.items": len(kept_evidence),
+                "retrieval.tokens": used,
+            },
+        ):
+            pass
         return HybridContext(
             query=query,
-            items=tuple(kept),
+            items=kept_evidence,
             linked_entities=linked_nodes,
             token_estimate=used,
             truncated=truncated,
+            link_confidence=link_result.confidence,
+            retrieval_mode=retrieval_mode,
         )
 
 
-def _with_score(item: RetrievalItem, score: float) -> RetrievalItem:
-    return RetrievalItem(
-        item_id=item.item_id,
-        kind=item.kind,
-        text=item.text,
-        score=score,
-        source=item.source,
+def _overlaps_evidence(path: GraphPath, chunk_ids: set[UUID]) -> bool:
+    return any(
+        edge.evidence_chunk_id in chunk_ids
+        for edge in path.edges
+        if edge.evidence_chunk_id is not None
     )
+
+
+def _with_score(item: RetrievalItem, score: float) -> RetrievalItem:
+    return replace(item, score=score)
 
 
 def _path_source(path: GraphPath) -> dict[str, object]:

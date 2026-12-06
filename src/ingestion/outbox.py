@@ -50,6 +50,7 @@ def edge_event(edge: EdgeRecord) -> OutboxEvent:
             "source_id": str(edge.source_id),
             "target_id": str(edge.target_id),
             "relation_type": edge.relation_type,
+            "evidence_chunk_id": str(edge.evidence_chunk_id),
             "weight": edge.weight,
             "properties": edge.properties,
         },

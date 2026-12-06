@@ -9,11 +9,14 @@ targets the core weakness of plain vector RAG: dense embeddings are good at
 local semantic similarity but fail at **multi-hop dependency queries** across
 interconnected records.
 
-> **Status:** Phases 1–2 are implemented: the v3 schema, transactional
+> **Status:** Phases 1–3 are implemented: the v3 schema, transactional
 > ingestion, two-stage entity resolution, versioned chunking, outbox → Neo4j
-> projection, bounded hybrid retrieval with RRF, and an MCP server with strict
-> validation, Redis idempotency and rate limiting. Decision governance, the
-> LangGraph agent and the eval suite land in later phases.
+> projection, bounded hybrid retrieval with weighted RRF, an MCP server with
+> Lua-backed idempotency/rate limiting, a local decision-governance engine with
+> a persisted human-approval workflow, a bounded LangGraph agent with
+> deterministic citation verification, FastAPI `/v1` endpoints, and
+> OpenTelemetry tracing with PII redaction and cost accounting. The seeded
+> offline eval gate and live benchmark are Phase 4.
 
 ## Architecture
 
@@ -62,17 +65,29 @@ src/
 │   ├── entity_linker.py      # deterministic query → canonical entities
 │   ├── entity_directory.py   # exact + ANN entity lookups
 │   ├── vector_store.py       # latest-version pgvector chunk search
-│   ├── graph_store.py        # bounded, parameterized Cypher traversals
-│   ├── fusion.py             # reciprocal rank fusion + token budgeting
-│   └── hybrid.py             # fused, cited context window
+│   ├── graph_store.py        # bounded, cycle-free Cypher traversals
+│   ├── fusion.py             # weighted reciprocal rank fusion + budgeting
+│   └── hybrid.py             # vector-only/hybrid fused, cited context
+├── agent/
+│   ├── decision.py           # local calibrated policy + remote adapter
+│   ├── llm.py                # OpenAI/OpenRouter synthesis providers
+│   └── graph.py              # bounded LangGraph agent + citation verifier
+├── telemetry/
+│   ├── otel.py               # spans, PII redaction, token usage
+│   └── pricing.py            # per-model USD cost estimates
 ├── guards/
-│   ├── idempotency.py        # atomic SET NX EX + response replay
-│   └── rate_limit.py         # per caller/tool fixed-window limiter
-└── mcp_server/
-    ├── tools.py              # strict input models + guarded tool service
-    └── server.py             # FastMCP (mcp 2.x MCPServer) entrypoint
-migrations/                   # Alembic v3 schema + impact alerts
+│   ├── idempotency.py        # Lua state machine + response replay (409/422)
+│   └── rate_limit.py         # Lua sliding-window limiter
+├── api/
+│   ├── schemas.py            # ingest/query/decision request models
+│   └── main.py               # FastAPI /v1 endpoints + API-key auth
+├── mcp_server/
+│   ├── tools.py              # strict inputs + governed tool service
+│   ├── guards.py             # guard facade
+│   └── server.py             # MCPServer (stdio) + caller-token auth
+migrations/                   # Alembic schema incl. decision_requests
 infra/neo4j/init.cypher       # :OntologyNode constraint + read-only role
+models/                       # trained decision policy artifact (joblib)
 ```
 
 ### Entity resolution
@@ -100,24 +115,62 @@ exponential backoff (`next_retry_at`) before parking events as `DEAD_LETTER`.
 ### Hybrid retrieval & MCP tools
 
 `search_hybrid_context` links query entities, runs pgvector top-k chunk search
-and a bounded (1–4 hop) typed Cypher traversal, then fuses both rankings with
-RRF (`k=60`). The result is packed into the `MAX_CONTEXT_TOKENS` budget and
-returned with per-item provenance (`chunk_id` or a serialized dependency path).
+and a bounded (1–3 hop, cycle-free) typed Cypher traversal with an explicit read
+transaction timeout. Both rankings are fused with weighted RRF (`k=60`,
+`GRAPH_FUSION_WEIGHT`), paths whose evidence is already in the top chunks are
+deduplicated, and the result is packed into the `MAX_CONTEXT_TOKENS` budget with
+per-item provenance (`chunk_id`/`edge_id` or a serialized dependency path).
 
-The MCP server (`mcp` 2.x `MCPServer`, stdio) exposes three deterministic tools:
+Every tool call passes through the decision engine first:
 
 | Tool | Kind | Guardrails |
 | --- | --- | --- |
-| `search_hybrid_context(query, hops=2)` | read | validation, rate limit, audit |
-| `trace_downstream_impact(entity_id, max_depth=3)` | read | validation, rate limit, audit |
-| `create_impact_alert(target_id, severity, summary, idempotency_key)` | mutating | validation, rate limit, Redis `SETNX` idempotency, DB unique key, audit |
+| `search_hybrid_context(query, hops=2)` | read | validation, decision routing, rate limit, audit |
+| `trace_downstream_impact(entity_id, max_depth=3)` | read | validation, decision routing, rate limit, audit |
+| `create_impact_alert(target_id, severity, summary, idempotency_key)` | mutating | validation, decision governance, Lua idempotency (409/422), rate limit, audit |
 
-Embeddings/params are parameterized; the only interpolated Cypher fragment is a
-validated integer hop count. Mutating calls replay the original response for a
-repeated `idempotency_key` instead of creating a second alert.
+Mutating calls may be auto-approved, parked as a `PENDING` decision for human
+approval, or rejected as insufficient evidence. A repeated `idempotency_key`
+replays the original response instead of creating a second alert.
 
 ```bash
 uv run python -m src.mcp_server.server   # stdio MCP server
+```
+
+Set `MCP_CALLER_TOKEN` to require a token on every tool call (constant-time
+comparison); `MCP_CALLER_TENANT_ID` optionally pins all calls to one tenant.
+
+### Agent, governance & HTTP API
+
+`HybridAgent` is a LangGraph state machine capped at eight super-steps:
+`router → retrieve → synthesize → verify`, with at most one targeted
+`re_retrieve` for citations that were not in the retrieved evidence. The
+verifier is deterministic: only `[chunk:<uuid>]`/`[edge:<uuid>]` citations that
+appear in the evidence survive; unsupported claims are stripped and an
+uncertainty notice is appended.
+
+The decision engine uses deterministic policy bands (severity, link confidence,
+verifier state, retrieval score) with a small calibrated-model nudge, or can
+call a remote policy service (`DECISION_PROVIDER=remote`). LLM synthesis is
+pluggable: `fake` for CI, `openai` or `openrouter` for live use. Free OpenRouter
+models default to tolerant `json_text` structured output.
+
+FastAPI exposes the same pipeline over HTTP:
+
+| Endpoint | Purpose |
+| --- | --- |
+| `GET /health` | Postgres/Neo4j/Redis readiness |
+| `POST /v1/ingest` | Versioned ingestion (optionally project immediately) |
+| `POST /v1/query` | Agent query with verified citations and decision metadata |
+| `POST /v1/decisions/{id}/approve` | Approve/reject a pending mutation |
+
+When `API_KEY` is set, requests need `X-API-Key`. Tenants come from
+`X-Tenant-Id`; local development falls back to `DEFAULT_TENANT_ID`, while other
+environments return `400` if the header is missing.
+
+```bash
+make train-decision   # train models/decision_policy.joblib
+make api              # uvicorn src.api.main:app on :8000
 ```
 
 ## Quickstart
@@ -130,10 +183,18 @@ cp .env.example .env       # tweak credentials if needed
 make up                    # Neo4j 5, Postgres 16 + pgvector, Redis 7
 make migrate               # alembic upgrade head
 uv run python -m scripts.apply_neo4j_schema
+make train-decision        # deterministic synthetic policy model
 
 make test                  # unit tests, no services required
 make test-ci               # ruff + mypy + unit tests
+make test-integration      # live Postgres/Neo4j/Redis
+make api                   # FastAPI on :8000
+make mcp                   # stdio MCP server
 ```
+
+For live LLM synthesis set `LLM_PROVIDER=openrouter`, `OPENROUTER_API_KEY`, and
+optionally `LLM_MODEL` (default is a free Llama 3.3 70B model). CI and default
+local runs use `LLM_PROVIDER=fake`.
 
 > Upgrading from the pre-v3 Phase 1 schema? Run `make reset-db`
 > (`alembic downgrade base && alembic upgrade head`).
@@ -148,10 +209,10 @@ uv run python -m src.ingestion.projector
 
 | Command | Scope | Requires services |
 | --- | --- | --- |
-| `uv run pytest -m "not integration"` | ingestion, resolution, chunking, RRF, guards, tools (fakes) | no |
+| `uv run pytest -m "not integration"` | ingestion, resolution, chunking, RRF, guards, tools, decision engine, agent/verifier, telemetry, API | no |
 | `uv run ruff check ...` | lint | no |
 | `uv run mypy src` | strict typing | no |
-| `uv run pytest -m integration` | ingest → outbox → Neo4j, hybrid retrieval, idempotent alerts, tenant isolation | yes |
+| `uv run pytest -m integration` | ingest → outbox → Neo4j, hybrid retrieval, idempotent alerts, approval workflow, tenant isolation | yes |
 
 Integration tests run in CI against service containers (Postgres + pgvector,
 Neo4j 5, Redis 7). Because the suite exercises HNSW `vector(1536)` columns,
@@ -168,7 +229,8 @@ integration runs use the fake provider at 1536 dimensions.
 | `canonical_edges` | typed, directed relationships with `evidence_chunk_id` |
 | `outbox_events` | durable projection queue (`PENDING`/`SYNCED`/`DEAD_LETTER`) |
 | `impact_alerts` | idempotent alerts created by the mutating MCP tool |
-| `tool_audit_log` | immutable tool & decision audit trail |
+| `decision_requests` | pending/approved/rejected human-approval records |
+| `tool_audit_log` | immutable tool & decision audit trail (incl. retrieval mode) |
 
 Ontology: node labels `Entity`, `Component`, `Policy`, `Record`; edge types
 `DEPENDS_ON`, `GOVERNED_BY`, `CONTAINS`, `AFFECTS`. Ambiguous labels such as
@@ -180,6 +242,6 @@ Ontology: node labels `Entity`, `Component`, `Policy`, `Record`; edge types
       entity resolution, versioned chunking, outbox → Neo4j projector
 - [x] **Phase 2** — query entity linker, bounded hybrid retrieval (RRF), atomic
       idempotent MCP server
-- [ ] **Phase 3** — decision-governance layer, bounded LangGraph agent with
+- [x] **Phase 3** — decision-governance layer, bounded LangGraph agent with
       citation verification, FastAPI, OpenTelemetry
 - [ ] **Phase 4** — seeded offline eval gate + live benchmark, README results

@@ -78,6 +78,7 @@ def _edge_upsert(relation_type: str) -> str:
         "MATCH (b:OntologyNode {tenant_id: $tenant_id, canonical_id: $target_id}) "
         f"MERGE (a)-[r:{relation_type}]->(b) "
         "SET r.tenant_id = $tenant_id, r.edge_id = $edge_id, "
+        "r.evidence_chunk_id = $evidence_chunk_id, "
         "r.weight = $weight, r.properties_json = $properties_json"
     )
 
@@ -184,6 +185,7 @@ class Projector:
                     "source_id": payload["source_id"],
                     "target_id": payload["target_id"],
                     "edge_id": payload["edge_id"],
+                    "evidence_chunk_id": payload.get("evidence_chunk_id"),
                     "weight": payload.get("weight", 1.0),
                     "properties_json": json.dumps(payload.get("properties") or {}),
                 }

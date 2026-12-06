@@ -7,7 +7,11 @@ from dataclasses import dataclass, field
 from typing import Any, Literal
 from uuid import UUID
 
+from src.ingestion.models import CanonicalEntity
+
 RetrievalKind = Literal["chunk", "path"]
+EvidenceSource = Literal["chunk", "edge"]
+LinkMethod = Literal["exact", "ann", "none"]
 
 
 @dataclass(frozen=True, slots=True)
@@ -39,6 +43,8 @@ class GraphEdge:
     target_id: UUID
     relation_type: str
     weight: float = 1.0
+    evidence_chunk_id: UUID | None = None
+    edge_id: UUID | None = None
 
 
 @dataclass(frozen=True, slots=True)
@@ -69,7 +75,7 @@ class GraphPath:
 
 @dataclass(frozen=True, slots=True)
 class RetrievalItem:
-    """A fused context item with provenance."""
+    """A fused context item used internally by RRF and token packing."""
 
     item_id: str
     kind: RetrievalKind
@@ -77,14 +83,40 @@ class RetrievalItem:
     score: float
     source: dict[str, Any] = field(default_factory=dict)
 
+
+@dataclass(frozen=True, slots=True)
+class EvidenceItem:
+    """A normalized evidence unit with citation identifiers."""
+
+    evidence_id: str
+    source_type: EvidenceSource
+    text: str
+    score: float
+    node_ids: tuple[UUID, ...] = ()
+    chunk_ids: tuple[UUID, ...] = ()
+    edge_ids: tuple[UUID, ...] = ()
+    metadata: dict[str, Any] = field(default_factory=dict)
+
     def to_dict(self) -> dict[str, Any]:
         return {
-            "item_id": self.item_id,
-            "kind": self.kind,
+            "evidence_id": self.evidence_id,
+            "source_type": self.source_type,
             "text": self.text,
             "score": round(self.score, 6),
-            "source": self.source,
+            "node_ids": [str(item) for item in self.node_ids],
+            "chunk_ids": [str(item) for item in self.chunk_ids],
+            "edge_ids": [str(item) for item in self.edge_ids],
+            "metadata": self.metadata,
         }
+
+
+@dataclass(frozen=True, slots=True)
+class LinkResult:
+    """Entities resolved from a query, with the linking confidence."""
+
+    entities: tuple[CanonicalEntity, ...]
+    confidence: float
+    method: LinkMethod
 
 
 @dataclass(frozen=True, slots=True)
@@ -92,10 +124,12 @@ class HybridContext:
     """A token-budgeted, RRF-fused context window."""
 
     query: str
-    items: tuple[RetrievalItem, ...]
+    items: tuple[EvidenceItem, ...]
     linked_entities: tuple[GraphNode, ...]
     token_estimate: int
     truncated: bool
+    link_confidence: float = 0.0
+    retrieval_mode: str = "HYBRID_GRAPH"
 
     def to_dict(self) -> dict[str, Any]:
         return {
@@ -111,4 +145,6 @@ class HybridContext:
             "context": [item.to_dict() for item in self.items],
             "token_estimate": self.token_estimate,
             "truncated": self.truncated,
+            "link_confidence": round(self.link_confidence, 6),
+            "retrieval_mode": self.retrieval_mode,
         }

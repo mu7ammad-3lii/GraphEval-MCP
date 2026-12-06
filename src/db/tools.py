@@ -67,13 +67,15 @@ class PostgresToolRepository:
         risk_score: float,
         reason_codes: list[str],
         response_body: dict[str, Any],
+        retrieval_mode: str | None = None,
     ) -> None:
         with self._pool.connection() as conn, conn.cursor() as cur:
             cur.execute(
                 "INSERT INTO tool_audit_log "
                 "(audit_id, tenant_id, caller_id, tool_name, idempotency_key, "
-                "payload_hash, decision_outcome, risk_score, reason_codes, response_body) "
-                "VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s)",
+                "payload_hash, decision_outcome, risk_score, reason_codes, response_body, "
+                "retrieval_mode) "
+                "VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s)",
                 (
                     audit_id,
                     tenant_id,
@@ -85,6 +87,7 @@ class PostgresToolRepository:
                     risk_score,
                     Jsonb(reason_codes),
                     Jsonb(response_body),
+                    retrieval_mode,
                 ),
             )
 

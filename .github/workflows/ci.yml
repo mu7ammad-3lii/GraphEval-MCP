@@ -25,6 +25,9 @@ jobs:
       - name: Mypy
         run: uv run mypy src
       - name: Unit tests
+        env:
+          LLM_PROVIDER: fake
+          OTEL_ENABLED: "false"
         run: uv run pytest -m "not integration"
 
   integration:
@@ -74,6 +77,9 @@ jobs:
       NEO4J_DATABASE: neo4j
       REDIS_URL: redis://localhost:6379/0
       EMBEDDING_PROVIDER: fake
+      LLM_PROVIDER: fake
+      DECISION_PROVIDER: local
+      OTEL_ENABLED: "false"
     steps:
       - uses: actions/checkout@v4
       - uses: astral-sh/setup-uv@v5
@@ -85,5 +91,7 @@ jobs:
         run: uv run alembic upgrade head
       - name: Apply Neo4j schema
         run: uv run python -m scripts.apply_neo4j_schema
+      - name: Train decision policy
+        run: uv run python scripts/train_decision_policy.py
       - name: Integration tests
         run: uv run pytest -m integration

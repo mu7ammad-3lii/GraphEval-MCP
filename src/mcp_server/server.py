@@ -2,14 +2,18 @@
 
 from __future__ import annotations
 
+import hmac
 from typing import Any
 
 import redis
 from mcp.server.mcpserver import MCPServer
+from mcp.server.mcpserver.exceptions import ToolError
 from neo4j import Driver
 from psycopg_pool import ConnectionPool
 
+from src.agent.decision import DecisionProvider, build_decision_provider
 from src.config import Settings, get_settings
+from src.db.decisions import PostgresDecisionRepository
 from src.db.postgres import create_pool
 from src.db.tools import PostgresToolRepository
 from src.guards.idempotency import IdempotencyGuard
@@ -23,6 +27,7 @@ from src.retrieval.entity_linker import QueryEntityLinker
 from src.retrieval.graph_store import Neo4jGraphStore
 from src.retrieval.hybrid import HybridRetriever
 from src.retrieval.vector_store import PostgresVectorStore
+from src.telemetry.otel import setup_telemetry
 
 
 def build_tool_service(
@@ -32,12 +37,18 @@ def build_tool_service(
     driver: Driver,
     redis_client: Any,
     embedder: EmbeddingProvider | None = None,
+    decision: DecisionProvider | None = None,
 ) -> ToolService:
-    """Wire the retrieval + guard dependencies into a tool service."""
+    """Wire the retrieval, governance and guard dependencies into a tool service."""
     embedder = embedder or build_embedding_provider(settings)
+    graph_store = Neo4jGraphStore(
+        driver,
+        database=settings.neo4j_database,
+        timeout_seconds=settings.retrieval_graph_timeout_seconds,
+    )
     retriever = HybridRetriever(
         vector_store=PostgresVectorStore(pool),
-        graph_store=Neo4jGraphStore(driver, database=settings.neo4j_database),
+        graph_store=graph_store,
         linker=QueryEntityLinker(embedder=embedder, settings=settings),
         directory=PostgresEntityDirectory(pool),
         embedder=embedder,
@@ -45,8 +56,10 @@ def build_tool_service(
     )
     return ToolService(
         retriever=retriever,
-        graph_store=Neo4jGraphStore(driver, database=settings.neo4j_database),
+        graph_store=graph_store,
         tools_repo=PostgresToolRepository(pool),
+        decisions_repo=PostgresDecisionRepository(pool),
+        decision=decision or build_decision_provider(settings),
         idempotency=IdempotencyGuard(redis_client, ttl_seconds=settings.idempotency_ttl_seconds),
         limiter=RateLimiter(redis_client, limit=settings.tool_rate_limit_per_minute),
         settings=settings,
@@ -70,36 +83,54 @@ def build_server(
 
     server = MCPServer(
         name="grapheval-mcp",
-        version="0.2.0",
+        version="0.3.0",
         instructions=(
             "Hybrid GraphRAG over a tenant-scoped ontology. Read tools return "
-            "cited chunks and dependency paths; create_impact_alert is mutating "
-            "and requires a unique idempotency_key."
+            "cited evidence and dependency paths. create_impact_alert is governed "
+            "by the decision engine and may require human approval."
         ),
     )
-    tenant_id = settings.default_tenant_id
+    tenant_id = settings.mcp_caller_tenant_id or settings.default_tenant_id
+
+    def authenticate(caller_token: str | None) -> str:
+        expected = settings.mcp_caller_token
+        if expected is not None:
+            supplied = caller_token or ""
+            if not hmac.compare_digest(supplied, expected.get_secret_value()):
+                raise ToolError("invalid or missing caller token")
+        return settings.mcp_caller_id
 
     @server.tool(
         name="search_hybrid_context",
-        description="Hybrid pgvector + Neo4j retrieval fused with RRF (read-only).",
+        description="Hybrid pgvector + Neo4j retrieval fused with weighted RRF (read-only).",
     )
-    def search_hybrid_context(query: str, hops: int = 2) -> dict[str, Any]:
-        return service.search_hybrid_context(query, hops, tenant_id=tenant_id, caller_id="mcp")
+    def search_hybrid_context(
+        query: str,
+        hops: int = 2,
+        caller_token: str | None = None,
+    ) -> dict[str, Any]:
+        caller_id = authenticate(caller_token)
+        return service.search_hybrid_context(query, hops, tenant_id=tenant_id, caller_id=caller_id)
 
     @server.tool(
         name="trace_downstream_impact",
         description="Bounded downstream dependency traversal from one entity (read-only).",
     )
-    def trace_downstream_impact(entity_id: str, max_depth: int = 3) -> dict[str, Any]:
+    def trace_downstream_impact(
+        entity_id: str,
+        max_depth: int = 3,
+        caller_token: str | None = None,
+    ) -> dict[str, Any]:
+        caller_id = authenticate(caller_token)
         return service.trace_downstream_impact(
-            entity_id, max_depth, tenant_id=tenant_id, caller_id="mcp"
+            entity_id, max_depth, tenant_id=tenant_id, caller_id=caller_id
         )
 
     @server.tool(
         name="create_impact_alert",
         description=(
             "Create an idempotent impact alert for a target entity (mutating, "
-            "rate-limited, audited)."
+            "governed, rate-limited, audited)."
         ),
     )
     def create_impact_alert(
@@ -107,21 +138,25 @@ def build_server(
         severity: Severity,
         summary: str,
         idempotency_key: str,
+        caller_token: str | None = None,
     ) -> dict[str, Any]:
+        caller_id = authenticate(caller_token)
         return service.create_impact_alert(
             target_id=target_id,
             severity=severity,
             summary=summary,
             idempotency_key_value=idempotency_key,
             tenant_id=tenant_id,
-            caller_id="mcp",
+            caller_id=caller_id,
         )
 
     return server
 
 
 def main() -> None:  # pragma: no cover - entrypoint
-    build_server().run(transport="stdio")
+    settings = get_settings()
+    setup_telemetry(settings)
+    build_server(settings).run(transport="stdio")
 
 
 if __name__ == "__main__":

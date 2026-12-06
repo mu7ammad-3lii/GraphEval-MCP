@@ -1,27 +1,43 @@
-"""Unit tests for idempotency and rate-limit guards."""
+"""Unit tests for Lua idempotency and sliding-window rate-limit guards."""
 
 from __future__ import annotations
 
+import fakeredis
 from src.guards.idempotency import IdempotencyGuard, idempotency_key, payload_hash
 from src.guards.rate_limit import RateLimiter
 
-from tests.unit.retrieval_fakes import FakeRedis
 
-
-def test_idempotency_reserve_store_and_replay() -> None:
-    guard = IdempotencyGuard(FakeRedis(), ttl_seconds=60)
+def test_idempotency_state_machine() -> None:
+    guard = IdempotencyGuard(fakeredis.FakeRedis(), ttl_seconds=60)
     key = idempotency_key("tenant", "create_impact_alert", "abc12345")
+    first = payload_hash({"a": 1})
+    second = payload_hash({"a": 2})
 
-    assert guard.reserve(key) is True
-    assert guard.reserve(key) is False
-    assert guard.pending(key) is True
-    assert guard.load(key) is None
+    assert guard.begin(key, first).state == "reserved"
+    assert guard.begin(key, first).state == "in_progress"
+    assert guard.begin(key, second).state == "mismatch"
 
-    guard.store(key, {"status": "created", "alert_id": "1"})
-    assert guard.load(key) == {"status": "created", "alert_id": "1"}
+    assert guard.complete(key, first, {"status": "created"}) is True
+    replay = guard.begin(key, first)
+    assert replay.state == "replay"
+    assert replay.response == {"status": "created"}
+    assert guard.begin(key, second).state == "mismatch"
 
-    guard.release(key)
-    assert guard.reserve(key) is True
+    # A completed entry is not removed by a mismatched release.
+    assert guard.release(key, second) is False
+    assert guard.begin(key, first).state == "replay"
+
+
+def test_idempotency_release_only_own_in_progress_marker() -> None:
+    guard = IdempotencyGuard(fakeredis.FakeRedis(), ttl_seconds=60)
+    key = "idem:tenant:tool:key"
+    request_hash = payload_hash({"payload": "x"})
+
+    assert guard.begin(key, request_hash).state == "reserved"
+    assert guard.release(key, payload_hash({"payload": "y"})) is False
+    assert guard.begin(key, request_hash).state == "in_progress"
+    assert guard.release(key, request_hash) is True
+    assert guard.begin(key, request_hash).state == "reserved"
 
 
 def test_payload_hash_is_order_independent() -> None:
@@ -32,7 +48,7 @@ def test_payload_hash_is_order_independent() -> None:
 def test_rate_limiter_blocks_after_limit_and_resets_next_window() -> None:
     now = [1000.0]
     limiter = RateLimiter(
-        FakeRedis(),
+        fakeredis.FakeRedis(),
         limit=2,
         window_seconds=60,
         clock=lambda: now[0],
@@ -47,7 +63,7 @@ def test_rate_limiter_blocks_after_limit_and_resets_next_window() -> None:
 
 
 def test_rate_limiter_scopes_are_independent() -> None:
-    limiter = RateLimiter(FakeRedis(), limit=1, window_seconds=60, clock=lambda: 1.0)
+    limiter = RateLimiter(fakeredis.FakeRedis(), limit=1, window_seconds=60, clock=lambda: 1.0)
 
     assert limiter.allow("a") is True
     assert limiter.allow("b") is True
