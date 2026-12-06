@@ -7,6 +7,7 @@ from types import TracebackType
 from typing import Any
 from uuid import UUID
 
+from pgvector import Vector
 from pgvector.psycopg import register_vector
 from psycopg import Connection
 from psycopg.rows import dict_row
@@ -109,7 +110,8 @@ class PostgresEntityRepository:
             "ORDER BY name_embedding <=> %s LIMIT %s"
         )
         with self._conn.cursor() as cur:
-            cur.execute(query, (embedding, tenant_id, entity_type, embedding, limit))
+            vector = Vector(embedding)
+            cur.execute(query, (vector, tenant_id, entity_type, vector, limit))
             rows = cur.fetchall()
         return [
             EntityMatch(
@@ -146,7 +148,7 @@ class PostgresEntityRepository:
                     entity.entity_type,
                     entity.canonical_name,
                     entity.normalized_name,
-                    entity.name_embedding,
+                    Vector(entity.name_embedding) if entity.name_embedding is not None else None,
                     Jsonb(entity.metadata),
                     entity.needs_review,
                     entity.merge_parent_id,
@@ -257,7 +259,7 @@ class PostgresUnitOfWork:
                     chunk.chunk_index,
                     chunk.content,
                     chunk.content_hash,
-                    chunk.embedding,
+                    Vector(chunk.embedding),
                     Jsonb(chunk.metadata),
                 ),
             )
@@ -275,7 +277,8 @@ class PostgresUnitOfWork:
             row = cur.fetchone()
         if row is None or row["embedding"] is None:
             return None
-        return [float(value) for value in row["embedding"]]
+        value = row["embedding"]
+        return value.to_list() if hasattr(value, "to_list") else [float(item) for item in value]
 
     def insert_edge(self, edge: EdgeRecord) -> None:
         with self._require_conn().cursor() as cur:

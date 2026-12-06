@@ -1,9 +1,8 @@
-version: "3.9"
-
 services:
   postgres:
     image: pgvector/pgvector:pg16
     container_name: grapheval-postgres
+    command: ["postgres", "-c", "shared_buffers=128MB", "-c", "max_connections=50"]
     environment:
       POSTGRES_USER: grapheval
       POSTGRES_PASSWORD: grapheval
@@ -24,6 +23,9 @@ services:
     environment:
       NEO4J_AUTH: neo4j/grapheval-secret
       NEO4J_dbms_security_procedures_unrestricted: apoc.*
+      NEO4J_server_memory_heap_initial__size: 256m
+      NEO4J_server_memory_heap_max__size: 512m
+      NEO4J_server_memory_pagecache_size: 256m
     ports:
       - "7474:7474"
       - "7687:7687"
@@ -39,6 +41,7 @@ services:
   redis:
     image: redis:7
     container_name: grapheval-redis
+    command: ["redis-server", "--maxmemory", "64mb", "--maxmemory-policy", "allkeys-lru"]
     ports:
       - "6379:6379"
     healthcheck:
