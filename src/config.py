@@ -58,9 +58,18 @@ class Settings(BaseSettings):
     chunk_overlap_tokens: int = 64
     tokenizer_encoding: str = "cl100k_base"
 
-    # Retrieval (used in Phase 2)
+    # Retrieval (Phase 2)
     max_context_tokens: int = 4000
     rrf_k: int = 60
+    retrieval_vector_top_k: int = 10
+    retrieval_graph_limit: int = 25
+    retrieval_default_hops: int = 2
+    retrieval_max_hops: int = 4
+    trace_max_depth: int = 3
+
+    # Tool guardrails (Phase 2)
+    tool_rate_limit_per_minute: int = 60
+    idempotency_ttl_seconds: int = 86_400
 
     # Outbox projector
     projector_batch_size: int = 100
@@ -78,9 +87,22 @@ class Settings(BaseSettings):
             raise ValueError("chunk_overlap_tokens must be smaller than chunk_size_tokens")
         if self.review_threshold >= self.merge_threshold:
             raise ValueError("review_threshold must be smaller than merge_threshold")
+        if self.retrieval_default_hops > self.retrieval_max_hops:
+            raise ValueError("retrieval_default_hops must not exceed retrieval_max_hops")
         return self
 
-    @field_validator("chunk_size_tokens", "max_context_tokens", "rrf_k")
+    @field_validator(
+        "chunk_size_tokens",
+        "max_context_tokens",
+        "rrf_k",
+        "retrieval_vector_top_k",
+        "retrieval_graph_limit",
+        "retrieval_default_hops",
+        "retrieval_max_hops",
+        "trace_max_depth",
+        "tool_rate_limit_per_minute",
+        "idempotency_ttl_seconds",
+    )
     @classmethod
     def _positive(cls, value: int) -> int:
         if value <= 0:

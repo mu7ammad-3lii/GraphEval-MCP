@@ -2,14 +2,28 @@
 
 from __future__ import annotations
 
+import os
 from functools import lru_cache
+from pathlib import Path
 
-import tiktoken
+# tiktoken downloads BPE files on first use into a temp dir by default, which is
+# lost on reboot. Persist them under the user cache so offline runs keep working.
+_DEFAULT_CACHE = Path.home() / ".cache" / "grapheval" / "tiktoken"
+_CACHE_DIR = Path(os.environ.get("TIKTOKEN_CACHE_DIR") or _DEFAULT_CACHE)
+_CACHE_DIR.mkdir(parents=True, exist_ok=True)
+os.environ.setdefault("TIKTOKEN_CACHE_DIR", str(_CACHE_DIR))
+
+import tiktoken  # noqa: E402  (must follow TIKTOKEN_CACHE_DIR setup)
 
 
 @lru_cache(maxsize=8)
 def _encoding(name: str) -> tiktoken.Encoding:
     return tiktoken.get_encoding(name)
+
+
+def count_tokens(text: str, *, encoding_name: str = "cl100k_base") -> int:
+    """Return the token count used by the configured embedding tokenizer."""
+    return len(_encoding(encoding_name).encode(text))
 
 
 def chunk_text(

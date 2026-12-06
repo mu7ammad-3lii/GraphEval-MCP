@@ -26,7 +26,7 @@ from src.ingestion.models import (
 )
 from src.ingestion.uow import UnitOfWork
 
-_ENTITY_COLUMNS = (
+ENTITY_COLUMNS = (
     "e.canonical_id, e.tenant_id, e.entity_type, e.canonical_name, e.normalized_name, "
     "e.needs_review, e.merge_parent_id, e.metadata"
 )
@@ -48,7 +48,7 @@ def create_pool(settings: Settings) -> ConnectionPool:
     )
 
 
-def _row_to_entity(row: Any) -> CanonicalEntity:
+def row_to_entity(row: Any) -> CanonicalEntity:
     return CanonicalEntity(
         canonical_id=row["canonical_id"],
         tenant_id=row["tenant_id"],
@@ -72,7 +72,7 @@ class PostgresEntityRepository:
         self, tenant_id: UUID, entity_type: NodeLabel, normalized_name: str
     ) -> CanonicalEntity | None:
         query = (
-            f"SELECT {_ENTITY_COLUMNS} "
+            f"SELECT {ENTITY_COLUMNS} "
             "FROM canonical_entity_aliases a "
             "JOIN canonical_entities e ON e.canonical_id = a.canonical_id "
             "WHERE a.tenant_id = %s AND a.entity_type = %s AND a.normalized_alias = %s"
@@ -80,17 +80,17 @@ class PostgresEntityRepository:
         with self._conn.cursor() as cur:
             cur.execute(query, (tenant_id, entity_type, normalized_name))
             row = cur.fetchone()
-        return _row_to_entity(row) if row else None
+        return row_to_entity(row) if row else None
 
     def get_by_id(self, tenant_id: UUID, canonical_id: UUID) -> CanonicalEntity | None:
         query = (
-            f"SELECT {_ENTITY_COLUMNS} FROM canonical_entities e "
+            f"SELECT {ENTITY_COLUMNS} FROM canonical_entities e "
             "WHERE e.tenant_id = %s AND e.canonical_id = %s"
         )
         with self._conn.cursor() as cur:
             cur.execute(query, (tenant_id, canonical_id))
             row = cur.fetchone()
-        return _row_to_entity(row) if row else None
+        return row_to_entity(row) if row else None
 
     def nearest(
         self,
