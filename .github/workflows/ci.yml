@@ -1,0 +1,89 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  quality:
+    name: Lint, types & unit tests
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v5
+        with:
+          enable-cache: true
+      - run: uv python install 3.12
+      - run: uv sync --frozen
+      - name: Ruff
+        run: uv run ruff check src tests migrations scripts
+      - name: Mypy
+        run: uv run mypy src
+      - name: Unit tests
+        run: uv run pytest -m "not integration"
+
+  integration:
+    name: Integration (Postgres + Neo4j + Redis)
+    runs-on: ubuntu-latest
+    needs: quality
+    services:
+      postgres:
+        image: pgvector/pgvector:pg16
+        env:
+          POSTGRES_USER: grapheval
+          POSTGRES_PASSWORD: grapheval
+          POSTGRES_DB: grapheval
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U grapheval -d grapheval"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 20
+      neo4j:
+        image: neo4j:5
+        env:
+          NEO4J_AUTH: neo4j/grapheval-secret
+        ports:
+          - 7474:7474
+          - 7687:7687
+        options: >-
+          --health-cmd "cypher-shell -u neo4j -p grapheval-secret 'RETURN 1' || exit 1"
+          --health-interval 10s
+          --health-timeout 10s
+          --health-retries 30
+      redis:
+        image: redis:7
+        ports:
+          - 6379:6379
+        options: >-
+          --health-cmd "redis-cli ping"
+          --health-interval 5s
+          --health-timeout 3s
+          --health-retries 20
+    env:
+      DATABASE_URL: postgresql://grapheval:grapheval@localhost:5432/grapheval
+      NEO4J_URI: bolt://localhost:7687
+      NEO4J_USER: neo4j
+      NEO4J_PASSWORD: grapheval-secret
+      NEO4J_DATABASE: neo4j
+      REDIS_URL: redis://localhost:6379/0
+      EMBEDDING_PROVIDER: fake
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v5
+        with:
+          enable-cache: true
+      - run: uv python install 3.12
+      - run: uv sync --frozen
+      - name: Apply PostgreSQL migrations
+        run: uv run alembic upgrade head
+      - name: Apply Neo4j schema
+        run: uv run python -m scripts.apply_neo4j_schema
+      - name: Integration tests
+        run: uv run pytest -m integration
