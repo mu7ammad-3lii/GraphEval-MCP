@@ -1,10 +1,11 @@
-"""In-memory test doubles for the resolver and ingestion pipeline."""
+"""In-memory test doubles for the resolver and ingestion pipeline (v3)."""
 
 from __future__ import annotations
 
 from types import TracebackType
-from uuid import UUID
+from uuid import UUID, uuid4
 
+from src.config import Settings
 from src.ingestion.models import (
     CanonicalEntity,
     ChunkRecord,
@@ -35,21 +36,28 @@ class StaticEmbeddingProvider:
         return [[float(len(text)), 1.0, 0.0, 0.0][: self._dims] for text in texts]
 
 
+class AliasRecord:
+    def __init__(self, canonical_id: UUID, confidence: float, source: str) -> None:
+        self.canonical_id = canonical_id
+        self.confidence = confidence
+        self.source = source
+
+
 class FakeEntityRepository:
     """Dict-backed :class:`EntityRepository` with configurable neighbour hits."""
 
     def __init__(self) -> None:
         self.entities: dict[UUID, CanonicalEntity] = {}
-        self.aliases: dict[tuple[str, NodeLabel, str], UUID] = {}
+        self.aliases: dict[tuple[UUID, NodeLabel, str], AliasRecord] = {}
         self.nearest_matches: list[EntityMatch] = []
 
     def find_alias(
-        self, tenant_id: str, entity_type: NodeLabel, normalized_name: str
+        self, tenant_id: UUID, entity_type: NodeLabel, normalized_name: str
     ) -> CanonicalEntity | None:
-        canonical_id = self.aliases.get((tenant_id, entity_type, normalized_name))
-        return self.entities.get(canonical_id) if canonical_id else None
+        record = self.aliases.get((tenant_id, entity_type, normalized_name))
+        return self.entities.get(record.canonical_id) if record else None
 
-    def get_by_id(self, tenant_id: str, canonical_id: UUID) -> CanonicalEntity | None:
+    def get_by_id(self, tenant_id: UUID, canonical_id: UUID) -> CanonicalEntity | None:
         entity = self.entities.get(canonical_id)
         if entity is not None and entity.tenant_id == tenant_id:
             return entity
@@ -57,7 +65,7 @@ class FakeEntityRepository:
 
     def nearest(
         self,
-        tenant_id: str,
+        tenant_id: UUID,
         entity_type: NodeLabel,
         embedding: list[float],
         *,
@@ -66,16 +74,22 @@ class FakeEntityRepository:
         return self.nearest_matches[:limit]
 
     def insert_entity(self, entity: CanonicalEntity) -> None:
-        self.entities[entity.id] = entity
+        self.entities[entity.canonical_id] = entity
 
     def upsert_alias(
         self,
-        tenant_id: str,
+        tenant_id: UUID,
         entity_type: NodeLabel,
         alias_normalized: str,
         canonical_id: UUID,
+        *,
+        confidence: float,
+        source: str,
     ) -> None:
-        self.aliases.setdefault((tenant_id, entity_type, alias_normalized), canonical_id)
+        self.aliases.setdefault(
+            (tenant_id, entity_type, alias_normalized),
+            AliasRecord(canonical_id, confidence, source),
+        )
 
 
 class FakeStore:
@@ -83,11 +97,10 @@ class FakeStore:
 
     def __init__(self) -> None:
         self.entities = FakeEntityRepository()
-        self.documents: dict[UUID, DocumentRecord] = {}
+        self.documents: dict[tuple[UUID, str, int], DocumentRecord] = {}
         self.chunks: dict[UUID, ChunkRecord] = {}
         self.edges: dict[UUID, EdgeRecord] = {}
         self.events: list[OutboxEvent] = []
-        self.links: set[tuple[UUID, UUID]] = set()
 
 
 class FakeUnitOfWork:
@@ -100,23 +113,33 @@ class FakeUnitOfWork:
     def entities(self) -> FakeEntityRepository:
         return self._store.entities
 
-    def document_exists(self, tenant_id: str, content_hash: str) -> bool:
-        return any(
-            doc.tenant_id == tenant_id and doc.content_hash == content_hash
-            for doc in self._store.documents.values()
-        )
+    def document_version_exists(self, tenant_id: UUID, document_id: str, doc_version: int) -> bool:
+        return (tenant_id, document_id, doc_version) in self._store.documents
 
     def insert_document(self, document: DocumentRecord) -> None:
-        self._store.documents.setdefault(document.id, document)
+        key = (document.tenant_id, document.document_id, document.doc_version)
+        self._store.documents.setdefault(key, document)
 
     def insert_chunk(self, chunk: ChunkRecord) -> None:
-        self._store.chunks.setdefault(chunk.id, chunk)
+        self._store.chunks.setdefault(chunk.chunk_id, chunk)
 
-    def link_chunk_entity(self, chunk_id: UUID, canonical_id: UUID) -> None:
-        self._store.links.add((chunk_id, canonical_id))
+    def find_chunk_embedding(
+        self, tenant_id: UUID, document_id: str, content_hash: str
+    ) -> list[float] | None:
+        matches = [
+            chunk
+            for chunk in self._store.chunks.values()
+            if chunk.tenant_id == tenant_id
+            and chunk.document_id == document_id
+            and chunk.content_hash == content_hash
+        ]
+        if not matches:
+            return None
+        latest = max(matches, key=lambda chunk: chunk.doc_version)
+        return list(latest.embedding)
 
     def insert_edge(self, edge: EdgeRecord) -> None:
-        self._store.edges.setdefault(edge.id, edge)
+        self._store.edges.setdefault(edge.edge_id, edge)
 
     def enqueue_event(self, event: OutboxEvent) -> None:
         self._store.events.append(event)
@@ -152,25 +175,13 @@ class FakeUnitOfWorkFactory:
         return unit
 
 
-__all__ = [
-    "EmbeddingProvider",
-    "FakeEntityRepository",
-    "FakeStore",
-    "FakeUnitOfWork",
-    "FakeUnitOfWorkFactory",
-    "StaticEmbeddingProvider",
-]
-
-
-def make_settings(**overrides: object) -> object:
-    from src.config import Settings
-
+def make_settings(**overrides: object) -> Settings:
     values: dict[str, object] = {
         "_env_file": None,
         "embedding_provider": "fake",
         "embedding_dims": 4,
-        "chunk_size": 10,
-        "chunk_overlap": 2,
+        "chunk_size_tokens": 4,
+        "chunk_overlap_tokens": 1,
         "merge_threshold": 0.92,
         "review_threshold": 0.85,
     }
@@ -184,22 +195,35 @@ def make_match(entity: CanonicalEntity, similarity: float) -> EntityMatch:
 
 def make_entity(
     *,
-    tenant_id: str = "t",
+    tenant_id: UUID | None = None,
     entity_type: NodeLabel = "Entity",
     name: str = "Acme",
     normalized: str | None = None,
     needs_review: bool = False,
+    merge_parent_id: UUID | None = None,
     canonical_id: UUID | None = None,
 ) -> CanonicalEntity:
-    from uuid import uuid4
-
     return CanonicalEntity(
-        id=canonical_id or uuid4(),
-        tenant_id=tenant_id,
+        canonical_id=canonical_id or uuid4(),
+        tenant_id=tenant_id or uuid4(),
         entity_type=entity_type,
         canonical_name=name,
         normalized_name=normalized or name.casefold(),
+        name_embedding=[0.0, 1.0, 0.0, 0.0],
+        metadata={},
         needs_review=needs_review,
-        lineage={},
-        embedding=None,
+        merge_parent_id=merge_parent_id,
     )
+
+
+__all__ = [
+    "EmbeddingProvider",
+    "FakeEntityRepository",
+    "FakeStore",
+    "FakeUnitOfWork",
+    "FakeUnitOfWorkFactory",
+    "StaticEmbeddingProvider",
+    "make_entity",
+    "make_match",
+    "make_settings",
+]

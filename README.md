@@ -3,14 +3,16 @@
 Hybrid GraphRAG, deterministic tooling & agent evaluation engine.
 
 `GraphEval-MCP` combines **Hybrid GraphRAG** (Neo4j knowledge-graph projection +
-`pgvector` semantic search), an **MCP server** with atomic safety guardrails, and
-an **OpenTelemetry + evaluation harness**. It targets the core weakness of plain
-vector RAG: dense embeddings are good at local semantic similarity but fail at
-**multi-hop dependency queries** across interconnected records.
+`pgvector` semantic search), an **MCP server** with atomic safety guardrails, a
+**decision-governance layer**, and an **OpenTelemetry + evaluation harness**. It
+targets the core weakness of plain vector RAG: dense embeddings are good at
+local semantic similarity but fail at **multi-hop dependency queries** across
+interconnected records.
 
-> **Status:** Phase 1 (foundations, transactional ingestion, entity resolution
-> and the Postgres → Neo4j outbox projector) is implemented. Retrieval, the MCP
-> server, the LangGraph agent and the eval suite land in later phases.
+> **Status:** Phase 1 (v3 schema) is implemented: foundations, transactional
+> ingestion, two-stage entity resolution, versioned chunking, and the
+> Postgres → Neo4j outbox projector. Retrieval, the MCP server, decision
+> governance, the LangGraph agent and the eval suite land in later phases.
 
 ## Architecture
 
@@ -35,26 +37,26 @@ vector RAG: dense embeddings are good at local semantic similarity but fail at
 
 **PostgreSQL is the source of truth.** Neo4j is an eventually-consistent,
 rebuildable projection maintained through the **transactional outbox** pattern,
-which removes dual-write drift.
+which removes dual-write drift. Every row/node/edge is tenant-scoped (`UUID`).
 
 ## Phase 1: what exists
 
 ```
 src/
-├── config.py                 # Pydantic Settings
+├── config.py                 # Pydantic Settings (UUID tenant, token chunking)
 ├── db/postgres.py            # psycopg pool, entity repo, unit of work
 ├── providers/                # pluggable embeddings (openai | fake)
 └── ingestion/
     ├── schemas.py            # strict Pydantic v2 ontology
     ├── models.py             # internal records / DTOs
     ├── normalization.py      # deterministic name normalization
-    ├── chunking.py           # overlapping word-window chunker
-    ├── resolver.py           # alias + type-scoped HNSW + UUIDv5 resolution
+    ├── chunking.py           # tiktoken 512/64 token windows
+    ├── resolver.py           # alias + type-scoped HNSW + merge_parent review
     ├── pipeline.py           # single ACID write: doc → chunks → graph → outbox
-    ├── outbox.py             # event construction
+    ├── outbox.py             # ENTITY/EDGE × UPSERT/DELETE events
     └── projector.py          # idempotent outbox → Neo4j worker
-migrations/                   # Alembic initial schema (+ HNSW indexes)
-infra/neo4j/init.cypher       # uniqueness constraints + read-only role
+migrations/                   # Alembic v3 schema (+ HNSW indexes)
+infra/neo4j/init.cypher       # :OntologyNode constraint + read-only role
 ```
 
 ### Entity resolution
@@ -62,20 +64,22 @@ infra/neo4j/init.cypher       # uniqueness constraints + read-only role
 Two stages, always tenant- and type-scoped:
 
 1. **Exact alias lookup** — O(1) on `canonical_entity_aliases`.
-2. **Type-scoped HNSW similarity** over `pgvector`:
-   - `cosine >= 0.92` → merge into the existing entity, record the new alias
-   - `0.85 <= cosine < 0.92` → create a distinct entity flagged `needs_review`
+2. **Type-scoped HNSW similarity** (top-3) over `pgvector`:
+   - `cosine >= 0.92` → auto-link and record alias (`source='ann_auto'`)
+   - `0.85 <= cosine < 0.92` → create an entity flagged `needs_review`, with
+     `merge_parent_id` pointing at the candidate for operator confirmation
    - `cosine < 0.85` → mint a deterministic `UUIDv5` entity
 
-Merging is reversible: `needs_review`, `lineage` and `merged_into` are persisted.
+### Versioned ingestion & outbox
 
-### Transactional outbox
+Ingestion is keyed by `(tenant_id, document_id, doc_version)`. Text is chunked
+into 512-token windows (64-token overlap) with per-chunk `content_hash`; on a
+new version, unchanged chunks reuse existing embeddings. Documents, chunks,
+entities/aliases, edges and `outbox_events` commit in **one ACID transaction**.
 
-An ingestion writes the document, chunks + embeddings, entities/aliases, edges
-and `outbox_events` in **one ACID PostgreSQL transaction**. The projector claims
-events with `SELECT … FOR UPDATE SKIP LOCKED`, applies idempotent `MERGE`
-statements to Neo4j, and retries failures with exponential backoff up to
-`PROJECTOR_MAX_ATTEMPTS` before parking them as `dead`.
+The projector claims events with `SELECT … FOR UPDATE SKIP LOCKED`, applies
+idempotent `MERGE` statements to Neo4j (`:OntologyNode`), and retries with
+exponential backoff (`next_retry_at`) before parking events as `DEAD_LETTER`.
 
 ## Quickstart
 
@@ -92,11 +96,8 @@ make test                  # unit tests, no services required
 make test-ci               # ruff + mypy + unit tests
 ```
 
-### Environment
-
-All settings are read from the environment / `.env` (see `.env.example`).
-Embeddings are pluggable: set `EMBEDDING_PROVIDER=fake` for offline work
-(deterministic, no network) or `openai` with `OPENAI_API_KEY` for production.
+> Upgrading from the pre-v3 Phase 1 schema? Run `make reset-db`
+> (`alembic downgrade base && alembic upgrade head`).
 
 ### Running the projector
 
@@ -114,21 +115,20 @@ uv run python -m src.ingestion.projector
 | `uv run pytest -m integration` | ingest → outbox → Neo4j, idempotency, tenant isolation | yes |
 
 Integration tests run in CI against service containers (Postgres + pgvector,
-Neo4j 5, Redis 7). Because the test suite exercises HNSW `vector(1536)` columns,
+Neo4j 5, Redis 7). Because the suite exercises HNSW `vector(1536)` columns,
 integration runs use the fake provider at 1536 dimensions.
 
 ## Data model
 
 | Table | Purpose |
 | --- | --- |
-| `canonical_entities` | canonical nodes + embeddings + review/merge lineage |
-| `canonical_entity_aliases` | O(1) exact-match alias index |
-| `documents` | ingested documents (content-hash idempotent) |
-| `chunks` | text chunks + `vector(1536)` embeddings |
-| `chunk_entities` | chunk ↔ canonical entity links |
-| `edges` | typed, directed relationships |
-| `outbox_events` | durable projection queue |
-| `tool_audit_log` | immutable mutation audit trail (used in Phase 2) |
+| `canonical_entities` | canonical nodes + `name_embedding` + review/merge lineage |
+| `canonical_entity_aliases` | O(1) alias index with `confidence`/`source` |
+| `documents` | versioned document provenance (kept as a safety extension) |
+| `document_chunks` | token chunks + `vector(1536)` + per-chunk `content_hash` |
+| `canonical_edges` | typed, directed relationships with `evidence_chunk_id` |
+| `outbox_events` | durable projection queue (`PENDING`/`SYNCED`/`DEAD_LETTER`) |
+| `tool_audit_log` | immutable tool & decision audit trail (Phase 2/3) |
 
 Ontology: node labels `Entity`, `Component`, `Policy`, `Record`; edge types
 `DEPENDS_ON`, `GOVERNED_BY`, `CONTAINS`, `AFFECTS`. Ambiguous labels such as
@@ -137,9 +137,9 @@ Ontology: node labels `Entity`, `Component`, `Policy`, `Record`; edge types
 ## Roadmap
 
 - [x] **Phase 1** — infrastructure, migrations, transactional ingestion,
-      entity resolution, outbox → Neo4j projector
+      entity resolution, versioned chunking, outbox → Neo4j projector
 - [ ] **Phase 2** — query entity linker, bounded hybrid retrieval (RRF), atomic
       idempotent MCP server
-- [ ] **Phase 3** — bounded LangGraph agent with citation verification, FastAPI,
-      OpenTelemetry
+- [ ] **Phase 3** — decision-governance layer, bounded LangGraph agent with
+      citation verification, FastAPI, OpenTelemetry
 - [ ] **Phase 4** — seeded offline eval gate + live benchmark, README results

@@ -5,6 +5,7 @@ from __future__ import annotations
 import os
 from collections.abc import Iterator
 from typing import Any
+from uuid import UUID
 
 import pytest
 from src.config import Settings
@@ -18,9 +19,12 @@ from src.providers.fake import FakeEmbeddingProvider
 
 pytestmark = pytest.mark.integration
 
+TENANT_A = UUID("00000000-0000-0000-0000-00000000000a")
+TENANT_B = UUID("00000000-0000-0000-0000-00000000000b")
+
 _TRUNCATE = """
-TRUNCATE outbox_events, edges, chunk_entities, chunks, documents,
-         canonical_entity_aliases, canonical_entities
+TRUNCATE outbox_events, canonical_edges, document_chunks, documents,
+         canonical_entity_aliases, canonical_entities, tool_audit_log
 RESTART IDENTITY CASCADE
 """
 
@@ -36,14 +40,16 @@ def build_settings() -> Settings:
         neo4j_password=os.environ.get("NEO4J_PASSWORD", "grapheval-secret"),
         embedding_provider="fake",
         embedding_dims=1536,
-        chunk_size=20,
-        chunk_overlap=5,
+        chunk_size_tokens=20,
+        chunk_overlap_tokens=5,
     )
 
 
-def sample_document(tenant_id: str = "tenant-a") -> IngestionDocument:
+def sample_document(tenant_id: UUID = TENANT_A, doc_version: int = 1) -> IngestionDocument:
     return IngestionDocument(
         tenant_id=tenant_id,
+        document_id="doc-1",
+        doc_version=doc_version,
         title="Integration brief",
         text=" ".join(f"token{i}" for i in range(60)),
         entities=[
@@ -57,6 +63,7 @@ def sample_document(tenant_id: str = "tenant-a") -> IngestionDocument:
                 rel_type="GOVERNED_BY",
                 source_type="Component",
                 target_type="Policy",
+                evidence_chunk_index=0,
             )
         ],
     )
@@ -83,8 +90,10 @@ def driver(settings: Settings) -> Iterator[Any]:
     created = create_driver(settings)
     yield created
     with created.session(database=settings.neo4j_database) as session:
-        session.run("MATCH (n:Canonical {tenant_id: $t}) DETACH DELETE n", t="tenant-a").consume()
-        session.run("MATCH (n:Canonical {tenant_id: $t}) DETACH DELETE n", t="tenant-b").consume()
+        for tenant in (TENANT_A, TENANT_B):
+            session.run(
+                "MATCH (n:OntologyNode {tenant_id: $t}) DETACH DELETE n", t=str(tenant)
+            ).consume()
     created.close()
 
 
@@ -111,18 +120,19 @@ def test_ingest_projects_into_neo4j(settings: Settings, pool: Any, driver: Any) 
 
     with pool.connection() as conn:
         done = conn.execute(
-            "SELECT count(*) AS done FROM outbox_events WHERE status = 'done'"
+            "SELECT count(*) AS done FROM outbox_events WHERE status = 'SYNCED'"
         ).fetchone()
         assert done is not None and done["done"] == 3
 
     with driver.session(database=settings.neo4j_database) as session:
         nodes = session.run(
-            "MATCH (n:Canonical {tenant_id: $t}) RETURN count(n) AS c", t="tenant-a"
+            "MATCH (n:OntologyNode {tenant_id: $t}) RETURN count(n) AS c",
+            t=str(TENANT_A),
         ).single()
         rels = session.run(
-            "MATCH (:Canonical {tenant_id: $t})-[r]->(:Canonical {tenant_id: $t}) "
+            "MATCH (:OntologyNode {tenant_id: $t})-[r]->(:OntologyNode {tenant_id: $t}) "
             "RETURN count(r) AS c",
-            t="tenant-a",
+            t=str(TENANT_A),
         ).single()
 
     assert nodes is not None and nodes["c"] == 2
@@ -133,40 +143,40 @@ def test_projection_is_idempotent(settings: Settings, pool: Any, driver: Any) ->
     pipeline = build_pipeline(settings, pool)
     document = sample_document()
     pipeline.ingest(document)
-    # Re-ingestion is a no-op and enqueues nothing new.
     duplicate = pipeline.ingest(document)
     assert duplicate.duplicate is True
 
     projector = Projector(pool=pool, driver=driver, settings=settings)
     assert projector.run_once() == 3
-    # No pending events remain, so a second pass is a no-op.
     assert projector.run_once() == 0
 
     with driver.session(database=settings.neo4j_database) as session:
         nodes = session.run(
-            "MATCH (n:Canonical {tenant_id: $t}) RETURN count(n) AS c", t="tenant-a"
+            "MATCH (n:OntologyNode {tenant_id: $t}) RETURN count(n) AS c",
+            t=str(TENANT_A),
         ).single()
     assert nodes is not None and nodes["c"] == 2
 
 
 def test_tenant_isolation(settings: Settings, pool: Any, driver: Any) -> None:
     pipeline = build_pipeline(settings, pool)
-    pipeline.ingest(sample_document("tenant-a"))
-    pipeline.ingest(sample_document("tenant-b"))
+    pipeline.ingest(sample_document(TENANT_A))
+    pipeline.ingest(sample_document(TENANT_B))
 
     projector = Projector(pool=pool, driver=driver, settings=settings)
     assert projector.run_once() == 6
 
     with driver.session(database=settings.neo4j_database) as session:
-        for tenant in ("tenant-a", "tenant-b"):
+        for tenant in (TENANT_A, TENANT_B):
             record = session.run(
-                "MATCH (n:Canonical {tenant_id: $t}) RETURN count(n) AS c", t=tenant
+                "MATCH (n:OntologyNode {tenant_id: $t}) RETURN count(n) AS c",
+                t=str(tenant),
             ).single()
             assert record is not None and record["c"] == 2
         cross = session.run(
-            "MATCH (a:Canonical {tenant_id: $a})-[r]->(b:Canonical {tenant_id: $b}) "
+            "MATCH (a:OntologyNode {tenant_id: $a})-[r]->(b:OntologyNode {tenant_id: $b}) "
             "RETURN count(r) AS c",
-            a="tenant-a",
-            b="tenant-b",
+            a=str(TENANT_A),
+            b=str(TENANT_B),
         ).single()
     assert cross is not None and cross["c"] == 0

@@ -1,30 +1,48 @@
-"""Deterministic word-aware text chunking."""
+"""Deterministic, token-aware text chunking using tiktoken."""
 
 from __future__ import annotations
 
+from functools import lru_cache
 
-def chunk_text(text: str, *, size: int, overlap: int) -> list[str]:
-    """Split ``text`` into overlapping word windows of at most ``size`` words.
+import tiktoken
 
-    ``size`` and ``overlap`` are measured in whitespace-delimited tokens. The
-    overlap guarantees neighbouring chunks share context for retrieval.
+
+@lru_cache(maxsize=8)
+def _encoding(name: str) -> tiktoken.Encoding:
+    return tiktoken.get_encoding(name)
+
+
+def chunk_text(
+    text: str,
+    *,
+    size_tokens: int,
+    overlap_tokens: int,
+    encoding_name: str = "cl100k_base",
+) -> list[str]:
+    """Split ``text`` into overlapping token windows.
+
+    ``size_tokens`` and ``overlap_tokens`` are measured with tiktoken, matching
+    the embedding model's tokenizer and the later context-budget accounting.
     """
-    if size <= 0:
-        raise ValueError("size must be positive")
-    if overlap < 0 or overlap >= size:
-        raise ValueError("overlap must satisfy 0 <= overlap < size")
+    if size_tokens <= 0:
+        raise ValueError("size_tokens must be positive")
+    if overlap_tokens < 0 or overlap_tokens >= size_tokens:
+        raise ValueError("overlap_tokens must satisfy 0 <= overlap_tokens < size_tokens")
 
-    words = text.split()
-    if not words:
+    encoding = _encoding(encoding_name)
+    tokens = encoding.encode(text)
+    if not tokens:
         return []
 
+    step = size_tokens - overlap_tokens
     chunks: list[str] = []
-    step = size - overlap
-    for start in range(0, len(words), step):
-        window = words[start : start + size]
-        if not window:
+    start = 0
+    while start < len(tokens):
+        window = tokens[start : start + size_tokens]
+        chunk = encoding.decode(window).strip()
+        if chunk:
+            chunks.append(chunk)
+        if start + size_tokens >= len(tokens):
             break
-        chunks.append(" ".join(window))
-        if start + size >= len(words):
-            break
+        start += step
     return chunks

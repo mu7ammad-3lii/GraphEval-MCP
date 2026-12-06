@@ -3,11 +3,12 @@
 Events are claimed with ``SELECT ... FOR UPDATE SKIP LOCKED`` so multiple
 workers can run safely. Neo4j writes use ``MERGE`` on the ``(tenant_id,
 canonical_id)`` identity, making at-least-once delivery harmless. Failed events
-are retried with exponential backoff and eventually parked as ``dead``.
+are retried with exponential backoff and eventually parked as ``DEAD_LETTER``.
 """
 
 from __future__ import annotations
 
+import json
 import logging
 import time
 from typing import Any
@@ -18,34 +19,33 @@ from psycopg_pool import ConnectionPool
 
 from src.config import Settings, get_settings
 from src.db.postgres import create_pool
-from src.ingestion.models import NODE_LABELS, RELATION_TYPES
+from src.ingestion.models import RELATION_TYPES
 from src.ingestion.neo4j_client import create_driver
-from src.ingestion.outbox import EDGE_UPSERT, ENTITY_UPSERT
 
 logger = logging.getLogger("grapheval.projector")
 
 _CLAIM_SQL = """
-SELECT id, tenant_id, aggregate_type, aggregate_id, event_type, payload, attempts
+SELECT event_id, tenant_id, aggregate_type, aggregate_id, operation, payload, retry_count
 FROM outbox_events
-WHERE status = 'pending' AND available_at <= now()
-ORDER BY id
+WHERE status = 'PENDING' AND next_retry_at <= now()
+ORDER BY event_id
 LIMIT %s
 FOR UPDATE SKIP LOCKED
 """
 
-_MARK_DONE_SQL = """
+_MARK_SYNCED_SQL = """
 UPDATE outbox_events
-SET status = 'done', processed_at = now(), last_error = NULL
-WHERE id = %s
+SET status = 'SYNCED', synced_at = now(), last_error = NULL
+WHERE event_id = %s
 """
 
 _MARK_RETRY_SQL = """
 UPDATE outbox_events
 SET status = %s,
-    attempts = %s,
+    retry_count = %s,
     last_error = %s,
-    available_at = now() + make_interval(secs => %s)
-WHERE id = %s
+    next_retry_at = now() + make_interval(secs => %s)
+WHERE event_id = %s
 """
 
 _LAG_SQL = """
@@ -53,32 +53,39 @@ SELECT COALESCE(
     EXTRACT(EPOCH FROM (now() - MIN(created_at)))::double precision, 0.0
 ) AS lag_seconds
 FROM outbox_events
-WHERE status = 'pending'
+WHERE status = 'PENDING'
 """
 
+_ENTITY_UPSERT = (
+    "MERGE (n:OntologyNode {tenant_id: $tenant_id, canonical_id: $canonical_id}) "
+    "SET n.entity_type = $entity_type, "
+    "n.canonical_name = $canonical_name, "
+    "n.normalized_name = $normalized_name, "
+    "n.needs_review = $needs_review, "
+    "n.metadata_json = $metadata_json"
+)
 
-def _entity_cypher(entity_type: str) -> str:
-    if entity_type not in NODE_LABELS:
-        raise ValueError(f"unsupported node label: {entity_type!r}")
+_ENTITY_DELETE = (
+    "MATCH (n:OntologyNode {tenant_id: $tenant_id, canonical_id: $canonical_id}) DETACH DELETE n"
+)
+
+
+def _edge_upsert(relation_type: str) -> str:
+    if relation_type not in RELATION_TYPES:
+        raise ValueError(f"unsupported relationship type: {relation_type!r}")
     return (
-        "MERGE (n:Canonical {tenant_id: $tenant_id, canonical_id: $canonical_id}) "
-        f"SET n:{entity_type}, "
-        "n.canonical_name = $canonical_name, "
-        "n.normalized_name = $normalized_name, "
-        "n.entity_type = $entity_type, "
-        "n.needs_review = $needs_review"
+        "MATCH (a:OntologyNode {tenant_id: $tenant_id, canonical_id: $source_id}) "
+        "MATCH (b:OntologyNode {tenant_id: $tenant_id, canonical_id: $target_id}) "
+        f"MERGE (a)-[r:{relation_type}]->(b) "
+        "SET r.tenant_id = $tenant_id, r.edge_id = $edge_id, "
+        "r.weight = $weight, r.properties_json = $properties_json"
     )
 
 
-def _edge_cypher(rel_type: str) -> str:
-    if rel_type not in RELATION_TYPES:
-        raise ValueError(f"unsupported relationship type: {rel_type!r}")
-    return (
-        "MATCH (a:Canonical {tenant_id: $tenant_id, canonical_id: $src_id}) "
-        "MATCH (b:Canonical {tenant_id: $tenant_id, canonical_id: $dst_id}) "
-        f"MERGE (a)-[r:{rel_type}]->(b) "
-        "SET r.tenant_id = $tenant_id, r += $properties"
-    )
+def _edge_delete(relation_type: str) -> str:
+    if relation_type not in RELATION_TYPES:
+        raise ValueError(f"unsupported relationship type: {relation_type!r}")
+    return f"MATCH ()-[r:{relation_type} {{tenant_id: $tenant_id, edge_id: $edge_id}}]->() DELETE r"
 
 
 class Projector:
@@ -96,7 +103,7 @@ class Projector:
         self._settings = settings
 
     def run_once(self) -> int:
-        """Claim and process one batch. Returns the number of done events."""
+        """Claim and process one batch. Returns the number of synced events."""
         processed = 0
         with (
             self._pool.connection() as conn,
@@ -112,23 +119,25 @@ class Projector:
                 try:
                     self._apply(event)
                 except Exception as exc:
-                    attempts = int(event["attempts"]) + 1
+                    retry_count = int(event["retry_count"]) + 1
                     status = (
-                        "dead" if attempts >= self._settings.projector_max_attempts else "pending"
+                        "DEAD_LETTER"
+                        if retry_count >= self._settings.projector_max_retries
+                        else "PENDING"
                     )
-                    backoff = min(2**attempts, 300)
+                    backoff = min(2**retry_count, 300)
                     logger.warning(
                         "outbox event %s failed (attempt %s): %s",
-                        event["id"],
-                        attempts,
+                        event["event_id"],
+                        retry_count,
                         exc,
                     )
                     cur.execute(
                         _MARK_RETRY_SQL,
-                        (status, attempts, str(exc)[:1000], backoff, event["id"]),
+                        (status, retry_count, str(exc)[:1000], backoff, event["event_id"]),
                     )
                 else:
-                    cur.execute(_MARK_DONE_SQL, (event["id"],))
+                    cur.execute(_MARK_SYNCED_SQL, (event["event_id"],))
                     processed += 1
         return processed
 
@@ -140,18 +149,57 @@ class Projector:
         return float(row["lag_seconds"]) if row else 0.0
 
     def _apply(self, event: Any) -> None:
-        event_type = event["event_type"]
+        aggregate_type = event["aggregate_type"]
+        operation = event["operation"]
         payload: dict[str, Any] = event["payload"]
-        if event_type == ENTITY_UPSERT:
-            cypher = _entity_cypher(payload["entity_type"])
-        elif event_type == EDGE_UPSERT:
-            cypher = _edge_cypher(payload["rel_type"])
-            payload = {**payload, "properties": payload.get("properties") or {}}
+
+        if aggregate_type == "ENTITY":
+            if operation == "UPSERT":
+                cypher = _ENTITY_UPSERT
+                params = {
+                    "tenant_id": payload["tenant_id"],
+                    "canonical_id": payload["canonical_id"],
+                    "entity_type": payload["entity_type"],
+                    "canonical_name": payload["canonical_name"],
+                    "normalized_name": payload["normalized_name"],
+                    "needs_review": payload["needs_review"],
+                    "metadata_json": json.dumps(payload.get("metadata") or {}),
+                }
+            elif operation == "DELETE":
+                cypher = _ENTITY_DELETE
+                params = {
+                    "tenant_id": payload["tenant_id"],
+                    "canonical_id": payload["canonical_id"],
+                }
+            else:  # pragma: no cover - defensive
+                raise ValueError(f"unsupported operation: {operation!r}")
+        elif aggregate_type == "EDGE":
+            relation_type = payload["relation_type"]
+            if relation_type not in RELATION_TYPES:
+                raise ValueError(f"unsupported relationship type: {relation_type!r}")
+            if operation == "UPSERT":
+                cypher = _edge_upsert(relation_type)
+                params = {
+                    "tenant_id": payload["tenant_id"],
+                    "source_id": payload["source_id"],
+                    "target_id": payload["target_id"],
+                    "edge_id": payload["edge_id"],
+                    "weight": payload.get("weight", 1.0),
+                    "properties_json": json.dumps(payload.get("properties") or {}),
+                }
+            elif operation == "DELETE":
+                cypher = _edge_delete(relation_type)
+                params = {
+                    "tenant_id": payload["tenant_id"],
+                    "edge_id": payload["edge_id"],
+                }
+            else:  # pragma: no cover - defensive
+                raise ValueError(f"unsupported operation: {operation!r}")
         else:  # pragma: no cover - defensive
-            raise ValueError(f"unknown event_type: {event_type!r}")
+            raise ValueError(f"unsupported aggregate_type: {aggregate_type!r}")
 
         with self._driver.session(database=self._settings.neo4j_database) as session:
-            session.run(cypher, **payload).consume()
+            session.run(cypher, **params).consume()
 
     def run_forever(self) -> None:  # pragma: no cover - loop
         logger.info("projector started")

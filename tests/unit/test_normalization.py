@@ -1,4 +1,4 @@
-"""Unit tests for normalization and deterministic chunking."""
+"""Unit tests for normalization and token-aware chunking."""
 
 from __future__ import annotations
 
@@ -26,22 +26,21 @@ def test_normalize_is_idempotent() -> None:
     assert normalize_name(once) == once
 
 
-def test_chunk_text_overlap_and_coverage() -> None:
-    words = [f"w{i}" for i in range(10)]
-    chunks = chunk_text(" ".join(words), size=4, overlap=1)
+def test_chunk_text_covers_all_words_with_overlap() -> None:
+    words = [f"w{i}" for i in range(20)]
+    chunks = chunk_text(" ".join(words), size_tokens=5, overlap_tokens=1)
 
-    assert chunks[0] == "w0 w1 w2 w3"
-    assert chunks[1] == "w3 w4 w5 w6"
-    assert chunks[-1].endswith("w9")
-    # Every word appears in at least one chunk.
-    combined = " ".join(chunks)
-    assert all(word in combined.split() for word in words)
+    assert len(chunks) > 1
+    combined = " ".join(chunks).split()
+    assert all(word in combined for word in words)
+    # Overlap means the first and second chunks share at least one word.
+    assert set(chunks[0].split()) & set(chunks[1].split())
 
 
 def test_chunk_text_empty() -> None:
-    assert chunk_text("   ", size=4, overlap=1) == []
+    assert chunk_text("   ", size_tokens=4, overlap_tokens=1) == []
 
 
 def test_chunk_text_rejects_bad_overlap() -> None:
     with pytest.raises(ValueError):
-        chunk_text("a b c", size=2, overlap=2)
+        chunk_text("a b c", size_tokens=2, overlap_tokens=2)

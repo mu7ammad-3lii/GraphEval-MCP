@@ -3,11 +3,14 @@
 from __future__ import annotations
 
 from typing import Any, Literal
+from uuid import UUID
 
 from pydantic import BaseModel, ConfigDict, Field, model_validator
 
 from src.ingestion.models import NodeLabel, RelationType
 from src.ingestion.normalization import normalize_name
+
+Severity = Literal["low", "medium", "high", "critical"]
 
 
 class ExtractedEntity(BaseModel):
@@ -43,6 +46,8 @@ class ExtractedEdge(BaseModel):
     rel_type: RelationType
     source_type: NodeLabel
     target_type: NodeLabel
+    evidence_chunk_index: int = Field(default=0, ge=0)
+    weight: float = Field(default=1.0, ge=0.0)
     properties: dict[str, Any] = Field(default_factory=dict)
 
     @model_validator(mode="after")
@@ -57,7 +62,9 @@ class IngestionDocument(BaseModel):
 
     model_config = ConfigDict(extra="forbid")
 
-    tenant_id: str = Field(min_length=1, max_length=128)
+    tenant_id: UUID
+    document_id: str | None = Field(default=None, max_length=256)
+    doc_version: int = Field(default=1, ge=1)
     title: str = Field(min_length=1, max_length=512)
     source_uri: str | None = Field(default=None, max_length=2048)
     text: str = Field(min_length=1)
@@ -86,7 +93,3 @@ class IngestionDocument(BaseModel):
                         f"declared {declared[key]!r}, edge says {label!r}"
                     )
         return self
-
-
-JsonScalar = str | int | float | bool | None
-Severity = Literal["low", "medium", "high", "critical"]

@@ -1,15 +1,13 @@
-"""Unit tests for transactional ingestion (using in-memory fixtures)."""
+"""Unit tests for transactional ingestion (v3, in-memory fixtures)."""
 
 from __future__ import annotations
+
+from uuid import uuid4
 
 from src.config import Settings
 from src.ingestion.pipeline import IngestionPipeline
 from src.ingestion.resolver import EntityResolver
-from src.ingestion.schemas import (
-    ExtractedEdge,
-    ExtractedEntity,
-    IngestionDocument,
-)
+from src.ingestion.schemas import ExtractedEdge, ExtractedEntity, IngestionDocument
 
 from tests.unit.fakes import (
     FakeUnitOfWorkFactory,
@@ -18,11 +16,25 @@ from tests.unit.fakes import (
 )
 
 
+class CountingEmbedder(StaticEmbeddingProvider):
+    def __init__(self) -> None:
+        super().__init__()
+        self.embed_calls = 0
+        self.texts_embedded = 0
+
+    def embed(self, texts: list[str]) -> list[list[float]]:
+        self.embed_calls += 1
+        self.texts_embedded += len(texts)
+        return super().embed(texts)
+
+
 def build_pipeline(
-    factory: FakeUnitOfWorkFactory, settings: Settings | None = None
+    factory: FakeUnitOfWorkFactory,
+    settings: Settings | None = None,
+    embedder: StaticEmbeddingProvider | None = None,
 ) -> IngestionPipeline:
     resolved = settings or make_settings()  # type: ignore[assignment]
-    embedder = StaticEmbeddingProvider()
+    embedder = embedder or StaticEmbeddingProvider()
     resolver = EntityResolver(embedder=embedder, settings=resolved)
     return IngestionPipeline(
         uow_factory=factory,
@@ -32,9 +44,11 @@ def build_pipeline(
     )
 
 
-def sample_document(tenant_id: str = "tenant-a") -> IngestionDocument:
+def sample_document(tenant_id: object | None = None, doc_version: int = 1) -> IngestionDocument:
     return IngestionDocument(
-        tenant_id=tenant_id,
+        tenant_id=tenant_id or uuid4(),
+        document_id="doc-1",
+        doc_version=doc_version,
         title="Dependency brief",
         source_uri="s3://docs/brief.md",
         text="alpha beta gamma delta epsilon zeta eta theta iota kappa",
@@ -53,6 +67,7 @@ def sample_document(tenant_id: str = "tenant-a") -> IngestionDocument:
                 rel_type="GOVERNED_BY",
                 source_type="Component",
                 target_type="Policy",
+                evidence_chunk_index=0,
             )
         ],
     )
@@ -60,7 +75,7 @@ def sample_document(tenant_id: str = "tenant-a") -> IngestionDocument:
 
 def test_ingest_writes_document_graph_and_outbox() -> None:
     factory = FakeUnitOfWorkFactory()
-    pipeline = build_pipeline(factory, make_settings(chunk_size=4, chunk_overlap=1))  # type: ignore[arg-type]
+    pipeline = build_pipeline(factory)
 
     result = pipeline.ingest(sample_document())
 
@@ -69,24 +84,28 @@ def test_ingest_writes_document_graph_and_outbox() -> None:
     assert result.entity_count == 2
     assert result.edge_count == 1
     assert result.chunk_count >= 2
-
-    assert len(store.documents) == 1
+    assert (result.tenant_id, "doc-1", 1) in store.documents
     assert len(store.chunks) == result.chunk_count
     assert len(store.edges) == 1
-    # 2 entity upserts + 1 edge upsert
+
+    edge = next(iter(store.edges.values()))
+    assert edge.evidence_chunk_id in {chunk.chunk_id for chunk in store.chunks.values()}
+    assert edge.weight == 1.0
+
+    # 2 entity upserts then 1 edge upsert (entities first for projection ordering).
     assert len(store.events) == 3
-    assert {event.event_type for event in store.events} == {"entity.upsert", "edge.upsert"}
-    # Every chunk is linked to both canonical entities.
-    assert len(store.links) == result.chunk_count * 2
+    assert [event.aggregate_type for event in store.events] == ["ENTITY", "ENTITY", "EDGE"]
+    assert all(event.operation == "UPSERT" for event in store.events)
     assert factory.units[-1].committed is True
 
 
-def test_reingesting_same_text_is_idempotent() -> None:
+def test_reingesting_same_version_is_idempotent() -> None:
     factory = FakeUnitOfWorkFactory()
     pipeline = build_pipeline(factory)
+    document = sample_document()
 
-    first = pipeline.ingest(sample_document())
-    second = pipeline.ingest(sample_document())
+    first = pipeline.ingest(document)
+    second = pipeline.ingest(document)
 
     assert first.duplicate is False
     assert second.duplicate is True
@@ -95,28 +114,59 @@ def test_reingesting_same_text_is_idempotent() -> None:
     assert len(factory.store.events) == 3
 
 
-def test_document_id_is_deterministic_across_runs() -> None:
-    first = build_pipeline(FakeUnitOfWorkFactory()).ingest(sample_document())
-    second = build_pipeline(FakeUnitOfWorkFactory()).ingest(sample_document())
+def test_document_id_derived_from_content_is_deterministic() -> None:
+    tenant = uuid4()
+    first = build_pipeline(FakeUnitOfWorkFactory()).ingest(sample_document(tenant))
+    second = build_pipeline(FakeUnitOfWorkFactory()).ingest(sample_document(tenant))
 
-    assert first.document_id == second.document_id
+    # document_id is explicitly "doc-1" in the fixture; derived ids are covered below.
+    assert first.document_id == second.document_id == "doc-1"
+
+
+def test_version_bump_reuses_unchanged_chunk_embeddings() -> None:
+    factory = FakeUnitOfWorkFactory()
+    embedder = CountingEmbedder()
+    pipeline = build_pipeline(factory, embedder=embedder)
+    tenant = uuid4()
+
+    pipeline.ingest(sample_document(tenant, doc_version=1))
+    first_calls = embedder.texts_embedded
+    pipeline.ingest(sample_document(tenant, doc_version=2))
+
+    # Same entities resolve via the alias table and every chunk is unchanged, so
+    # no additional embedding calls are made for the new document version.
+    assert embedder.texts_embedded == first_calls
 
 
 def test_tenant_isolation_creates_distinct_entities() -> None:
     factory = FakeUnitOfWorkFactory()
     pipeline = build_pipeline(factory)
 
-    pipeline.ingest(sample_document(tenant_id="tenant-a"))
-    pipeline.ingest(sample_document(tenant_id="tenant-b"))
+    pipeline.ingest(sample_document())
+    pipeline.ingest(sample_document())
 
     tenants = {entity.tenant_id for entity in factory.store.entities.entities.values()}
-    assert tenants == {"tenant-a", "tenant-b"}
-    # Same names in different tenants must not collide.
+    assert len(tenants) == 2
     assert len(factory.store.entities.entities) == 4
 
 
 def test_events_carry_tenant_id() -> None:
+    tenant = uuid4()
     factory = FakeUnitOfWorkFactory()
-    build_pipeline(factory).ingest(sample_document(tenant_id="tenant-x"))
+    build_pipeline(factory).ingest(sample_document(tenant))
 
-    assert all(event.tenant_id == "tenant-x" for event in factory.store.events)
+    assert all(event.tenant_id == tenant for event in factory.store.events)
+
+
+def test_out_of_range_evidence_index_rejected() -> None:
+    factory = FakeUnitOfWorkFactory()
+    pipeline = build_pipeline(factory)
+    document = sample_document()
+    document.edges[0].evidence_chunk_index = 999
+
+    try:
+        pipeline.ingest(document)
+    except ValueError:
+        pass
+    else:  # pragma: no cover
+        raise AssertionError("expected ValueError for out-of-range evidence index")

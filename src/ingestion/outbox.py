@@ -1,44 +1,82 @@
-"""Outbox event construction for the Postgres -> Neo4j projection."""
+"""Outbox event construction for the Postgres -> Neo4j projection (v3)."""
 
 from __future__ import annotations
 
-from src.ingestion.models import CanonicalEntity, EdgeRecord, OutboxEvent
+from uuid import UUID
 
-ENTITY_UPSERT = "entity.upsert"
-EDGE_UPSERT = "edge.upsert"
+from src.ingestion.models import (
+    AggregateType,
+    CanonicalEntity,
+    EdgeRecord,
+    Operation,
+    OutboxEvent,
+)
+
+ENTITY: AggregateType = "ENTITY"
+EDGE: AggregateType = "EDGE"
+UPSERT: Operation = "UPSERT"
+DELETE: Operation = "DELETE"
 
 
 def entity_event(entity: CanonicalEntity) -> OutboxEvent:
-    """Build an idempotent entity-upsert event payload."""
+    """Build an idempotent entity UPSERT event."""
     return OutboxEvent(
         tenant_id=entity.tenant_id,
-        aggregate_type="canonical_entity",
-        aggregate_id=entity.id,
-        event_type=ENTITY_UPSERT,
+        aggregate_type=ENTITY,
+        aggregate_id=entity.canonical_id,
+        operation=UPSERT,
         payload={
-            "tenant_id": entity.tenant_id,
-            "canonical_id": str(entity.id),
+            "tenant_id": str(entity.tenant_id),
+            "canonical_id": str(entity.canonical_id),
             "entity_type": entity.entity_type,
             "canonical_name": entity.canonical_name,
             "normalized_name": entity.normalized_name,
             "needs_review": entity.needs_review,
+            "metadata": entity.metadata,
         },
     )
 
 
 def edge_event(edge: EdgeRecord) -> OutboxEvent:
-    """Build an idempotent edge-upsert event payload."""
+    """Build an idempotent edge UPSERT event."""
     return OutboxEvent(
         tenant_id=edge.tenant_id,
-        aggregate_type="edge",
-        aggregate_id=edge.id,
-        event_type=EDGE_UPSERT,
+        aggregate_type=EDGE,
+        aggregate_id=edge.edge_id,
+        operation=UPSERT,
         payload={
-            "tenant_id": edge.tenant_id,
-            "edge_id": str(edge.id),
-            "src_id": str(edge.src_id),
-            "dst_id": str(edge.dst_id),
-            "rel_type": edge.rel_type,
+            "tenant_id": str(edge.tenant_id),
+            "edge_id": str(edge.edge_id),
+            "source_id": str(edge.source_id),
+            "target_id": str(edge.target_id),
+            "relation_type": edge.relation_type,
+            "weight": edge.weight,
             "properties": edge.properties,
+        },
+    )
+
+
+def entity_delete_event(tenant_id: UUID, canonical_id: UUID) -> OutboxEvent:
+    """Build an entity DELETE event (used for explicit entity removal)."""
+    return OutboxEvent(
+        tenant_id=tenant_id,
+        aggregate_type=ENTITY,
+        aggregate_id=canonical_id,
+        operation=DELETE,
+        payload={"tenant_id": str(tenant_id), "canonical_id": str(canonical_id)},
+    )
+
+
+def edge_delete_event(tenant_id: UUID, edge_id: UUID, relation_type: str) -> OutboxEvent:
+    """Build an edge DELETE event (used for explicit edge removal)."""
+    return OutboxEvent(
+        tenant_id=tenant_id,
+        aggregate_type=EDGE,
+        aggregate_id=edge_id,
+        operation=DELETE,
+        payload={
+            "tenant_id": str(tenant_id),
+            "edge_id": str(edge_id),
+            "relation_type": relation_type,
         },
     )

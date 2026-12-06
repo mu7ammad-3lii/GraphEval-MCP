@@ -1,4 +1,4 @@
-"""PostgreSQL persistence (source of truth) and unit-of-work implementation."""
+"""PostgreSQL persistence (source of truth) and unit-of-work implementation (v3)."""
 
 from __future__ import annotations
 
@@ -26,8 +26,8 @@ from src.ingestion.models import (
 from src.ingestion.uow import UnitOfWork
 
 _ENTITY_COLUMNS = (
-    "e.id, e.tenant_id, e.entity_type, e.canonical_name, e.normalized_name, "
-    "e.needs_review, e.merged_into, e.lineage"
+    "e.canonical_id, e.tenant_id, e.entity_type, e.canonical_name, e.normalized_name, "
+    "e.needs_review, e.merge_parent_id, e.metadata"
 )
 
 
@@ -49,14 +49,15 @@ def create_pool(settings: Settings) -> ConnectionPool:
 
 def _row_to_entity(row: Any) -> CanonicalEntity:
     return CanonicalEntity(
-        id=row["id"],
+        canonical_id=row["canonical_id"],
         tenant_id=row["tenant_id"],
         entity_type=row["entity_type"],
         canonical_name=row["canonical_name"],
         normalized_name=row["normalized_name"],
+        name_embedding=None,
+        metadata=row["metadata"] or {},
         needs_review=row["needs_review"],
-        merged_into=row["merged_into"],
-        lineage=row["lineage"] or {},
+        merge_parent_id=row["merge_parent_id"],
     )
 
 
@@ -67,22 +68,24 @@ class PostgresEntityRepository:
         self._conn = connection
 
     def find_alias(
-        self, tenant_id: str, entity_type: NodeLabel, normalized_name: str
+        self, tenant_id: UUID, entity_type: NodeLabel, normalized_name: str
     ) -> CanonicalEntity | None:
         query = (
             f"SELECT {_ENTITY_COLUMNS} "
             "FROM canonical_entity_aliases a "
-            "JOIN canonical_entities e ON e.id = a.canonical_id "
-            "WHERE a.tenant_id = %s AND a.entity_type = %s "
-            "AND a.alias_normalized = %s AND e.merged_into IS NULL"
+            "JOIN canonical_entities e ON e.canonical_id = a.canonical_id "
+            "WHERE a.tenant_id = %s AND a.entity_type = %s AND a.normalized_alias = %s"
         )
         with self._conn.cursor() as cur:
             cur.execute(query, (tenant_id, entity_type, normalized_name))
             row = cur.fetchone()
         return _row_to_entity(row) if row else None
 
-    def get_by_id(self, tenant_id: str, canonical_id: UUID) -> CanonicalEntity | None:
-        query = f"SELECT {_ENTITY_COLUMNS} FROM canonical_entities e WHERE e.tenant_id = %s AND e.id = %s"
+    def get_by_id(self, tenant_id: UUID, canonical_id: UUID) -> CanonicalEntity | None:
+        query = (
+            f"SELECT {_ENTITY_COLUMNS} FROM canonical_entities e "
+            "WHERE e.tenant_id = %s AND e.canonical_id = %s"
+        )
         with self._conn.cursor() as cur:
             cur.execute(query, (tenant_id, canonical_id))
             row = cur.fetchone()
@@ -90,20 +93,20 @@ class PostgresEntityRepository:
 
     def nearest(
         self,
-        tenant_id: str,
+        tenant_id: UUID,
         entity_type: NodeLabel,
         embedding: list[float],
         *,
         limit: int = 1,
     ) -> list[EntityMatch]:
         query = (
-            "SELECT id, tenant_id, entity_type, canonical_name, normalized_name, "
-            "needs_review, merged_into, lineage, "
-            "1 - (embedding <=> %s) AS similarity "
+            "SELECT canonical_id, tenant_id, entity_type, canonical_name, normalized_name, "
+            "needs_review, merge_parent_id, metadata, "
+            "1 - (name_embedding <=> %s) AS similarity "
             "FROM canonical_entities "
             "WHERE tenant_id = %s AND entity_type = %s "
-            "AND merged_into IS NULL AND needs_review = false AND embedding IS NOT NULL "
-            "ORDER BY embedding <=> %s LIMIT %s"
+            "AND needs_review = false AND merge_parent_id IS NULL "
+            "ORDER BY name_embedding <=> %s LIMIT %s"
         )
         with self._conn.cursor() as cur:
             cur.execute(query, (embedding, tenant_id, entity_type, embedding, limit))
@@ -111,14 +114,15 @@ class PostgresEntityRepository:
         return [
             EntityMatch(
                 entity=CanonicalEntity(
-                    id=row["id"],
+                    canonical_id=row["canonical_id"],
                     tenant_id=row["tenant_id"],
                     entity_type=row["entity_type"],
                     canonical_name=row["canonical_name"],
                     normalized_name=row["normalized_name"],
+                    name_embedding=None,
+                    metadata=row["metadata"] or {},
                     needs_review=row["needs_review"],
-                    merged_into=row["merged_into"],
-                    lineage=row["lineage"] or {},
+                    merge_parent_id=row["merge_parent_id"],
                 ),
                 similarity=float(row["similarity"]),
             )
@@ -128,8 +132,8 @@ class PostgresEntityRepository:
     def insert_entity(self, entity: CanonicalEntity) -> None:
         query = (
             "INSERT INTO canonical_entities "
-            "(id, tenant_id, entity_type, canonical_name, normalized_name, "
-            "needs_review, merged_into, lineage, embedding) "
+            "(canonical_id, tenant_id, entity_type, canonical_name, normalized_name, "
+            "name_embedding, metadata, needs_review, merge_parent_id) "
             "VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s) "
             "ON CONFLICT (tenant_id, entity_type, normalized_name) DO NOTHING"
         )
@@ -137,33 +141,39 @@ class PostgresEntityRepository:
             cur.execute(
                 query,
                 (
-                    entity.id,
+                    entity.canonical_id,
                     entity.tenant_id,
                     entity.entity_type,
                     entity.canonical_name,
                     entity.normalized_name,
+                    entity.name_embedding,
+                    Jsonb(entity.metadata),
                     entity.needs_review,
-                    entity.merged_into,
-                    Jsonb(entity.lineage),
-                    entity.embedding,
+                    entity.merge_parent_id,
                 ),
             )
 
     def upsert_alias(
         self,
-        tenant_id: str,
+        tenant_id: UUID,
         entity_type: NodeLabel,
         alias_normalized: str,
         canonical_id: UUID,
+        *,
+        confidence: float,
+        source: str,
     ) -> None:
         query = (
             "INSERT INTO canonical_entity_aliases "
-            "(tenant_id, entity_type, alias_normalized, canonical_id) "
-            "VALUES (%s, %s, %s, %s) "
-            "ON CONFLICT (tenant_id, entity_type, alias_normalized) DO NOTHING"
+            "(tenant_id, entity_type, normalized_alias, canonical_id, confidence, source) "
+            "VALUES (%s, %s, %s, %s, %s, %s) "
+            "ON CONFLICT (tenant_id, entity_type, normalized_alias) DO NOTHING"
         )
         with self._conn.cursor() as cur:
-            cur.execute(query, (tenant_id, entity_type, alias_normalized, canonical_id))
+            cur.execute(
+                query,
+                (tenant_id, entity_type, alias_normalized, canonical_id, confidence, source),
+            )
 
 
 class PostgresUnitOfWork:
@@ -206,23 +216,25 @@ class PostgresUnitOfWork:
             raise RuntimeError("unit of work is not active")
         return self._conn
 
-    def document_exists(self, tenant_id: str, content_hash: str) -> bool:
+    def document_version_exists(self, tenant_id: UUID, document_id: str, doc_version: int) -> bool:
         with self._require_conn().cursor() as cur:
             cur.execute(
-                "SELECT 1 FROM documents WHERE tenant_id = %s AND content_hash = %s",
-                (tenant_id, content_hash),
+                "SELECT 1 FROM documents "
+                "WHERE tenant_id = %s AND document_id = %s AND doc_version = %s",
+                (tenant_id, document_id, doc_version),
             )
             return cur.fetchone() is not None
 
     def insert_document(self, document: DocumentRecord) -> None:
         with self._require_conn().cursor() as cur:
             cur.execute(
-                "INSERT INTO documents (id, tenant_id, title, source_uri, content_hash, text) "
-                "VALUES (%s, %s, %s, %s, %s, %s) "
-                "ON CONFLICT (tenant_id, content_hash) DO NOTHING",
+                "INSERT INTO documents "
+                "(tenant_id, document_id, doc_version, title, source_uri, content_hash, text) "
+                "VALUES (%s, %s, %s, %s, %s, %s, %s) ON CONFLICT DO NOTHING",
                 (
-                    document.id,
                     document.tenant_id,
+                    document.document_id,
+                    document.doc_version,
                     document.title,
                     document.source_uri,
                     document.content_hash,
@@ -233,39 +245,54 @@ class PostgresUnitOfWork:
     def insert_chunk(self, chunk: ChunkRecord) -> None:
         with self._require_conn().cursor() as cur:
             cur.execute(
-                "INSERT INTO chunks (id, document_id, tenant_id, chunk_index, text, embedding, metadata) "
-                "VALUES (%s, %s, %s, %s, %s, %s, %s) ON CONFLICT (id) DO NOTHING",
+                "INSERT INTO document_chunks "
+                "(chunk_id, tenant_id, document_id, doc_version, chunk_index, content, "
+                "content_hash, embedding, metadata) "
+                "VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s) ON CONFLICT (chunk_id) DO NOTHING",
                 (
-                    chunk.id,
-                    chunk.document_id,
+                    chunk.chunk_id,
                     chunk.tenant_id,
+                    chunk.document_id,
+                    chunk.doc_version,
                     chunk.chunk_index,
-                    chunk.text,
+                    chunk.content,
+                    chunk.content_hash,
                     chunk.embedding,
                     Jsonb(chunk.metadata),
                 ),
             )
 
-    def link_chunk_entity(self, chunk_id: UUID, canonical_id: UUID) -> None:
+    def find_chunk_embedding(
+        self, tenant_id: UUID, document_id: str, content_hash: str
+    ) -> list[float] | None:
         with self._require_conn().cursor() as cur:
             cur.execute(
-                "INSERT INTO chunk_entities (chunk_id, canonical_id) VALUES (%s, %s) "
-                "ON CONFLICT DO NOTHING",
-                (chunk_id, canonical_id),
+                "SELECT embedding FROM document_chunks "
+                "WHERE tenant_id = %s AND document_id = %s AND content_hash = %s "
+                "ORDER BY doc_version DESC LIMIT 1",
+                (tenant_id, document_id, content_hash),
             )
+            row = cur.fetchone()
+        if row is None or row["embedding"] is None:
+            return None
+        return [float(value) for value in row["embedding"]]
 
     def insert_edge(self, edge: EdgeRecord) -> None:
         with self._require_conn().cursor() as cur:
             cur.execute(
-                "INSERT INTO edges (id, tenant_id, src_id, dst_id, rel_type, properties) "
-                "VALUES (%s, %s, %s, %s, %s, %s) "
-                "ON CONFLICT (tenant_id, src_id, rel_type, dst_id) DO NOTHING",
+                "INSERT INTO canonical_edges "
+                "(edge_id, tenant_id, source_id, target_id, relation_type, "
+                "evidence_chunk_id, weight, properties) "
+                "VALUES (%s, %s, %s, %s, %s, %s, %s, %s) "
+                "ON CONFLICT (tenant_id, source_id, target_id, relation_type) DO NOTHING",
                 (
-                    edge.id,
+                    edge.edge_id,
                     edge.tenant_id,
-                    edge.src_id,
-                    edge.dst_id,
-                    edge.rel_type,
+                    edge.source_id,
+                    edge.target_id,
+                    edge.relation_type,
+                    edge.evidence_chunk_id,
+                    edge.weight,
                     Jsonb(edge.properties),
                 ),
             )
@@ -274,13 +301,13 @@ class PostgresUnitOfWork:
         with self._require_conn().cursor() as cur:
             cur.execute(
                 "INSERT INTO outbox_events "
-                "(tenant_id, aggregate_type, aggregate_id, event_type, payload) "
+                "(tenant_id, aggregate_type, aggregate_id, operation, payload) "
                 "VALUES (%s, %s, %s, %s, %s)",
                 (
                     event.tenant_id,
                     event.aggregate_type,
                     event.aggregate_id,
-                    event.event_type,
+                    event.operation,
                     Jsonb(event.payload),
                 ),
             )

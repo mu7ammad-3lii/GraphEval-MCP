@@ -1,11 +1,11 @@
-"""Two-stage, tenant-scoped entity resolution.
+"""Two-stage, tenant-scoped entity resolution (v3).
 
 Stage 1 is an exact alias lookup (O(1)). Stage 2 is a type-scoped nearest
-neighbour search over pgvector embeddings. The decision reflects the configured
-confidence bands:
+neighbour search over pgvector embeddings (top-3). The confidence bands map to:
 
-* ``similarity >= merge_threshold``  -> merge into the existing entity
-* ``review_threshold <= similarity`` -> mint a new entity flagged needs_review
+* ``similarity >= merge_threshold``  -> auto-link, record alias (``ann_auto``)
+* ``review_threshold <= similarity`` -> mint a review entity whose
+  ``merge_parent_id`` points at the candidate for operator confirmation
 * otherwise                          -> mint a fresh, deterministic entity
 """
 
@@ -29,14 +29,14 @@ class EntityRepository(Protocol):
     """Persistence operations required by the resolver."""
 
     def find_alias(
-        self, tenant_id: str, entity_type: NodeLabel, normalized_name: str
+        self, tenant_id: UUID, entity_type: NodeLabel, normalized_name: str
     ) -> CanonicalEntity | None: ...
 
-    def get_by_id(self, tenant_id: str, canonical_id: UUID) -> CanonicalEntity | None: ...
+    def get_by_id(self, tenant_id: UUID, canonical_id: UUID) -> CanonicalEntity | None: ...
 
     def nearest(
         self,
-        tenant_id: str,
+        tenant_id: UUID,
         entity_type: NodeLabel,
         embedding: list[float],
         *,
@@ -47,10 +47,13 @@ class EntityRepository(Protocol):
 
     def upsert_alias(
         self,
-        tenant_id: str,
+        tenant_id: UUID,
         entity_type: NodeLabel,
         alias_normalized: str,
         canonical_id: UUID,
+        *,
+        confidence: float,
+        source: str,
     ) -> None: ...
 
 
@@ -63,15 +66,15 @@ class EntityResolver:
         self._review_threshold = settings.review_threshold
         self._namespace = settings.uuid_namespace
 
-    def mint_id(self, tenant_id: str, entity_type: NodeLabel, normalized_name: str) -> UUID:
+    def mint_id(self, tenant_id: UUID, entity_type: NodeLabel, normalized_name: str) -> UUID:
         """Deterministically derive an entity id from its identity tuple."""
-        return uuid5(self._namespace, f"{tenant_id}|{entity_type}|{normalized_name}")
+        return uuid5(self._namespace, f"{tenant_id}|{entity_type}:{normalized_name}")
 
     def resolve(
         self,
         repo: EntityRepository,
         *,
-        tenant_id: str,
+        tenant_id: UUID,
         entity_type: NodeLabel,
         name: str,
         aliases: list[str] | None = None,
@@ -87,44 +90,80 @@ class EntityResolver:
         for alias in declared_aliases:
             existing = repo.find_alias(tenant_id, entity_type, alias)
             if existing is not None:
-                self._register_aliases(repo, tenant_id, entity_type, declared_aliases, existing.id)
+                self._register_aliases(
+                    repo,
+                    tenant_id,
+                    entity_type,
+                    declared_aliases,
+                    existing.canonical_id,
+                    confidence=1.0,
+                    source="exact",
+                )
                 return ResolvedEntity(entity=existing, created=False, merged=False, similarity=1.0)
 
         # Deterministic mint (also enables safe idempotent re-ingestion).
         candidate_id = self.mint_id(tenant_id, entity_type, normalized)
         existing = repo.get_by_id(tenant_id, candidate_id)
         if existing is not None:
-            self._register_aliases(repo, tenant_id, entity_type, declared_aliases, existing.id)
+            self._register_aliases(
+                repo,
+                tenant_id,
+                entity_type,
+                declared_aliases,
+                existing.canonical_id,
+                confidence=1.0,
+                source="exact",
+            )
             return ResolvedEntity(entity=existing, created=False, merged=False, similarity=1.0)
 
-        # Stage 2: type-scoped embedding nearest neighbour.
+        # Stage 2: type-scoped embedding nearest neighbour (top-3).
         embedding = self._embedder.embed([normalized])[0]
-        matches = repo.nearest(tenant_id, entity_type, embedding, limit=1)
+        matches = repo.nearest(tenant_id, entity_type, embedding, limit=3)
         best = matches[0] if matches else None
 
         if best is not None and best.similarity >= self._merge_threshold:
-            self._register_aliases(repo, tenant_id, entity_type, declared_aliases, best.entity.id)
+            self._register_aliases(
+                repo,
+                tenant_id,
+                entity_type,
+                declared_aliases,
+                best.entity.canonical_id,
+                confidence=best.similarity,
+                source="ann_auto",
+            )
             return ResolvedEntity(
-                entity=best.entity, created=False, merged=True, similarity=best.similarity
+                entity=best.entity,
+                created=False,
+                merged=True,
+                similarity=best.similarity,
             )
 
         needs_review = best is not None and best.similarity >= self._review_threshold
         entity = CanonicalEntity(
-            id=candidate_id,
+            canonical_id=candidate_id,
             tenant_id=tenant_id,
             entity_type=entity_type,
             canonical_name=name.strip(),
             normalized_name=normalized,
+            name_embedding=embedding,
             needs_review=needs_review,
-            lineage={
+            merge_parent_id=best.entity.canonical_id if needs_review and best else None,
+            metadata={
                 "decision": "review" if needs_review else "new",
                 "nearest_similarity": best.similarity if best else None,
-                "nearest_id": str(best.entity.id) if best else None,
+                "nearest_ids": [str(match.entity.canonical_id) for match in matches],
             },
-            embedding=embedding,
         )
         repo.insert_entity(entity)
-        self._register_aliases(repo, tenant_id, entity_type, declared_aliases, entity.id)
+        self._register_aliases(
+            repo,
+            tenant_id,
+            entity_type,
+            declared_aliases,
+            entity.canonical_id,
+            confidence=1.0,
+            source="exact",
+        )
         return ResolvedEntity(
             entity=entity,
             created=True,
@@ -146,10 +185,20 @@ class EntityResolver:
     @staticmethod
     def _register_aliases(
         repo: EntityRepository,
-        tenant_id: str,
+        tenant_id: UUID,
         entity_type: NodeLabel,
         aliases: list[str],
         canonical_id: UUID,
+        *,
+        confidence: float,
+        source: str,
     ) -> None:
         for alias in aliases:
-            repo.upsert_alias(tenant_id, entity_type, alias, canonical_id)
+            repo.upsert_alias(
+                tenant_id,
+                entity_type,
+                alias,
+                canonical_id,
+                confidence=confidence,
+                source=source,
+            )

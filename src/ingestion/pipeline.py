@@ -1,9 +1,9 @@
-"""Transactional ingestion pipeline.
+"""Transactional ingestion pipeline (v3).
 
-PostgreSQL is the source of truth. A single ACID transaction writes the
-document, chunks + embeddings, canonical entities/aliases, edges and the
-matching outbox events. Neo4j is never written here; the projector consumes the
-outbox asynchronously.
+PostgreSQL is the source of truth. A single ACID transaction writes the versioned
+document, chunks + embeddings, canonical entities/aliases, edges and the matching
+outbox events. Neo4j is never written here; the projector consumes the outbox
+asynchronously.
 """
 
 from __future__ import annotations
@@ -28,8 +28,12 @@ from src.ingestion.uow import UnitOfWorkFactory
 from src.providers.base import EmbeddingProvider
 
 
+def _sha256(value: str) -> str:
+    return hashlib.sha256(value.encode("utf-8")).hexdigest()
+
+
 class IngestionPipeline:
-    """Orchestrates ontology-constrained, idempotent document ingestion."""
+    """Orchestrates ontology-constrained, versioned, idempotent ingestion."""
 
     def __init__(
         self,
@@ -46,13 +50,17 @@ class IngestionPipeline:
         self._namespace = settings.uuid_namespace
 
     def ingest(self, document: IngestionDocument) -> IngestResult:
-        content_hash = hashlib.sha256(document.text.encode("utf-8")).hexdigest()
-        document_id = self._mint(f"{document.tenant_id}|document|{content_hash}")
+        tenant_id = document.tenant_id
+        doc_version = document.doc_version
+        content_hash = _sha256(document.text)
+        document_id = document.document_id or content_hash
 
         with self._uow_factory() as uow:
-            if uow.document_exists(document.tenant_id, content_hash):
+            if uow.document_version_exists(tenant_id, document_id, doc_version):
                 return IngestResult(
+                    tenant_id=tenant_id,
                     document_id=document_id,
+                    doc_version=doc_version,
                     chunk_count=0,
                     entity_count=0,
                     edge_count=0,
@@ -64,18 +72,19 @@ class IngestionPipeline:
             for extracted in document.entities:
                 resolved = self._resolver.resolve(
                     uow.entities,
-                    tenant_id=document.tenant_id,
+                    tenant_id=tenant_id,
                     entity_type=extracted.entity_type,
                     name=extracted.name,
                     aliases=extracted.aliases,
                 )
                 by_name[normalize_name(extracted.name)] = resolved
-                unique_entities.setdefault(resolved.entity.id, resolved)
+                unique_entities.setdefault(resolved.entity.canonical_id, resolved)
 
             uow.insert_document(
                 DocumentRecord(
-                    id=document_id,
-                    tenant_id=document.tenant_id,
+                    tenant_id=tenant_id,
+                    document_id=document_id,
+                    doc_version=doc_version,
                     title=document.title,
                     source_uri=document.source_uri,
                     content_hash=content_hash,
@@ -83,59 +92,87 @@ class IngestionPipeline:
                 )
             )
 
-            chunks = chunk_text(
+            contents = chunk_text(
                 document.text,
-                size=self._settings.chunk_size,
-                overlap=self._settings.chunk_overlap,
+                size_tokens=self._settings.chunk_size_tokens,
+                overlap_tokens=self._settings.chunk_overlap_tokens,
+                encoding_name=self._settings.tokenizer_encoding,
             )
-            embeddings = self._embedder.embed(chunks) if chunks else []
-            if len(embeddings) != len(chunks):
-                raise RuntimeError("embedding provider returned an unexpected batch size")
+            content_hashes = [_sha256(content) for content in contents]
+            embeddings: list[list[float] | None] = [
+                uow.find_chunk_embedding(tenant_id, document_id, content_hash)
+                for content_hash in content_hashes
+            ]
+            missing = [index for index, embedding in enumerate(embeddings) if embedding is None]
+            if missing:
+                generated = self._embedder.embed([contents[index] for index in missing])
+                if len(generated) != len(missing):
+                    raise RuntimeError("embedding provider returned an unexpected batch size")
+                for index, vector in zip(missing, generated, strict=True):
+                    embeddings[index] = vector
 
             chunk_ids: list[UUID] = []
-            for index, (text, embedding) in enumerate(zip(chunks, embeddings, strict=True)):
-                chunk_id = self._mint(f"{document_id}|chunk|{index}")
+            for index, content in enumerate(contents):
+                embedding = embeddings[index]
+                if embedding is None:  # pragma: no cover - defensive
+                    raise RuntimeError("missing embedding after generation")
+                chunk_id = self._mint(f"{tenant_id}|{document_id}|{doc_version}|chunk|{index}")
                 chunk_ids.append(chunk_id)
                 uow.insert_chunk(
                     ChunkRecord(
-                        id=chunk_id,
+                        chunk_id=chunk_id,
+                        tenant_id=tenant_id,
                         document_id=document_id,
-                        tenant_id=document.tenant_id,
+                        doc_version=doc_version,
                         chunk_index=index,
-                        text=text,
+                        content=content,
+                        content_hash=content_hashes[index],
                         embedding=embedding,
                         metadata={"embedding_model": self._embedder.model_id},
                     )
                 )
-                for entity_id in unique_entities:
-                    uow.link_chunk_entity(chunk_id, entity_id)
+
+            # Enqueue entity upserts before edge upserts so the projector always
+            # materialises endpoints before the relationships that reference them.
+            for resolved in unique_entities.values():
+                uow.enqueue_event(entity_event(resolved.entity))
+
+            if document.edges and not chunk_ids:
+                raise ValueError("cannot attach edges to a document with no chunks")
 
             edge_count = 0
             for extracted_edge in document.edges:
+                if extracted_edge.evidence_chunk_index >= len(chunk_ids):
+                    raise ValueError(
+                        f"edge evidence_chunk_index {extracted_edge.evidence_chunk_index} "
+                        f"out of range (chunks={len(chunk_ids)})"
+                    )
                 src = by_name[normalize_name(extracted_edge.source)].entity
                 dst = by_name[normalize_name(extracted_edge.target)].entity
                 edge = EdgeRecord(
-                    id=self._mint(
-                        f"{document.tenant_id}|edge|{src.id}|{extracted_edge.rel_type}|{dst.id}"
+                    edge_id=self._mint(
+                        f"{tenant_id}|edge|{src.canonical_id}|"
+                        f"{extracted_edge.rel_type}|{dst.canonical_id}"
                     ),
-                    tenant_id=document.tenant_id,
-                    src_id=src.id,
-                    dst_id=dst.id,
-                    rel_type=extracted_edge.rel_type,
+                    tenant_id=tenant_id,
+                    source_id=src.canonical_id,
+                    target_id=dst.canonical_id,
+                    relation_type=extracted_edge.rel_type,
+                    evidence_chunk_id=chunk_ids[extracted_edge.evidence_chunk_index],
+                    weight=extracted_edge.weight,
                     properties=extracted_edge.properties,
                 )
                 uow.insert_edge(edge)
                 uow.enqueue_event(edge_event(edge))
                 edge_count += 1
 
-            for resolved in unique_entities.values():
-                uow.enqueue_event(entity_event(resolved.entity))
-
             uow.commit()
 
         return IngestResult(
+            tenant_id=tenant_id,
             document_id=document_id,
-            chunk_count=len(chunks),
+            doc_version=doc_version,
+            chunk_count=len(chunk_ids),
             entity_count=len(unique_entities),
             edge_count=edge_count,
             duplicate=False,
