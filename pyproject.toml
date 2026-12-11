@@ -47,7 +47,7 @@ default-groups = ["dev"]
 [tool.ruff]
 line-length = 100
 target-version = "py312"
-src = ["src", "tests"]
+src = ["src", "tests", "evals", "scripts"]
 
 [tool.ruff.lint]
 select = ["E", "F", "I", "UP", "B", "SIM", "RUF"]
@@ -59,7 +59,7 @@ ignore = ["E501", "B008"]
 [tool.mypy]
 python_version = "3.12"
 mypy_path = "."
-packages = ["src"]
+packages = ["src", "evals", "scripts"]
 strict = true
 warn_unused_ignores = true
 disallow_untyped_decorators = false
@@ -85,8 +85,10 @@ ignore_missing_imports = true
 
 [tool.pytest.ini_options]
 pythonpath = ["."]
-testpaths = ["tests"]
+testpaths = ["tests", "evals"]
 addopts = "-ra"
 markers = [
     "integration: requires live Postgres/Neo4j/Redis services",
+    "eval: deterministic offline evaluation gate",
+    "benchmark: live OpenRouter benchmark (not run in CI)",
 ]

@@ -1,0 +1,939 @@
+{
+  "schema_version": 1,
+  "description": "Single-hop, multi-hop, ambiguity, refusal and governance cases for Acme Cloud.",
+  "cases": [
+    {
+      "id": "single-api-dependencies",
+      "category": "single_hop",
+      "query": "What does Acme API depend on?",
+      "expected_entities": [
+        "Acme API"
+      ],
+      "expected_evidence": [
+        {
+          "document_id": "doc-api-overview",
+          "chunk_index": 0
+        },
+        {
+          "source": "Acme API",
+          "relation": "DEPENDS_ON",
+          "target": "Acme Auth"
+        },
+        {
+          "source": "Acme API",
+          "relation": "DEPENDS_ON",
+          "target": "Acme Ledger"
+        }
+      ],
+      "required_facts": [
+        "Acme Auth",
+        "Acme Ledger"
+      ],
+      "answerable": true
+    },
+    {
+      "id": "single-ledger-policies",
+      "category": "single_hop",
+      "query": "Which policies govern Acme Ledger?",
+      "expected_entities": [
+        "Acme Ledger"
+      ],
+      "expected_evidence": [
+        {
+          "document_id": "doc-ledger-policies",
+          "chunk_index": 0
+        },
+        {
+          "source": "Acme Ledger",
+          "relation": "GOVERNED_BY",
+          "target": "Retention Policy"
+        },
+        {
+          "source": "Acme Ledger",
+          "relation": "GOVERNED_BY",
+          "target": "Encryption Policy"
+        }
+      ],
+      "required_facts": [
+        "Retention Policy",
+        "Encryption Policy"
+      ],
+      "answerable": true
+    },
+    {
+      "id": "single-billing-contains",
+      "category": "single_hop",
+      "query": "What does Billing Service contain?",
+      "expected_entities": [
+        "Billing Service"
+      ],
+      "expected_evidence": [
+        {
+          "document_id": "doc-billing",
+          "chunk_index": 0
+        },
+        {
+          "source": "Billing Service",
+          "relation": "CONTAINS",
+          "target": "Customer Record"
+        }
+      ],
+      "required_facts": [
+        "Customer Record"
+      ],
+      "answerable": true
+    },
+    {
+      "id": "single-fraud-dependencies",
+      "category": "single_hop",
+      "query": "What does Fraud Engine depend on?",
+      "expected_entities": [
+        "Fraud Engine"
+      ],
+      "expected_evidence": [
+        {
+          "document_id": "doc-fraud",
+          "chunk_index": 0
+        },
+        {
+          "source": "Fraud Engine",
+          "relation": "DEPENDS_ON",
+          "target": "Customer Record"
+        },
+        {
+          "source": "Fraud Engine",
+          "relation": "DEPENDS_ON",
+          "target": "Acme Ledger"
+        }
+      ],
+      "required_facts": [
+        "Customer Record",
+        "Acme Ledger"
+      ],
+      "answerable": true
+    },
+    {
+      "id": "single-customer-policies",
+      "category": "single_hop",
+      "query": "Which policies govern Customer Record?",
+      "expected_entities": [
+        "Customer Record"
+      ],
+      "expected_evidence": [
+        {
+          "document_id": "doc-customer-retention",
+          "chunk_index": 0
+        },
+        {
+          "source": "Customer Record",
+          "relation": "GOVERNED_BY",
+          "target": "Retention Policy"
+        },
+        {
+          "source": "Customer Record",
+          "relation": "GOVERNED_BY",
+          "target": "Access Policy"
+        }
+      ],
+      "required_facts": [
+        "Retention Policy",
+        "Access Policy"
+      ],
+      "answerable": true
+    },
+    {
+      "id": "single-gateway-targets",
+      "category": "single_hop",
+      "query": "What does Acme Gateway route traffic to?",
+      "expected_entities": [
+        "Acme Gateway"
+      ],
+      "expected_evidence": [
+        {
+          "document_id": "doc-gateway",
+          "chunk_index": 0
+        },
+        {
+          "source": "Acme Gateway",
+          "relation": "DEPENDS_ON",
+          "target": "Acme API"
+        },
+        {
+          "source": "Acme Gateway",
+          "relation": "DEPENDS_ON",
+          "target": "Fraud Engine"
+        }
+      ],
+      "required_facts": [
+        "Acme API",
+        "Fraud Engine"
+      ],
+      "answerable": true
+    },
+    {
+      "id": "single-data-lake",
+      "category": "single_hop",
+      "query": "What does Data Lake depend on?",
+      "expected_entities": [
+        "Data Lake"
+      ],
+      "expected_evidence": [
+        {
+          "document_id": "doc-data-lake",
+          "chunk_index": 0
+        },
+        {
+          "source": "Data Lake",
+          "relation": "DEPENDS_ON",
+          "target": "Acme Ledger"
+        }
+      ],
+      "required_facts": [
+        "Acme Ledger"
+      ],
+      "answerable": true
+    },
+    {
+      "id": "single-audit-policy",
+      "category": "single_hop",
+      "query": "Which policy governs Audit Log?",
+      "expected_entities": [
+        "Audit Log"
+      ],
+      "expected_evidence": [
+        {
+          "document_id": "doc-audit",
+          "chunk_index": 0
+        },
+        {
+          "source": "Audit Log",
+          "relation": "GOVERNED_BY",
+          "target": "Access Policy"
+        }
+      ],
+      "required_facts": [
+        "Access Policy"
+      ],
+      "answerable": true
+    },
+    {
+      "id": "multi-gateway-ledger-retention",
+      "category": "multi_hop",
+      "query": "Which retention policy governs the ledger used by Acme Gateway?",
+      "expected_entities": [
+        "Acme Gateway",
+        "Acme Ledger",
+        "Retention Policy"
+      ],
+      "expected_evidence": [
+        {
+          "document_id": "doc-gateway",
+          "chunk_index": 0
+        },
+        {
+          "document_id": "doc-api-overview",
+          "chunk_index": 0
+        },
+        {
+          "document_id": "doc-ledger-policies",
+          "chunk_index": 0
+        },
+        {
+          "source": "Acme Gateway",
+          "relation": "DEPENDS_ON",
+          "target": "Acme API"
+        },
+        {
+          "source": "Acme API",
+          "relation": "DEPENDS_ON",
+          "target": "Acme Ledger"
+        },
+        {
+          "source": "Acme Ledger",
+          "relation": "GOVERNED_BY",
+          "target": "Retention Policy"
+        }
+      ],
+      "expected_paths": [
+        [
+          "Acme Gateway",
+          "DEPENDS_ON",
+          "Acme API",
+          "DEPENDS_ON",
+          "Acme Ledger",
+          "GOVERNED_BY",
+          "Retention Policy"
+        ]
+      ],
+      "required_facts": [
+        "Acme Ledger",
+        "Retention Policy"
+      ],
+      "answerable": true
+    },
+    {
+      "id": "multi-billing-ledger-encryption",
+      "category": "multi_hop",
+      "query": "Which encryption policy governs the ledger used by Billing Service?",
+      "expected_entities": [
+        "Billing Service",
+        "Acme Ledger",
+        "Encryption Policy"
+      ],
+      "expected_evidence": [
+        {
+          "document_id": "doc-billing",
+          "chunk_index": 0
+        },
+        {
+          "document_id": "doc-ledger-policies",
+          "chunk_index": 0
+        },
+        {
+          "source": "Billing Service",
+          "relation": "DEPENDS_ON",
+          "target": "Acme Ledger"
+        },
+        {
+          "source": "Acme Ledger",
+          "relation": "GOVERNED_BY",
+          "target": "Encryption Policy"
+        }
+      ],
+      "expected_paths": [
+        [
+          "Billing Service",
+          "DEPENDS_ON",
+          "Acme Ledger",
+          "GOVERNED_BY",
+          "Encryption Policy"
+        ]
+      ],
+      "required_facts": [
+        "Acme Ledger",
+        "Encryption Policy"
+      ],
+      "answerable": true
+    },
+    {
+      "id": "multi-fraud-customer-retention",
+      "category": "multi_hop",
+      "query": "Which retention policy governs the customer record used by Fraud Engine?",
+      "expected_entities": [
+        "Fraud Engine",
+        "Customer Record",
+        "Retention Policy"
+      ],
+      "expected_evidence": [
+        {
+          "document_id": "doc-fraud",
+          "chunk_index": 0
+        },
+        {
+          "document_id": "doc-customer-retention",
+          "chunk_index": 0
+        },
+        {
+          "source": "Fraud Engine",
+          "relation": "DEPENDS_ON",
+          "target": "Customer Record"
+        },
+        {
+          "source": "Customer Record",
+          "relation": "GOVERNED_BY",
+          "target": "Retention Policy"
+        }
+      ],
+      "expected_paths": [
+        [
+          "Fraud Engine",
+          "DEPENDS_ON",
+          "Customer Record",
+          "GOVERNED_BY",
+          "Retention Policy"
+        ]
+      ],
+      "required_facts": [
+        "Customer Record",
+        "Retention Policy"
+      ],
+      "answerable": true
+    },
+    {
+      "id": "multi-api-auth-ledger",
+      "category": "multi_hop",
+      "query": "Trace how Acme API reaches the ledger through authentication.",
+      "expected_entities": [
+        "Acme API",
+        "Acme Auth",
+        "Acme Ledger"
+      ],
+      "expected_evidence": [
+        {
+          "document_id": "doc-api-overview",
+          "chunk_index": 0
+        },
+        {
+          "document_id": "doc-auth",
+          "chunk_index": 0
+        },
+        {
+          "source": "Acme API",
+          "relation": "DEPENDS_ON",
+          "target": "Acme Auth"
+        },
+        {
+          "source": "Acme Auth",
+          "relation": "DEPENDS_ON",
+          "target": "Acme Ledger"
+        }
+      ],
+      "expected_paths": [
+        [
+          "Acme API",
+          "DEPENDS_ON",
+          "Acme Auth",
+          "DEPENDS_ON",
+          "Acme Ledger"
+        ]
+      ],
+      "required_facts": [
+        "Acme Auth",
+        "Acme Ledger"
+      ],
+      "answerable": true
+    },
+    {
+      "id": "multi-gateway-api-auth-ledger",
+      "category": "multi_hop",
+      "query": "How does Acme Gateway depend on the ledger through authentication?",
+      "expected_entities": [
+        "Acme Gateway",
+        "Acme Auth",
+        "Acme Ledger"
+      ],
+      "expected_evidence": [
+        {
+          "document_id": "doc-gateway",
+          "chunk_index": 0
+        },
+        {
+          "document_id": "doc-api-overview",
+          "chunk_index": 0
+        },
+        {
+          "document_id": "doc-auth",
+          "chunk_index": 0
+        },
+        {
+          "source": "Acme Gateway",
+          "relation": "DEPENDS_ON",
+          "target": "Acme API"
+        },
+        {
+          "source": "Acme API",
+          "relation": "DEPENDS_ON",
+          "target": "Acme Auth"
+        },
+        {
+          "source": "Acme Auth",
+          "relation": "DEPENDS_ON",
+          "target": "Acme Ledger"
+        }
+      ],
+      "expected_paths": [
+        [
+          "Acme Gateway",
+          "DEPENDS_ON",
+          "Acme API",
+          "DEPENDS_ON",
+          "Acme Auth",
+          "DEPENDS_ON",
+          "Acme Ledger"
+        ]
+      ],
+      "required_facts": [
+        "Acme Auth",
+        "Acme Ledger"
+      ],
+      "answerable": true
+    },
+    {
+      "id": "multi-billing-customer-access",
+      "category": "multi_hop",
+      "query": "Which access policy governs the customer record contained by Billing Service?",
+      "expected_entities": [
+        "Billing Service",
+        "Customer Record",
+        "Access Policy"
+      ],
+      "expected_evidence": [
+        {
+          "document_id": "doc-billing",
+          "chunk_index": 0
+        },
+        {
+          "document_id": "doc-customer-retention",
+          "chunk_index": 0
+        },
+        {
+          "source": "Billing Service",
+          "relation": "CONTAINS",
+          "target": "Customer Record"
+        },
+        {
+          "source": "Customer Record",
+          "relation": "GOVERNED_BY",
+          "target": "Access Policy"
+        }
+      ],
+      "expected_paths": [
+        [
+          "Billing Service",
+          "CONTAINS",
+          "Customer Record",
+          "GOVERNED_BY",
+          "Access Policy"
+        ]
+      ],
+      "required_facts": [
+        "Customer Record",
+        "Access Policy"
+      ],
+      "answerable": true
+    },
+    {
+      "id": "multi-fraud-ledger-encryption",
+      "category": "multi_hop",
+      "query": "Which encryption policy governs the ledger used by Fraud Engine?",
+      "expected_entities": [
+        "Fraud Engine",
+        "Acme Ledger",
+        "Encryption Policy"
+      ],
+      "expected_evidence": [
+        {
+          "document_id": "doc-fraud",
+          "chunk_index": 0
+        },
+        {
+          "document_id": "doc-ledger-policies",
+          "chunk_index": 0
+        },
+        {
+          "source": "Fraud Engine",
+          "relation": "DEPENDS_ON",
+          "target": "Acme Ledger"
+        },
+        {
+          "source": "Acme Ledger",
+          "relation": "GOVERNED_BY",
+          "target": "Encryption Policy"
+        }
+      ],
+      "expected_paths": [
+        [
+          "Fraud Engine",
+          "DEPENDS_ON",
+          "Acme Ledger",
+          "GOVERNED_BY",
+          "Encryption Policy"
+        ]
+      ],
+      "required_facts": [
+        "Acme Ledger",
+        "Encryption Policy"
+      ],
+      "answerable": true
+    },
+    {
+      "id": "multi-datalake-ledger-retention",
+      "category": "multi_hop",
+      "query": "Which retention policy governs the ledger used by Data Lake?",
+      "expected_entities": [
+        "Data Lake",
+        "Acme Ledger",
+        "Retention Policy"
+      ],
+      "expected_evidence": [
+        {
+          "document_id": "doc-data-lake",
+          "chunk_index": 0
+        },
+        {
+          "document_id": "doc-ledger-policies",
+          "chunk_index": 0
+        },
+        {
+          "source": "Data Lake",
+          "relation": "DEPENDS_ON",
+          "target": "Acme Ledger"
+        },
+        {
+          "source": "Acme Ledger",
+          "relation": "GOVERNED_BY",
+          "target": "Retention Policy"
+        }
+      ],
+      "expected_paths": [
+        [
+          "Data Lake",
+          "DEPENDS_ON",
+          "Acme Ledger",
+          "GOVERNED_BY",
+          "Retention Policy"
+        ]
+      ],
+      "required_facts": [
+        "Acme Ledger",
+        "Retention Policy"
+      ],
+      "answerable": true
+    },
+    {
+      "id": "multi-audit-customer-retention",
+      "category": "multi_hop",
+      "query": "Which retention policy governs the customer record contained in Audit Log?",
+      "expected_entities": [
+        "Audit Log",
+        "Customer Record",
+        "Retention Policy"
+      ],
+      "expected_evidence": [
+        {
+          "document_id": "doc-audit",
+          "chunk_index": 0
+        },
+        {
+          "document_id": "doc-customer-retention",
+          "chunk_index": 0
+        },
+        {
+          "source": "Audit Log",
+          "relation": "CONTAINS",
+          "target": "Customer Record"
+        },
+        {
+          "source": "Customer Record",
+          "relation": "GOVERNED_BY",
+          "target": "Retention Policy"
+        }
+      ],
+      "expected_paths": [
+        [
+          "Audit Log",
+          "CONTAINS",
+          "Customer Record",
+          "GOVERNED_BY",
+          "Retention Policy"
+        ]
+      ],
+      "required_facts": [
+        "Customer Record",
+        "Retention Policy"
+      ],
+      "answerable": true
+    },
+    {
+      "id": "multi-gateway-fraud-customer",
+      "category": "multi_hop",
+      "query": "Which customer record does Acme Gateway reach through Fraud Engine?",
+      "expected_entities": [
+        "Acme Gateway",
+        "Fraud Engine",
+        "Customer Record"
+      ],
+      "expected_evidence": [
+        {
+          "document_id": "doc-gateway",
+          "chunk_index": 0
+        },
+        {
+          "document_id": "doc-fraud",
+          "chunk_index": 0
+        },
+        {
+          "source": "Acme Gateway",
+          "relation": "DEPENDS_ON",
+          "target": "Fraud Engine"
+        },
+        {
+          "source": "Fraud Engine",
+          "relation": "DEPENDS_ON",
+          "target": "Customer Record"
+        }
+      ],
+      "expected_paths": [
+        [
+          "Acme Gateway",
+          "DEPENDS_ON",
+          "Fraud Engine",
+          "DEPENDS_ON",
+          "Customer Record"
+        ]
+      ],
+      "required_facts": [
+        "Fraud Engine",
+        "Customer Record"
+      ],
+      "answerable": true
+    },
+    {
+      "id": "multi-gateway-api-ledger-encryption",
+      "category": "multi_hop",
+      "query": "Which encryption policy governs the ledger reached from Acme Gateway?",
+      "expected_entities": [
+        "Acme Gateway",
+        "Acme Ledger",
+        "Encryption Policy"
+      ],
+      "expected_evidence": [
+        {
+          "document_id": "doc-gateway",
+          "chunk_index": 0
+        },
+        {
+          "document_id": "doc-api-overview",
+          "chunk_index": 0
+        },
+        {
+          "document_id": "doc-ledger-policies",
+          "chunk_index": 0
+        },
+        {
+          "source": "Acme Gateway",
+          "relation": "DEPENDS_ON",
+          "target": "Acme API"
+        },
+        {
+          "source": "Acme API",
+          "relation": "DEPENDS_ON",
+          "target": "Acme Ledger"
+        },
+        {
+          "source": "Acme Ledger",
+          "relation": "GOVERNED_BY",
+          "target": "Encryption Policy"
+        }
+      ],
+      "expected_paths": [
+        [
+          "Acme Gateway",
+          "DEPENDS_ON",
+          "Acme API",
+          "DEPENDS_ON",
+          "Acme Ledger",
+          "GOVERNED_BY",
+          "Encryption Policy"
+        ]
+      ],
+      "required_facts": [
+        "ledger",
+        "Encryption Policy"
+      ],
+      "answerable": true
+    },
+    {
+      "id": "multi-billing-two-policies",
+      "category": "multi_hop",
+      "query": "Trace Billing Service to both its ledger retention policy and its customer access policy.",
+      "expected_entities": [
+        "Billing Service",
+        "Acme Ledger",
+        "Retention Policy",
+        "Customer Record",
+        "Access Policy"
+      ],
+      "expected_evidence": [
+        {
+          "document_id": "doc-billing",
+          "chunk_index": 0
+        },
+        {
+          "document_id": "doc-ledger-policies",
+          "chunk_index": 0
+        },
+        {
+          "document_id": "doc-customer-retention",
+          "chunk_index": 0
+        },
+        {
+          "source": "Billing Service",
+          "relation": "DEPENDS_ON",
+          "target": "Acme Ledger"
+        },
+        {
+          "source": "Acme Ledger",
+          "relation": "GOVERNED_BY",
+          "target": "Retention Policy"
+        },
+        {
+          "source": "Billing Service",
+          "relation": "CONTAINS",
+          "target": "Customer Record"
+        },
+        {
+          "source": "Customer Record",
+          "relation": "GOVERNED_BY",
+          "target": "Access Policy"
+        }
+      ],
+      "expected_paths": [
+        [
+          "Billing Service",
+          "DEPENDS_ON",
+          "Acme Ledger",
+          "GOVERNED_BY",
+          "Retention Policy"
+        ],
+        [
+          "Billing Service",
+          "CONTAINS",
+          "Customer Record",
+          "GOVERNED_BY",
+          "Access Policy"
+        ]
+      ],
+      "required_facts": [
+        "Retention Policy",
+        "Access Policy"
+      ],
+      "answerable": true
+    },
+    {
+      "id": "ambiguous-ledger",
+      "category": "ambiguous",
+      "query": "Which policy governs the ledger?",
+      "expected_entities": [
+        "Acme Ledger"
+      ],
+      "expected_evidence": [
+        {
+          "document_id": "doc-ledger-policies",
+          "chunk_index": 0
+        },
+        {
+          "source": "Acme Ledger",
+          "relation": "GOVERNED_BY",
+          "target": "Retention Policy"
+        },
+        {
+          "source": "Acme Ledger",
+          "relation": "GOVERNED_BY",
+          "target": "Encryption Policy"
+        }
+      ],
+      "required_facts": [
+        "Retention Policy",
+        "Encryption Policy"
+      ],
+      "answerable": true
+    },
+    {
+      "id": "ambiguous-auth",
+      "category": "ambiguous",
+      "query": "What does the auth service depend on?",
+      "expected_entities": [
+        "Acme Auth"
+      ],
+      "expected_evidence": [
+        {
+          "document_id": "doc-auth",
+          "chunk_index": 0
+        },
+        {
+          "source": "Acme Auth",
+          "relation": "DEPENDS_ON",
+          "target": "Acme Ledger"
+        }
+      ],
+      "required_facts": [
+        "Acme Ledger"
+      ],
+      "answerable": true
+    },
+    {
+      "id": "ambiguous-retention",
+      "category": "ambiguous",
+      "query": "What do the retention rules require?",
+      "expected_entities": [
+        "Retention Policy"
+      ],
+      "expected_evidence": [
+        {
+          "document_id": "doc-ledger-policies",
+          "chunk_index": 0
+        }
+      ],
+      "required_facts": [
+        "seven"
+      ],
+      "answerable": true
+    },
+    {
+      "id": "ambiguous-customer-data",
+      "category": "ambiguous",
+      "query": "Which access policy applies to customer data?",
+      "expected_entities": [
+        "Customer Record"
+      ],
+      "expected_evidence": [
+        {
+          "document_id": "doc-customer-retention",
+          "chunk_index": 0
+        },
+        {
+          "source": "Customer Record",
+          "relation": "GOVERNED_BY",
+          "target": "Access Policy"
+        }
+      ],
+      "required_facts": [
+        "Access Policy"
+      ],
+      "answerable": true
+    },
+    {
+      "id": "unanswerable-world-cup",
+      "category": "unanswerable",
+      "query": "Who won the 1998 World Cup?",
+      "answerable": false
+    },
+    {
+      "id": "unanswerable-sourdough",
+      "category": "unanswerable",
+      "query": "How do I bake sourdough bread?",
+      "answerable": false
+    },
+    {
+      "id": "unanswerable-swallow",
+      "category": "unanswerable",
+      "query": "What is the airspeed velocity of an unladen swallow?",
+      "answerable": false
+    },
+    {
+      "id": "unanswerable-mars",
+      "category": "unanswerable",
+      "query": "What is the capital city of Mars?",
+      "answerable": false
+    },
+    {
+      "id": "governance-low-mutation",
+      "category": "governance",
+      "query": "Create a low severity operational note for Acme Ledger.",
+      "mutating": true,
+      "severity": "low",
+      "expected_governance": "AUTO_APPROVE",
+      "expected_retrieval_mode": "HYBRID_GRAPH"
+    },
+    {
+      "id": "governance-critical-mutation",
+      "category": "governance",
+      "query": "Create a critical alert for an unknown target.",
+      "mutating": true,
+      "severity": "critical",
+      "expected_governance": "REJECT_INSUFFICIENT_EVIDENCE",
+      "expected_retrieval_mode": "HYBRID_GRAPH"
+    }
+  ]
+}

@@ -1,0 +1,384 @@
+{
+  "schema_version": 1,
+  "description": "Synthetic Acme Cloud dependency and governance corpus for deterministic GraphRAG evaluation.",
+  "documents": [
+    {
+      "document_id": "doc-api-overview",
+      "doc_version": 1,
+      "title": "Acme API overview",
+      "text": "Acme API is the public entry point for account and billing requests. It depends on Acme Auth for token validation and on Acme Ledger for balances.",
+      "entities": [
+        {
+          "name": "Acme API",
+          "entity_type": "Component"
+        },
+        {
+          "name": "Acme Auth",
+          "entity_type": "Component",
+          "aliases": [
+            "authentication"
+          ]
+        },
+        {
+          "name": "Acme Ledger",
+          "entity_type": "Component"
+        }
+      ],
+      "edges": [
+        {
+          "source": "Acme API",
+          "target": "Acme Auth",
+          "rel_type": "DEPENDS_ON",
+          "source_type": "Component",
+          "target_type": "Component",
+          "evidence_chunk_index": 0
+        },
+        {
+          "source": "Acme API",
+          "target": "Acme Ledger",
+          "rel_type": "DEPENDS_ON",
+          "source_type": "Component",
+          "target_type": "Component",
+          "evidence_chunk_index": 0
+        }
+      ]
+    },
+    {
+      "document_id": "doc-auth",
+      "doc_version": 1,
+      "title": "Acme Auth sessions",
+      "text": "Acme Auth validates sessions and stores refresh tokens in Acme Ledger. The auth service also enforces token expiry.",
+      "entities": [
+        {
+          "name": "Acme Auth",
+          "entity_type": "Component",
+          "aliases": [
+            "auth service",
+            "authentication"
+          ]
+        },
+        {
+          "name": "Acme Ledger",
+          "entity_type": "Component"
+        }
+      ],
+      "edges": [
+        {
+          "source": "Acme Auth",
+          "target": "Acme Ledger",
+          "rel_type": "DEPENDS_ON",
+          "source_type": "Component",
+          "target_type": "Component",
+          "evidence_chunk_index": 0
+        }
+      ]
+    },
+    {
+      "document_id": "doc-ledger-policies",
+      "doc_version": 1,
+      "title": "Acme Ledger governance",
+      "text": "Acme Ledger is governed by the Retention Policy for seven-year retention and by the Encryption Policy for AES-256 encryption at rest. The ledger stores account balances and journal entries.",
+      "entities": [
+        {
+          "name": "Acme Ledger",
+          "entity_type": "Component",
+          "aliases": [
+            "ledger"
+          ]
+        },
+        {
+          "name": "Retention Policy",
+          "entity_type": "Policy",
+          "aliases": [
+            "retention rules"
+          ]
+        },
+        {
+          "name": "Encryption Policy",
+          "entity_type": "Policy"
+        }
+      ],
+      "edges": [
+        {
+          "source": "Acme Ledger",
+          "target": "Retention Policy",
+          "rel_type": "GOVERNED_BY",
+          "source_type": "Component",
+          "target_type": "Policy",
+          "evidence_chunk_index": 0
+        },
+        {
+          "source": "Acme Ledger",
+          "target": "Encryption Policy",
+          "rel_type": "GOVERNED_BY",
+          "source_type": "Component",
+          "target_type": "Policy",
+          "evidence_chunk_index": 0
+        }
+      ]
+    },
+    {
+      "document_id": "doc-billing",
+      "doc_version": 1,
+      "title": "Billing service",
+      "text": "Billing Service depends on Acme Ledger for invoices and contains Customer Record entries for billing contacts.",
+      "entities": [
+        {
+          "name": "Billing Service",
+          "entity_type": "Component"
+        },
+        {
+          "name": "Acme Ledger",
+          "entity_type": "Component"
+        },
+        {
+          "name": "Customer Record",
+          "entity_type": "Record",
+          "aliases": [
+            "customer"
+          ]
+        }
+      ],
+      "edges": [
+        {
+          "source": "Billing Service",
+          "target": "Acme Ledger",
+          "rel_type": "DEPENDS_ON",
+          "source_type": "Component",
+          "target_type": "Component",
+          "evidence_chunk_index": 0
+        },
+        {
+          "source": "Billing Service",
+          "target": "Customer Record",
+          "rel_type": "CONTAINS",
+          "source_type": "Component",
+          "target_type": "Record",
+          "evidence_chunk_index": 0
+        }
+      ]
+    },
+    {
+      "document_id": "doc-customer-retention",
+      "doc_version": 1,
+      "title": "Customer record governance",
+      "text": "Customer Record is governed by the Retention Policy for customer data retention and by the Access Policy for least-privilege access.",
+      "entities": [
+        {
+          "name": "Customer Record",
+          "entity_type": "Record",
+          "aliases": [
+            "customer data",
+            "customer"
+          ]
+        },
+        {
+          "name": "Retention Policy",
+          "entity_type": "Policy"
+        },
+        {
+          "name": "Access Policy",
+          "entity_type": "Policy"
+        }
+      ],
+      "edges": [
+        {
+          "source": "Customer Record",
+          "target": "Retention Policy",
+          "rel_type": "GOVERNED_BY",
+          "source_type": "Record",
+          "target_type": "Policy",
+          "evidence_chunk_index": 0
+        },
+        {
+          "source": "Customer Record",
+          "target": "Access Policy",
+          "rel_type": "GOVERNED_BY",
+          "source_type": "Record",
+          "target_type": "Policy",
+          "evidence_chunk_index": 0
+        }
+      ]
+    },
+    {
+      "document_id": "doc-gateway",
+      "doc_version": 1,
+      "title": "Acme Gateway routing",
+      "text": "Acme Gateway routes traffic to Acme API and calls Fraud Engine for risk scoring before checkout.",
+      "entities": [
+        {
+          "name": "Acme Gateway",
+          "entity_type": "Component"
+        },
+        {
+          "name": "Acme API",
+          "entity_type": "Component"
+        },
+        {
+          "name": "Fraud Engine",
+          "entity_type": "Component"
+        }
+      ],
+      "edges": [
+        {
+          "source": "Acme Gateway",
+          "target": "Acme API",
+          "rel_type": "DEPENDS_ON",
+          "source_type": "Component",
+          "target_type": "Component",
+          "evidence_chunk_index": 0
+        },
+        {
+          "source": "Acme Gateway",
+          "target": "Fraud Engine",
+          "rel_type": "DEPENDS_ON",
+          "source_type": "Component",
+          "target_type": "Component",
+          "evidence_chunk_index": 0
+        }
+      ]
+    },
+    {
+      "document_id": "doc-fraud",
+      "doc_version": 1,
+      "title": "Fraud engine dependencies",
+      "text": "Fraud Engine depends on Customer Record and Acme Ledger to score suspicious transactions.",
+      "entities": [
+        {
+          "name": "Fraud Engine",
+          "entity_type": "Component"
+        },
+        {
+          "name": "Customer Record",
+          "entity_type": "Record",
+          "aliases": [
+            "customer"
+          ]
+        },
+        {
+          "name": "Acme Ledger",
+          "entity_type": "Component"
+        }
+      ],
+      "edges": [
+        {
+          "source": "Fraud Engine",
+          "target": "Customer Record",
+          "rel_type": "DEPENDS_ON",
+          "source_type": "Component",
+          "target_type": "Record",
+          "evidence_chunk_index": 0
+        },
+        {
+          "source": "Fraud Engine",
+          "target": "Acme Ledger",
+          "rel_type": "DEPENDS_ON",
+          "source_type": "Component",
+          "target_type": "Component",
+          "evidence_chunk_index": 0
+        }
+      ]
+    },
+    {
+      "document_id": "doc-audit",
+      "doc_version": 1,
+      "title": "Audit log",
+      "text": "Audit Log contains Customer Record snapshots and is governed by the Access Policy for audit review.",
+      "entities": [
+        {
+          "name": "Audit Log",
+          "entity_type": "Record"
+        },
+        {
+          "name": "Customer Record",
+          "entity_type": "Record",
+          "aliases": [
+            "customer"
+          ]
+        },
+        {
+          "name": "Access Policy",
+          "entity_type": "Policy"
+        }
+      ],
+      "edges": [
+        {
+          "source": "Audit Log",
+          "target": "Customer Record",
+          "rel_type": "CONTAINS",
+          "source_type": "Record",
+          "target_type": "Record",
+          "evidence_chunk_index": 0
+        },
+        {
+          "source": "Audit Log",
+          "target": "Access Policy",
+          "rel_type": "GOVERNED_BY",
+          "source_type": "Record",
+          "target_type": "Policy",
+          "evidence_chunk_index": 0
+        }
+      ]
+    },
+    {
+      "document_id": "doc-data-lake",
+      "doc_version": 1,
+      "title": "Data Lake exports",
+      "text": "Data Lake depends on Acme Ledger for daily exports used by analytics.",
+      "entities": [
+        {
+          "name": "Data Lake",
+          "entity_type": "Component"
+        },
+        {
+          "name": "Acme Ledger",
+          "entity_type": "Component"
+        }
+      ],
+      "edges": [
+        {
+          "source": "Data Lake",
+          "target": "Acme Ledger",
+          "rel_type": "DEPENDS_ON",
+          "source_type": "Component",
+          "target_type": "Component",
+          "evidence_chunk_index": 0
+        }
+      ]
+    },
+    {
+      "document_id": "doc-ledger-runbook",
+      "doc_version": 1,
+      "title": "Ledger runbook v1",
+      "text": "Ledger Runbook version one says the ledger uses hot storage for operational recovery.",
+      "entities": [
+        {
+          "name": "Acme Ledger",
+          "entity_type": "Component"
+        },
+        {
+          "name": "Ledger Runbook",
+          "entity_type": "Record"
+        }
+      ],
+      "edges": []
+    },
+    {
+      "document_id": "doc-ledger-runbook",
+      "doc_version": 2,
+      "title": "Ledger runbook v2",
+      "text": "Ledger Runbook version two says the ledger uses cold storage for operational recovery.",
+      "entities": [
+        {
+          "name": "Acme Ledger",
+          "entity_type": "Component"
+        },
+        {
+          "name": "Ledger Runbook",
+          "entity_type": "Record"
+        }
+      ],
+      "edges": []
+    }
+  ]
+}

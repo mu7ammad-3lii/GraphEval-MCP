@@ -1,7 +1,7 @@
 .DEFAULT_GOAL := help
 PY := uv run
 
-.PHONY: help install lint format type test test-ci test-integration up down logs migrate reset-db revision project reproject train-decision mcp api clean
+.PHONY: help install lint format type test test-ci test-integration eval benchmark eval-embeddings record-eval-synthesis up down logs migrate reset-db revision project reproject train-decision mcp api clean
 
 help: ## Show this help
 	@grep -E '^[a-zA-Z_-]+:.*?## .*$$' $(MAKEFILE_LIST) | sort | awk 'BEGIN {FS = ":.*?## "}; {printf "\033[36m%-16s\033[0m %s\n", $$1, $$2}'
@@ -10,14 +10,14 @@ install: ## Sync dependencies
 	uv sync
 
 lint: ## Run ruff
-	$(PY) ruff check src tests scripts migrations
+	$(PY) ruff check src tests scripts evals migrations
 
 format: ## Auto-format with ruff
-	$(PY) ruff check --fix src tests scripts migrations
-	$(PY) ruff format src tests scripts migrations
+	$(PY) ruff check --fix src tests scripts evals migrations
+	$(PY) ruff format src tests scripts evals migrations
 
 type: ## Run mypy
-	$(PY) mypy src
+	$(PY) mypy src evals scripts
 
 test: ## Run unit tests (no services required)
 	$(PY) pytest -m "not integration"
@@ -25,7 +25,19 @@ test: ## Run unit tests (no services required)
 test-ci: lint type test ## Full offline CI gate
 
 test-integration: ## Run integration tests (requires docker-compose up)
-	$(PY) pytest -m integration
+	$(PY) pytest -m "integration and not benchmark and not eval"
+
+eval: ## Run the deterministic offline evaluation gate (requires services)
+	$(PY) pytest -m eval
+
+benchmark: ## Run the live OpenRouter benchmark (requires services and API key)
+	$(PY) pytest -m benchmark
+
+eval-embeddings: ## Rebuild the committed OpenRouter embedding cache
+	$(PY) python -m scripts.build_eval_embeddings
+
+record-eval-synthesis: ## Re-record deterministic synthesis fixtures from OpenRouter
+	$(PY) python -m scripts.record_eval_synthesis
 
 up: ## Start local infrastructure
 	docker compose up -d
