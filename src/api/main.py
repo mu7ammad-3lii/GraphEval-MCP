@@ -29,7 +29,7 @@ from src.ingestion.neo4j_client import create_driver
 from src.ingestion.pipeline import IngestionPipeline
 from src.ingestion.projector import Projector
 from src.ingestion.resolver import EntityResolver
-from src.mcp_server.tools import ToolService
+from src.mcp_server.tools import DecisionNotFoundError, ToolService
 from src.providers.base import EmbeddingProvider
 from src.providers.factory import build_embedding_provider
 from src.retrieval.entity_directory import PostgresEntityDirectory
@@ -152,12 +152,12 @@ def create_app(
     async def _mismatch(_: Request, exc: IdempotencyMismatch) -> JSONResponse:
         return JSONResponse(status_code=422, content={"detail": str(exc)})
 
-    @app.exception_handler(KeyError)
-    async def _not_found(_: Request, exc: KeyError) -> JSONResponse:
+    @app.exception_handler(DecisionNotFoundError)
+    async def _not_found(_: Request, exc: DecisionNotFoundError) -> JSONResponse:
         return JSONResponse(status_code=404, content={"detail": str(exc)})
 
     @app.get("/health")
-    def health(request: Request) -> dict[str, str]:
+    def health(request: Request) -> JSONResponse:
         current: Services = request.app.state.services
         statuses = {"postgres": "ok", "neo4j": "ok", "redis": "ok"}
         try:
@@ -175,7 +175,10 @@ def create_app(
         except Exception:
             statuses["redis"] = "error"
         healthy = all(value == "ok" for value in statuses.values())
-        return {"status": "ok" if healthy else "degraded", **statuses}
+        return JSONResponse(
+            status_code=200 if healthy else 503,
+            content={"status": "ok" if healthy else "degraded", **statuses},
+        )
 
     @app.post("/v1/ingest")
     def ingest(
@@ -236,7 +239,10 @@ def create_app(
 
 def authenticated_tenant(request: Request) -> UUID:
     settings: Settings = request.app.state.services.settings
-    if settings.api_key is not None:
+    if settings.api_key is None:
+        if settings.environment != "local":
+            raise HTTPException(status_code=401, detail="invalid API key")
+    else:
         supplied = request.headers.get("x-api-key", "")
         if not hmac.compare_digest(supplied, settings.api_key.get_secret_value()):
             raise HTTPException(status_code=401, detail="invalid API key")

@@ -94,10 +94,13 @@ def build_server(
 
     def authenticate(caller_token: str | None) -> str:
         expected = settings.mcp_caller_token
-        if expected is not None:
-            supplied = caller_token or ""
-            if not hmac.compare_digest(supplied, expected.get_secret_value()):
+        if expected is None:
+            if settings.environment != "local":
                 raise ToolError("invalid or missing caller token")
+            return settings.mcp_caller_id
+        supplied = caller_token or ""
+        if not hmac.compare_digest(supplied, expected.get_secret_value()):
+            raise ToolError("invalid or missing caller token")
         return settings.mcp_caller_id
 
     @server.tool(
@@ -156,7 +159,18 @@ def build_server(
 def main() -> None:  # pragma: no cover - entrypoint
     settings = get_settings()
     setup_telemetry(settings)
-    build_server(settings).run(transport="stdio")
+    pool = create_pool(settings)
+    driver = create_driver(settings)
+    redis_client = redis.Redis.from_url(settings.redis_url)
+    try:
+        service = build_tool_service(
+            settings=settings, pool=pool, driver=driver, redis_client=redis_client
+        )
+        build_server(settings, service=service).run(transport="stdio")
+    finally:
+        pool.close()
+        driver.close()
+        redis_client.close()
 
 
 if __name__ == "__main__":

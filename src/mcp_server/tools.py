@@ -30,6 +30,10 @@ logger = logging.getLogger("grapheval.tools")
 Severity = Literal["low", "medium", "high", "critical"]
 
 
+class DecisionNotFoundError(Exception):
+    """Raised when a referenced decision request does not exist for the tenant."""
+
+
 class SearchHybridContextInput(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
@@ -324,7 +328,7 @@ class ToolService:
     ) -> dict[str, Any]:
         record = self._decisions_repo.get(tenant_id, decision_id)
         if record is None:
-            raise KeyError(f"decision {decision_id} not found")
+            raise DecisionNotFoundError(f"decision {decision_id} not found")
         if record["status"] != "PENDING":
             raise IdempotencyConflict(f"decision {decision_id} is already {record['status']}")
 
