@@ -9,14 +9,15 @@ targets the core weakness of plain vector RAG: dense embeddings are good at
 local semantic similarity but fail at **multi-hop dependency queries** across
 interconnected records.
 
-> **Status:** Phases 1–3 are implemented: the v3 schema, transactional
+> **Status:** Phases 1–4 are implemented — the v3 schema, transactional
 > ingestion, two-stage entity resolution, versioned chunking, outbox → Neo4j
 > projection, bounded hybrid retrieval with weighted RRF, an MCP server with
 > Lua-backed idempotency/rate limiting, a local decision-governance engine with
 > a persisted human-approval workflow, a bounded LangGraph agent with
-> deterministic citation verification, FastAPI `/v1` endpoints, and
-> OpenTelemetry tracing with PII redaction and cost accounting. The seeded
-> offline eval gate and live benchmark are Phase 4.
+> deterministic citation verification, FastAPI `/v1` endpoints, OpenTelemetry
+> tracing with PII redaction and cost accounting, and the deterministic offline
+> eval gate plus live OpenRouter benchmark. The offline gate passes on all 30
+> golden cases with frozen embeddings and replayed synthesis.
 
 ## Architecture
 
@@ -51,7 +52,7 @@ src/
 ├── db/
 │   ├── postgres.py           # psycopg pool, entity repo, unit of work
 │   └── tools.py              # impact alerts + immutable tool audit log
-├── providers/                # pluggable embeddings (openai | fake)
+├── providers/                # pluggable embeddings (openai | openrouter | fake)
 ├── ingestion/
 │   ├── schemas.py            # strict Pydantic v2 ontology
 │   ├── models.py             # internal records / DTOs
@@ -85,6 +86,8 @@ src/
 │   ├── tools.py              # strict inputs + governed tool service
 │   ├── guards.py             # guard facade
 │   └── server.py             # MCPServer (stdio) + caller-token auth
+evals/                        # Acme Cloud corpus, golden set, cached fixtures, gate
+docs/evaluation.md            # evaluation methodology and metric definitions
 migrations/                   # Alembic schema incl. decision_requests
 infra/neo4j/init.cypher       # :OntologyNode constraint + read-only role
 models/                       # trained decision policy artifact (joblib)
@@ -138,7 +141,8 @@ uv run python -m src.mcp_server.server   # stdio MCP server
 ```
 
 Set `MCP_CALLER_TOKEN` to require a token on every tool call (constant-time
-comparison); `MCP_CALLER_TENANT_ID` optionally pins all calls to one tenant.
+comparison); in non-local environments a missing token fails closed.
+`MCP_CALLER_TENANT_ID` optionally pins all calls to one tenant.
 
 ### Agent, governance & HTTP API
 
@@ -164,9 +168,11 @@ FastAPI exposes the same pipeline over HTTP:
 | `POST /v1/query` | Agent query with verified citations and decision metadata |
 | `POST /v1/decisions/{id}/approve` | Approve/reject a pending mutation |
 
-When `API_KEY` is set, requests need `X-API-Key`. Tenants come from
-`X-Tenant-Id`; local development falls back to `DEFAULT_TENANT_ID`, while other
-environments return `400` if the header is missing.
+When `API_KEY` is set, requests need `X-API-Key`; in non-local environments a
+missing key fails closed with `401`. Tenants come from `X-Tenant-Id`; local
+development falls back to `DEFAULT_TENANT_ID`, while other environments return
+`400` if the header is missing. `GET /health` returns `503` when any dependency
+is degraded.
 
 ```bash
 make train-decision   # train models/decision_policy.joblib
@@ -187,14 +193,17 @@ make train-decision        # deterministic synthetic policy model
 
 make test                  # unit tests, no services required
 make test-ci               # ruff + mypy + unit tests
-make test-integration      # live Postgres/Neo4j/Redis
+make test-integration      # live Postgres/Neo4j/Redis integration tests
+make eval                  # deterministic offline evaluation gate
+make benchmark             # live OpenRouter benchmark (not in CI)
 make api                   # FastAPI on :8000
 make mcp                   # stdio MCP server
 ```
 
-For live LLM synthesis set `LLM_PROVIDER=openrouter`, `OPENROUTER_API_KEY`, and
-optionally `LLM_MODEL` (default is a free Llama 3.3 70B model). CI and default
-local runs use `LLM_PROVIDER=fake`.
+For live LLM synthesis set `LLM_PROVIDER=openrouter` and
+`OPENROUTER_API_KEY`; `LLM_MODEL` selects the model. The evaluation fixtures use
+the free `nvidia/nemotron-3-ultra-550b-a55b:free` OpenRouter model. CI and
+default local runs use `LLM_PROVIDER=fake`.
 
 > Upgrading from the pre-v3 Phase 1 schema? Run `make reset-db`
 > (`alembic downgrade base && alembic upgrade head`).
@@ -209,14 +218,42 @@ uv run python -m src.ingestion.projector
 
 | Command | Scope | Requires services |
 | --- | --- | --- |
-| `uv run pytest -m "not integration"` | ingestion, resolution, chunking, RRF, guards, tools, decision engine, agent/verifier, telemetry, API | no |
+| `uv run pytest -m "not integration"` | ingestion, resolution, chunking, RRF, guards, tools, decision engine, agent/verifier, telemetry, API, eval metrics | no |
+| `uv run pytest -m eval` | deterministic Acme Cloud retrieval/citation/refusal gate | yes |
+| `uv run pytest -m benchmark` | live OpenRouter benchmark (not run in CI) | yes + API key |
 | `uv run ruff check ...` | lint | no |
-| `uv run mypy src` | strict typing | no |
-| `uv run pytest -m integration` | ingest → outbox → Neo4j, hybrid retrieval, idempotent alerts, approval workflow, tenant isolation | yes |
+| `uv run mypy src evals scripts` | strict typing | no |
+| `uv run pytest -m "integration and not benchmark and not eval"` | ingest → outbox → Neo4j, hybrid retrieval, idempotent alerts, approval workflow, tenant isolation | yes |
 
 Integration tests run in CI against service containers (Postgres + pgvector,
-Neo4j 5, Redis 7). Because the suite exercises HNSW `vector(1536)` columns,
-integration runs use the fake provider at 1536 dimensions.
+Neo4j 5, Redis 7). The eval gate uses committed embeddings and synthesis
+recordings, so CI needs no OpenRouter key. See [docs/evaluation.md](docs/evaluation.md).
+
+## Evaluation results
+
+Deterministic Acme Cloud gate, 28 retrieval cases per mode (24 answerable, 4
+unanswerable). Synthesis is replayed from the free
+`nvidia/nemotron-3-ultra-550b-a55b:free` OpenRouter model.
+
+| Metric | Hybrid GraphRAG | Vector-only |
+| --- | ---: | ---: |
+| Evidence recall | **1.000** | 0.469 |
+| Evidence precision | 0.329 | 0.325 |
+| Entity coverage | **1.000** | 1.000 |
+| Path recall | **1.000** | **0.000** |
+| Citation precision | 0.979 | 0.965 |
+| Citation recall | 0.373 | 0.452 |
+| Required-fact coverage | 1.000 | 1.000 |
+| Refusal accuracy | 1.000 | 1.000 |
+| False-refusal rate | 0.000 | 0.000 |
+| Unsupported citations | **0** | **0** |
+| p50 / p95 latency | 22 / 122 ms | 8.7 / 10.3 ms |
+| Prompt / completion tokens | 19,502 / 24,576 | 10,329 / 18,591 |
+
+Hybrid retrieval recovers every expected evidence item and every multi-hop edge
+path; vector-only retrieval recovers no complete paths. Citation validity is
+enforced separately by the verifier, so both modes report zero unsupported
+citations.
 
 ## Data model
 
@@ -244,4 +281,4 @@ Ontology: node labels `Entity`, `Component`, `Policy`, `Record`; edge types
       idempotent MCP server
 - [x] **Phase 3** — decision-governance layer, bounded LangGraph agent with
       citation verification, FastAPI, OpenTelemetry
-- [ ] **Phase 4** — seeded offline eval gate + live benchmark, README results
+- [x] **Phase 4** — seeded offline eval gate + live benchmark, README results
