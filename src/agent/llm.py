@@ -16,6 +16,7 @@ from typing import Any, Protocol
 
 from langchain_core.messages import HumanMessage, SystemMessage
 from langchain_openai import ChatOpenAI
+from openai import BadRequestError
 from pydantic import BaseModel, Field
 
 from src.config import Settings
@@ -118,7 +119,7 @@ class LangChainSynthesis:
         prompt_tokens, completion_tokens = _usage(response)
         return SynthesisResult(
             answer=output.answer,
-            claims=output.claims,
+            claims=_normalize_claim_citations(output.claims, evidence),
             confidence=output.confidence,
             model=self._settings.llm_model,
             prompt_tokens=prompt_tokens,
@@ -127,8 +128,13 @@ class LangChainSynthesis:
 
     async def _json_text(self, messages: list[Any]) -> tuple[SynthesisOutput, Any]:
         last_error: Exception | None = None
+        request: Any = self._llm.bind(response_format={"type": "json_object"})
         for attempt in range(2):
-            response = await self._llm.ainvoke(messages)
+            try:
+                response = await request.ainvoke(messages)
+            except BadRequestError:
+                request = self._llm
+                response = await request.ainvoke(messages)
             content = _text_content(response.content)
             try:
                 return SynthesisOutput.model_validate(extract_json(content)), response
@@ -177,6 +183,33 @@ def extract_json(text: str) -> dict[str, Any]:
             if depth == 0:
                 return json.loads(candidate[start : index + 1])  # type: ignore[no-any-return]
     raise ValueError("unbalanced JSON object in synthesis output")
+
+
+def _normalize_claim_citations(
+    claims: Sequence[Claim], evidence: Sequence[EvidenceItem]
+) -> list[Claim]:
+    """Map bare evidence UUIDs back to their canonical prefixed citation id."""
+    suffix_map: dict[str, str] = {}
+    collisions: set[str] = set()
+    for item in evidence:
+        suffix = item.evidence_id.rsplit(":", 1)[-1]
+        if suffix in suffix_map and suffix_map[suffix] != item.evidence_id:
+            collisions.add(suffix)
+        suffix_map[suffix] = item.evidence_id
+    known = {item.evidence_id for item in evidence}
+
+    normalized: list[Claim] = []
+    for claim in claims:
+        citation_ids: list[str] = []
+        for citation in claim.citation_ids:
+            if citation in known:
+                citation_ids.append(citation)
+            elif citation in suffix_map and citation not in collisions:
+                citation_ids.append(suffix_map[citation])
+            else:
+                citation_ids.append(citation)
+        normalized.append(Claim(text=claim.text, citation_ids=citation_ids))
+    return normalized
 
 
 def _api_key(settings: Settings) -> str:

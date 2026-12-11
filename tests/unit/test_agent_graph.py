@@ -39,6 +39,7 @@ def context_with(chunk_id: UUID) -> HybridContext:
         truncated=False,
         link_confidence=1.0,
         retrieval_mode="HYBRID_GRAPH",
+        max_vector_similarity=1.0,
     )
 
 

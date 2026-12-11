@@ -11,6 +11,7 @@ from src.retrieval.entity_linker import EntityDirectory, QueryEntityLinker
 from src.retrieval.fusion import order_by_fusion, pack_within_budget, reciprocal_rank_fusion
 from src.retrieval.graph_store import Neo4jGraphStore
 from src.retrieval.models import (
+    ChunkHit,
     EvidenceItem,
     GraphNode,
     GraphPath,
@@ -68,7 +69,7 @@ class HybridRetriever:
                 text=chunk.content,
                 score=chunk.similarity,
                 chunk_ids=(chunk.chunk_id,),
-                metadata=chunk.metadata,
+                metadata=_chunk_metadata(chunk),
             )
         for path in self._graph_store.paths_by_edge_ids(tenant_id, edge_ids):
             item_id = f"path:{path.path_id}"
@@ -113,6 +114,7 @@ class HybridRetriever:
             attributes={"tenant.id": str(tenant_id), "retrieval.top_k": k},
         ):
             chunks = self._vector_store.search(tenant_id, embedding, top_k=k)
+        max_vector_similarity = max((chunk.similarity for chunk in chunks), default=0.0)
 
         paths: list[GraphPath] = []
         if not vector_only and link_result.entities:
@@ -131,9 +133,6 @@ class HybridRetriever:
                     limit=self._settings.retrieval_graph_limit,
                 )
 
-        top_chunk_ids = {chunk.chunk_id for chunk in chunks[:3]}
-        paths = [path for path in paths if not _overlaps_evidence(path, top_chunk_ids)]
-
         items: dict[str, RetrievalItem] = {}
         evidence: dict[str, EvidenceItem] = {}
         for chunk in chunks:
@@ -147,6 +146,7 @@ class HybridRetriever:
                     "chunk_id": str(chunk.chunk_id),
                     "document_id": chunk.document_id,
                     "doc_version": chunk.doc_version,
+                    "chunk_index": chunk.chunk_index,
                     "similarity": round(chunk.similarity, 6),
                     "metadata": chunk.metadata,
                 },
@@ -157,7 +157,7 @@ class HybridRetriever:
                 text=chunk.content,
                 score=chunk.similarity,
                 chunk_ids=(chunk.chunk_id,),
-                metadata=chunk.metadata,
+                metadata=_chunk_metadata(chunk),
             )
 
         for path in paths:
@@ -231,15 +231,17 @@ class HybridRetriever:
             truncated=truncated,
             link_confidence=link_result.confidence,
             retrieval_mode=retrieval_mode,
+            max_vector_similarity=max_vector_similarity,
         )
 
 
-def _overlaps_evidence(path: GraphPath, chunk_ids: set[UUID]) -> bool:
-    return any(
-        edge.evidence_chunk_id in chunk_ids
-        for edge in path.edges
-        if edge.evidence_chunk_id is not None
-    )
+def _chunk_metadata(chunk: ChunkHit) -> dict[str, object]:
+    return {
+        **chunk.metadata,
+        "document_id": chunk.document_id,
+        "doc_version": chunk.doc_version,
+        "chunk_index": chunk.chunk_index,
+    }
 
 
 def _with_score(item: RetrievalItem, score: float) -> RetrievalItem:

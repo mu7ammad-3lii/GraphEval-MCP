@@ -254,6 +254,7 @@ def make_context(query: str = "q", retrieval_mode: str = "HYBRID_GRAPH") -> Hybr
         truncated=False,
         link_confidence=1.0,
         retrieval_mode=retrieval_mode,
+        max_vector_similarity=0.5,
     )
 
 

@@ -9,7 +9,7 @@ from uuid import UUID
 from pydantic import Field, SecretStr, field_validator, model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
-EmbeddingProviderName = Literal["openai", "fake"]
+EmbeddingProviderName = Literal["openai", "openrouter", "fake"]
 LLMProviderName = Literal["fake", "openai", "openrouter"]
 DecisionProviderName = Literal["local", "remote"]
 StructuredMethod = Literal["json_text", "json_schema", "function_calling"]
@@ -47,6 +47,7 @@ class Settings(BaseSettings):
     # Embeddings
     embedding_provider: EmbeddingProviderName = "fake"
     embedding_model: str = "text-embedding-3-small"
+    embedding_base_url: str | None = None
     embedding_dims: int = 1536
     openai_api_key: SecretStr | None = None
 
@@ -82,6 +83,7 @@ class Settings(BaseSettings):
     retrieval_graph_timeout_seconds: float = 2.0
     trace_max_depth: int = 3
     graph_fusion_weight: float = 0.5
+    retrieval_min_similarity: float = Field(default=0.0, ge=0.0, le=1.0)
 
     # Decision governance (Phase 3)
     decision_provider: DecisionProviderName = "local"
@@ -128,6 +130,7 @@ class Settings(BaseSettings):
         return value if str(value).strip() else None
 
     @field_validator(
+        "embedding_base_url",
         "llm_base_url",
         "decision_remote_url",
         "otel_exporter_otlp_endpoint",

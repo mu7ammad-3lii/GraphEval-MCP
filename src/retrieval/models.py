@@ -21,6 +21,7 @@ class ChunkHit:
     chunk_id: UUID
     document_id: str
     doc_version: int
+    chunk_index: int
     content: str
     similarity: float
     metadata: dict[str, Any] = field(default_factory=dict)
@@ -130,6 +131,7 @@ class HybridContext:
     truncated: bool
     link_confidence: float = 0.0
     retrieval_mode: str = "HYBRID_GRAPH"
+    max_vector_similarity: float = 0.0
 
     def to_dict(self) -> dict[str, Any]:
         return {
@@ -147,4 +149,5 @@ class HybridContext:
             "truncated": self.truncated,
             "link_confidence": round(self.link_confidence, 6),
             "retrieval_mode": self.retrieval_mode,
+            "max_vector_similarity": round(self.max_vector_similarity, 6),
         }

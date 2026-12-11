@@ -20,6 +20,7 @@ WITH latest AS (
 SELECT c.chunk_id,
        c.document_id,
        c.doc_version,
+       c.chunk_index,
        c.content,
        c.metadata,
        1 - (c.embedding <=> %s) AS similarity
@@ -50,7 +51,7 @@ class PostgresVectorStore:
         if not chunk_ids:
             return []
         query = (
-            "SELECT chunk_id, document_id, doc_version, content, metadata, "
+            "SELECT chunk_id, document_id, doc_version, chunk_index, content, metadata, "
             "0.0 AS similarity "
             "FROM document_chunks WHERE tenant_id = %s AND chunk_id = ANY(%s)"
         )
@@ -65,6 +66,7 @@ def _chunk_from_row(row: Any) -> ChunkHit:
         chunk_id=row["chunk_id"],
         document_id=row["document_id"],
         doc_version=row["doc_version"],
+        chunk_index=row["chunk_index"],
         content=row["content"],
         similarity=float(row["similarity"]),
         metadata=row["metadata"] or {},

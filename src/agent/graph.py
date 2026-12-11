@@ -69,6 +69,7 @@ class AgentResponse(BaseModel):
     claims: list[Claim] = Field(default_factory=list)
     citations: list[Citation] = Field(default_factory=list)
     evidence: list[dict[str, Any]] = Field(default_factory=list)
+    linked_entities: list[dict[str, Any]] = Field(default_factory=list)
     decision: dict[str, Any]
     verifier_flag: bool = False
     insufficient_evidence: bool = False
@@ -76,6 +77,7 @@ class AgentResponse(BaseModel):
     usage: dict[str, Any] = Field(default_factory=dict)
     token_estimate: int = 0
     truncated: bool = False
+    max_vector_similarity: float = 0.0
 
 
 class HybridAgent:
@@ -110,7 +112,11 @@ class HybridAgent:
             self._after_router,
             {"retrieve": "retrieve", "refuse": "refuse"},
         )
-        builder.add_edge("retrieve", "synthesize")
+        builder.add_conditional_edges(
+            "retrieve",
+            self._after_retrieve,
+            {"synthesize": "synthesize", "refuse": "refuse"},
+        )
         builder.add_edge("synthesize", "verify")
         builder.add_conditional_edges(
             "verify",
@@ -296,6 +302,15 @@ class HybridAgent:
             return "refuse"
         return "retrieve"
 
+    def _after_retrieve(self, state: AgentState) -> str:
+        context = state.get("context")
+        if context is None or not context.items:
+            return "refuse"
+        if context.max_vector_similarity >= self._settings.retrieval_min_similarity:
+            return "synthesize"
+        has_graph_evidence = any(item.source_type == "edge" for item in context.items)
+        return "synthesize" if has_graph_evidence else "refuse"
+
     def _after_verify(self, state: AgentState) -> str:
         if state.get("missing_chunk_ids") or state.get("missing_edge_ids"):
             return "re_retrieve"
@@ -376,6 +391,18 @@ def _to_response(state: AgentState) -> AgentResponse:
         claims=state.get("claims", []),
         citations=citations,
         evidence=[item.to_dict() for item in evidence],
+        linked_entities=(
+            [
+                {
+                    "canonical_id": str(node.canonical_id),
+                    "entity_type": node.entity_type,
+                    "canonical_name": node.canonical_name,
+                }
+                for node in context.linked_entities
+            ]
+            if context is not None
+            else []
+        ),
         decision=decision.to_dict() if decision is not None else {},
         verifier_flag=bool(state.get("verifier_flag", False)),
         insufficient_evidence=bool(state.get("insufficient_evidence", False)),
@@ -383,4 +410,5 @@ def _to_response(state: AgentState) -> AgentResponse:
         usage=state.get("usage", {}),
         token_estimate=context.token_estimate if context is not None else 0,
         truncated=context.truncated if context is not None else False,
+        max_vector_similarity=context.max_vector_similarity if context is not None else 0.0,
     )

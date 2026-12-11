@@ -14,12 +14,13 @@ class OpenAIEmbeddingProvider:
         api_key: str,
         model: str = "text-embedding-3-small",
         dims: int = 1536,
+        base_url: str | None = None,
         batch_size: int = 256,
         client: OpenAI | None = None,
     ) -> None:
         if not api_key and client is None:
             raise ValueError("api_key is required for OpenAIEmbeddingProvider")
-        self._client = client or OpenAI(api_key=api_key)
+        self._client = client or OpenAI(api_key=api_key, base_url=base_url)
         self._model = model
         self._dims = dims
         self._batch_size = batch_size
