@@ -1,0 +1,675 @@
+{
+  "schema_version": 1,
+  "description": "Per-document crawl provenance and per-edge supporting quotes for the Vault challenge suite. Raw pages remain under gitignored raw/.",
+  "documents": [
+    {
+      "document_id": "vault-auth-kubernetes",
+      "doc_version": 1,
+      "source_uri": "https://developer.hashicorp.com/vault/docs/auth/kubernetes",
+      "fetched_at": "2026-12-23T20:44:10.611138+00:00",
+      "fetch_sha256": "c9f0b11a9b2759f76e1aecac7362e8518e78174f415f32f9867d77df084e76c0",
+      "raw_path": "raw/auth-kubernetes.md"
+    },
+    {
+      "document_id": "vault-auth-approle",
+      "doc_version": 1,
+      "source_uri": "https://developer.hashicorp.com/vault/docs/auth/approle",
+      "fetched_at": "2026-12-23T20:44:10.617578+00:00",
+      "fetch_sha256": "8e1be91c19404d05242624cf63e3e1ce4e535d4252502b0dafc99b238df2a7e3",
+      "raw_path": "raw/auth-approle.md"
+    },
+    {
+      "document_id": "vault-auth-token",
+      "doc_version": 1,
+      "source_uri": "https://developer.hashicorp.com/vault/docs/auth/token",
+      "fetched_at": "2026-12-23T20:44:10.622098+00:00",
+      "fetch_sha256": "fd2264cdd454a734fad83239e9e881319a49f1616757810e5c798e70f4a09755",
+      "raw_path": "raw/auth-token.md"
+    },
+    {
+      "document_id": "vault-concepts-authentication",
+      "doc_version": 1,
+      "source_uri": "https://developer.hashicorp.com/vault/docs/concepts/auth",
+      "fetched_at": "2026-12-23T20:44:10.628333+00:00",
+      "fetch_sha256": "07c4e189f00d13627a0e4714cbb6c5c7bedcc1d7ccc6a8d1e21779bdea9ff1f4",
+      "raw_path": "raw/concepts-auth.md"
+    },
+    {
+      "document_id": "vault-concepts-tokens",
+      "doc_version": 1,
+      "source_uri": "https://developer.hashicorp.com/vault/docs/concepts/tokens",
+      "fetched_at": "2026-12-23T20:44:10.637285+00:00",
+      "fetch_sha256": "cba72dc1a8bbec80323f486ef570f4faaa2ad7d291b5144a27c906e5b36521e1",
+      "raw_path": "raw/concepts-tokens.md"
+    },
+    {
+      "document_id": "vault-concepts-policies",
+      "doc_version": 1,
+      "source_uri": "https://developer.hashicorp.com/vault/docs/concepts/policies",
+      "fetched_at": "2026-12-23T20:44:10.643971+00:00",
+      "fetch_sha256": "693001a33c0c779be2e0f1cd0eb2099e7b38cf77535b611d828a9604cb21b42b",
+      "raw_path": "raw/concepts-policies.md"
+    },
+    {
+      "document_id": "vault-concepts-lease",
+      "doc_version": 1,
+      "source_uri": "https://developer.hashicorp.com/vault/docs/concepts/lease",
+      "fetched_at": "2026-12-23T20:44:10.650193+00:00",
+      "fetch_sha256": "97fc9a1cbd175b7e91f4e06e7c11e78c6ad808ac9cc2ccfdc49a9d090e5cc1d6",
+      "raw_path": "raw/concepts-lease.md"
+    },
+    {
+      "document_id": "vault-concepts-identity",
+      "doc_version": 1,
+      "source_uri": "https://developer.hashicorp.com/vault/docs/concepts/identity",
+      "fetched_at": "2026-12-23T20:44:10.656290+00:00",
+      "fetch_sha256": "1a977d0f245a0abbe8d888b4ba862161868b186bc65b1667dca7bfa662f671df",
+      "raw_path": "raw/concepts-identity.md"
+    },
+    {
+      "document_id": "vault-concepts-response-wrapping",
+      "doc_version": 1,
+      "source_uri": "https://developer.hashicorp.com/vault/docs/concepts/response-wrapping",
+      "fetched_at": "2026-12-23T20:44:10.661926+00:00",
+      "fetch_sha256": "54884f9ed44e0eaaa99e3dd221e7d129ee2d9f68953f40e25210c7f28a58eec8",
+      "raw_path": "raw/concepts-response-wrapping.md"
+    },
+    {
+      "document_id": "vault-concepts-password-policies",
+      "doc_version": 1,
+      "source_uri": "https://developer.hashicorp.com/vault/docs/concepts/password-policies",
+      "fetched_at": "2026-12-23T20:44:10.666180+00:00",
+      "fetch_sha256": "c4d0e5bbad6c921f0eb3e1b94c47ddbce74d9387d2ae8a29c6ecef29fa62f784",
+      "raw_path": "raw/concepts-password-policies.md"
+    },
+    {
+      "document_id": "vault-concepts-duration-format",
+      "doc_version": 1,
+      "source_uri": "https://developer.hashicorp.com/vault/docs/concepts/duration-format",
+      "fetched_at": "2026-12-23T20:44:10.668450+00:00",
+      "fetch_sha256": "bfdcfa4444aec3446be68aebeeea484992d0ae64ad29ef6d235df122cc12b2eb",
+      "raw_path": "raw/concepts-duration-format.md"
+    },
+    {
+      "document_id": "vault-command-auth-enable",
+      "doc_version": 1,
+      "source_uri": "https://developer.hashicorp.com/vault/docs/commands/auth/enable",
+      "fetched_at": "2026-12-23T20:44:10.671947+00:00",
+      "fetch_sha256": "e67c2845fc6238f8a915bdf62f1048f733b180097517ea69c12b5adbb41649f8",
+      "raw_path": "raw/commands-auth-enable.md"
+    },
+    {
+      "document_id": "vault-command-auth-tune",
+      "doc_version": 1,
+      "source_uri": "https://developer.hashicorp.com/vault/docs/commands/auth/tune",
+      "fetched_at": "2026-12-23T20:44:10.675736+00:00",
+      "fetch_sha256": "8425b17981475725f7fb09d78a4d881ec2bb46bc065fd121a47145ef6c67396c",
+      "raw_path": "raw/commands-auth-tune.md"
+    },
+    {
+      "document_id": "vault-secrets-databases",
+      "doc_version": 1,
+      "source_uri": "https://developer.hashicorp.com/vault/docs/secrets/databases",
+      "fetched_at": "2026-12-23T20:44:10.683772+00:00",
+      "fetch_sha256": "7c1352062af5b52d629ea9f0bbd902d8750bef7ef1720f478079fba2da199377",
+      "raw_path": "raw/secrets-databases.md"
+    },
+    {
+      "document_id": "vault-secrets-databases-postgresql",
+      "doc_version": 1,
+      "source_uri": "https://developer.hashicorp.com/vault/docs/secrets/databases/postgresql",
+      "fetched_at": "2026-12-23T20:44:10.690745+00:00",
+      "fetch_sha256": "fb85970a949de0b22264a49f58ddb15692683c7329329ab8c1f36e01c275ed6a",
+      "raw_path": "raw/secrets-databases-postgresql.md"
+    },
+    {
+      "document_id": "vault-secrets-databases-custom",
+      "doc_version": 1,
+      "source_uri": "https://developer.hashicorp.com/vault/docs/secrets/databases/custom",
+      "fetched_at": "2026-12-23T20:44:10.694406+00:00",
+      "fetch_sha256": "d564ffc50ed6170f7073e5c16fa9925b80819512bf77dd23d3bfee20c696ed2e",
+      "raw_path": "raw/secrets-databases-custom.md"
+    },
+    {
+      "document_id": "vault-secrets-kv-kv-v2",
+      "doc_version": 1,
+      "source_uri": "https://developer.hashicorp.com/vault/docs/secrets/kv/kv-v2",
+      "fetched_at": "2026-12-23T20:44:10.695943+00:00",
+      "fetch_sha256": "507b645232f89258e6dbe6789835a12e8c7330af58d4addf1a7e5a29b548ff68",
+      "raw_path": "raw/secrets-kv-kv-v2.md"
+    },
+    {
+      "document_id": "vault-secrets-kubernetes",
+      "doc_version": 1,
+      "source_uri": "https://developer.hashicorp.com/vault/docs/secrets/kubernetes",
+      "fetched_at": "2026-12-23T20:44:10.699778+00:00",
+      "fetch_sha256": "893947f9076df5e502c3bb60dfa0a13609c89685407656bedb1143adc69c7c87",
+      "raw_path": "raw/secrets-kubernetes.md"
+    },
+    {
+      "document_id": "vault-command-secrets-tune",
+      "doc_version": 1,
+      "source_uri": "https://developer.hashicorp.com/vault/docs/commands/secrets/tune",
+      "fetched_at": "2026-12-23T20:44:10.703097+00:00",
+      "fetch_sha256": "b6d7adff785c1885a359374da3294134585f2d5b2995b8047d57d55f17515dad",
+      "raw_path": "raw/commands-secrets-tune.md"
+    },
+    {
+      "document_id": "vault-command-token-create",
+      "doc_version": 1,
+      "source_uri": "https://developer.hashicorp.com/vault/docs/commands/token/create",
+      "fetched_at": "2026-12-23T20:44:10.706401+00:00",
+      "fetch_sha256": "137f744a55a02fd78fa427a36f7e24eff41beab91fc2898ad37db13e9b1e5dfc",
+      "raw_path": "raw/commands-token-create.md"
+    },
+    {
+      "document_id": "vault-command-token-renew",
+      "doc_version": 1,
+      "source_uri": "https://developer.hashicorp.com/vault/docs/commands/token/renew",
+      "fetched_at": "2026-12-23T20:44:10.709539+00:00",
+      "fetch_sha256": "c5d520fa10df6d9bdb448317c99e6a8dfc92153e65e46a9e4b1fe5f48e104e48",
+      "raw_path": "raw/commands-token-renew.md"
+    },
+    {
+      "document_id": "vault-command-lease-renew",
+      "doc_version": 1,
+      "source_uri": "https://developer.hashicorp.com/vault/docs/commands/lease/renew",
+      "fetched_at": "2026-12-23T20:44:10.712423+00:00",
+      "fetch_sha256": "3ea49fd9413ac1ddc977528283f1c09bf6316306c9b3d9aa695c1ae72a1c2392",
+      "raw_path": "raw/commands-lease-renew.md"
+    },
+    {
+      "document_id": "vault-command-policy-write",
+      "doc_version": 1,
+      "source_uri": "https://developer.hashicorp.com/vault/docs/commands/policy/write",
+      "fetched_at": "2026-12-23T20:44:10.713686+00:00",
+      "fetch_sha256": "aa2f42ac7bd796673dbc9c3578467b73894e0ab6d8199c6f7aa5e3ca04f8f12b",
+      "raw_path": "raw/commands-policy-write.md"
+    },
+    {
+      "document_id": "vault-command-policy-list",
+      "doc_version": 1,
+      "source_uri": "https://developer.hashicorp.com/vault/docs/commands/policy/list",
+      "fetched_at": "2026-12-23T20:44:10.714729+00:00",
+      "fetch_sha256": "bd500b47e507e8512935ccb2b3013d39292fc05d37ba1d981fe56f69b12bcef5",
+      "raw_path": "raw/commands-policy-list.md"
+    },
+    {
+      "document_id": "vault-command-policy-read",
+      "doc_version": 1,
+      "source_uri": "https://developer.hashicorp.com/vault/docs/commands/policy/read",
+      "fetched_at": "2026-12-23T20:44:10.715851+00:00",
+      "fetch_sha256": "ddb5a256dc8e90722ff9d3e50f6519f86a19cbb51ce1e0d687b89d259efd0e18",
+      "raw_path": "raw/commands-policy-read.md"
+    },
+    {
+      "document_id": "vault-agent",
+      "doc_version": 1,
+      "source_uri": "https://developer.hashicorp.com/vault/docs/agent-and-proxy/agent",
+      "fetched_at": "2026-12-23T20:44:10.719735+00:00",
+      "fetch_sha256": "5d02f84d286ef5e061b9e5634b7c18747d67125c16eac415313542121ec3981f",
+      "raw_path": "raw/agent-and-proxy-agent.md"
+    },
+    {
+      "document_id": "vault-agent-templates",
+      "doc_version": 1,
+      "source_uri": "https://developer.hashicorp.com/vault/docs/agent-and-proxy/agent/template",
+      "fetched_at": "2026-12-23T20:44:10.723542+00:00",
+      "fetch_sha256": "b8df23f6ebb7902d8cccb052a7b2c176151bfaf2ad0143d796eec609b2d5f459",
+      "raw_path": "raw/agent-and-proxy-agent-template.md"
+    },
+    {
+      "document_id": "vault-auto-auth",
+      "doc_version": 1,
+      "source_uri": "https://developer.hashicorp.com/vault/docs/agent-and-proxy/autoauth",
+      "fetched_at": "2026-12-23T20:44:10.730265+00:00",
+      "fetch_sha256": "8bc49ecd01aa03cfa3af66bb2d935fa2acce6cea391704b52af74637cd02c705",
+      "raw_path": "raw/agent-and-proxy-autoauth.md"
+    },
+    {
+      "document_id": "vault-proxy",
+      "doc_version": 1,
+      "source_uri": "https://developer.hashicorp.com/vault/docs/agent-and-proxy/proxy",
+      "fetched_at": "2026-12-23T20:44:10.735191+00:00",
+      "fetch_sha256": "8bb6fc39582c2b408fb5d6e93d20c43c809ae9045f7b8690133fade0ce3a005f",
+      "raw_path": "raw/agent-and-proxy-proxy.md"
+    },
+    {
+      "document_id": "vault-audit-devices",
+      "doc_version": 1,
+      "source_uri": "https://developer.hashicorp.com/vault/docs/audit",
+      "fetched_at": "2026-12-23T20:44:10.741207+00:00",
+      "fetch_sha256": "7a453a31678f1456a32d9ede7055807767ae5591aa6eda7eb913682d7d2b60ae",
+      "raw_path": "raw/audit.md"
+    },
+    {
+      "document_id": "vault-audit-best-practices",
+      "doc_version": 1,
+      "source_uri": "https://developer.hashicorp.com/vault/docs/audit/best-practices",
+      "fetched_at": "2026-12-23T20:44:10.745580+00:00",
+      "fetch_sha256": "59d433b186cd19b3f149c1852a6db8186603e658e09e7e6f03a66cf14709d864",
+      "raw_path": "raw/audit-best-practices.md"
+    },
+    {
+      "document_id": "vault-audit-log-schema",
+      "doc_version": 1,
+      "source_uri": "https://developer.hashicorp.com/vault/docs/audit/schema",
+      "fetched_at": "2026-12-23T20:44:10.749614+00:00",
+      "fetch_sha256": "f8df53b36accca02986814160fea8d3dbf2d0d8639630def77fefe28d4db97e5",
+      "raw_path": "raw/audit-schema.md"
+    },
+    {
+      "document_id": "vault-configuration",
+      "doc_version": 1,
+      "source_uri": "https://developer.hashicorp.com/vault/docs/configuration",
+      "fetched_at": "2026-12-23T20:44:10.752457+00:00",
+      "fetch_sha256": "cec122e480202115a9d701d8b90cd39601fa52689283a7acaa5cdc0028ed49ea",
+      "raw_path": "raw/configuration.md"
+    },
+    {
+      "document_id": "vault-internals-architecture",
+      "doc_version": 1,
+      "source_uri": "https://developer.hashicorp.com/vault/docs/internals/architecture",
+      "fetched_at": "2026-12-23T20:44:10.762004+00:00",
+      "fetch_sha256": "30a7921be2ad0973ba9be5011f700e45b32329c19770067b1bd3914dc05672e5",
+      "raw_path": "raw/internals-architecture.md"
+    },
+    {
+      "document_id": "vault-internals-token",
+      "doc_version": 1,
+      "source_uri": "https://developer.hashicorp.com/vault/docs/internals/token",
+      "fetched_at": "2026-12-23T20:44:10.767462+00:00",
+      "fetch_sha256": "57f5b341318e70b3b383a59d0b4cbe781db0bc6d6c79fa0bb8db430f2c7cba86",
+      "raw_path": "raw/internals-token.md"
+    }
+  ],
+  "edges": [
+    {
+      "document_id": "vault-auth-kubernetes",
+      "doc_version": 1,
+      "source": "Kubernetes Pod",
+      "rel_type": "DEPENDS_ON",
+      "target": "Kubernetes ServiceAccount",
+      "source_uri": "https://developer.hashicorp.com/vault/docs/auth/kubernetes",
+      "quote": "The pattern Vault uses to authenticate Pods depends on sharing the JWT token over the network."
+    },
+    {
+      "document_id": "vault-auth-kubernetes",
+      "doc_version": 1,
+      "source": "Kubernetes ServiceAccount",
+      "rel_type": "DEPENDS_ON",
+      "target": "Kubernetes Auth Method",
+      "source_uri": "https://developer.hashicorp.com/vault/docs/auth/kubernetes",
+      "quote": "The `kubernetes` auth method can be used to authenticate with Vault using a Kubernetes Service Account Token."
+    },
+    {
+      "document_id": "vault-auth-kubernetes",
+      "doc_version": 1,
+      "source": "Kubernetes Auth Method",
+      "rel_type": "CONTAINS",
+      "target": "Kubernetes Auth Role",
+      "source_uri": "https://developer.hashicorp.com/vault/docs/auth/kubernetes",
+      "quote": "Create a named role:"
+    },
+    {
+      "document_id": "vault-auth-kubernetes",
+      "doc_version": 1,
+      "source": "Kubernetes Auth Role",
+      "rel_type": "AFFECTS",
+      "target": "Vault Token",
+      "source_uri": "https://developer.hashicorp.com/vault/docs/auth/kubernetes",
+      "quote": "This role authorizes the \"myapp\" service account in the default namespace and it gives it the default policy."
+    },
+    {
+      "document_id": "vault-auth-kubernetes",
+      "doc_version": 1,
+      "source": "Kubernetes Auth Role",
+      "rel_type": "GOVERNED_BY",
+      "target": "Vault Policy",
+      "source_uri": "https://developer.hashicorp.com/vault/docs/auth/kubernetes",
+      "quote": "policies=default"
+    },
+    {
+      "document_id": "vault-auth-approle",
+      "doc_version": 1,
+      "source": "AppRole Auth Method",
+      "rel_type": "AFFECTS",
+      "target": "Vault Token",
+      "source_uri": "https://developer.hashicorp.com/vault/docs/auth/approle",
+      "quote": "An \"AppRole\" represents a set of Vault policies and login constraints that must be met to receive a token with those policies."
+    },
+    {
+      "document_id": "vault-auth-approle",
+      "doc_version": 1,
+      "source": "AppRole Auth Method",
+      "rel_type": "CONTAINS",
+      "target": "Vault Policy",
+      "source_uri": "https://developer.hashicorp.com/vault/docs/auth/approle",
+      "quote": "An \"AppRole\" represents a set of Vault policies and login constraints that must be met to receive a token with those policies."
+    },
+    {
+      "document_id": "vault-auth-token",
+      "doc_version": 1,
+      "source": "Vault Token",
+      "rel_type": "DEPENDS_ON",
+      "target": "Vault Identity Entity",
+      "source_uri": "https://developer.hashicorp.com/vault/docs/auth/token",
+      "quote": "When any other auth method returns an identity, Vault core invokes the token method to create a new unique token for that identity."
+    },
+    {
+      "document_id": "vault-concepts-authentication",
+      "doc_version": 1,
+      "source": "Kubernetes Auth Method",
+      "rel_type": "AFFECTS",
+      "target": "Vault Token",
+      "source_uri": "https://developer.hashicorp.com/vault/docs/concepts/auth",
+      "quote": "Upon authentication, a token is generated."
+    },
+    {
+      "document_id": "vault-concepts-authentication",
+      "doc_version": 1,
+      "source": "Vault Token",
+      "rel_type": "GOVERNED_BY",
+      "target": "Vault Policy",
+      "source_uri": "https://developer.hashicorp.com/vault/docs/concepts/auth",
+      "quote": "The token may have attached policy, which is mapped at authentication time."
+    },
+    {
+      "document_id": "vault-concepts-tokens",
+      "doc_version": 1,
+      "source": "Vault Token",
+      "rel_type": "CONTAINS",
+      "target": "Vault Lease",
+      "source_uri": "https://developer.hashicorp.com/vault/docs/concepts/tokens",
+      "quote": "Leases created by service tokens"
+    },
+    {
+      "document_id": "vault-concepts-policies",
+      "doc_version": 1,
+      "source": "Vault Policy",
+      "rel_type": "AFFECTS",
+      "target": "Vault Database Secrets Engine",
+      "source_uri": "https://developer.hashicorp.com/vault/docs/concepts/policies",
+      "quote": "Generating database credentials *creates* database credentials, but the HTTP request is a GET which corresponds to a `read` capability."
+    },
+    {
+      "document_id": "vault-concepts-lease",
+      "doc_version": 1,
+      "source": "Vault Lease",
+      "rel_type": "CONTAINS",
+      "target": "Dynamic Database Credential",
+      "source_uri": "https://developer.hashicorp.com/vault/docs/concepts/lease",
+      "quote": "With every dynamic secret and `service` type authentication token, Vault creates a *lease*: metadata containing information such as a time duration, renewability, and more."
+    },
+    {
+      "document_id": "vault-concepts-lease",
+      "doc_version": 1,
+      "source": "Vault Lease",
+      "rel_type": "CONTAINS",
+      "target": "Vault Token",
+      "source_uri": "https://developer.hashicorp.com/vault/docs/concepts/lease",
+      "quote": "With every dynamic secret and `service` type authentication token, Vault creates a *lease*: metadata containing information such as a time duration, renewability, and more."
+    },
+    {
+      "document_id": "vault-concepts-identity",
+      "doc_version": 1,
+      "source": "Kubernetes Auth Method",
+      "rel_type": "AFFECTS",
+      "target": "Vault Identity Entity",
+      "source_uri": "https://developer.hashicorp.com/vault/docs/concepts/identity",
+      "quote": "When a client authenticates via any credential backend (except the Token backend), Vault creates a new entity."
+    },
+    {
+      "document_id": "vault-concepts-identity",
+      "doc_version": 1,
+      "source": "Vault Identity Entity",
+      "rel_type": "CONTAINS",
+      "target": "Vault Token",
+      "source_uri": "https://developer.hashicorp.com/vault/docs/concepts/identity",
+      "quote": "The entity identifier will be tied to the authenticated token."
+    },
+    {
+      "document_id": "vault-concepts-identity",
+      "doc_version": 1,
+      "source": "Vault Identity Entity",
+      "rel_type": "CONTAINS",
+      "target": "Vault Policy",
+      "source_uri": "https://developer.hashicorp.com/vault/docs/concepts/identity",
+      "quote": "Vault policies can be assigned to entities which will grant *additional* permissions to the token on top of the existing policies on the token."
+    },
+    {
+      "document_id": "vault-concepts-response-wrapping",
+      "doc_version": 1,
+      "source": "Vault Response Wrapping",
+      "rel_type": "DEPENDS_ON",
+      "target": "Vault Token",
+      "source_uri": "https://developer.hashicorp.com/vault/docs/concepts/response-wrapping",
+      "quote": "A new single-use token is generated with the TTL supplied by the client"
+    },
+    {
+      "document_id": "vault-concepts-password-policies",
+      "doc_version": 1,
+      "source": "Vault Database Secrets Engine",
+      "rel_type": "DEPENDS_ON",
+      "target": "Vault Password Policy",
+      "source_uri": "https://developer.hashicorp.com/vault/docs/concepts/password-policies",
+      "quote": "This generates credentials for external systems (databases, LDAP, AWS, etc.) and should be used with caution."
+    },
+    {
+      "document_id": "vault-secrets-databases",
+      "doc_version": 1,
+      "source": "Vault Database Secrets Engine",
+      "rel_type": "CONTAINS",
+      "target": "Dynamic Database Credential",
+      "source_uri": "https://developer.hashicorp.com/vault/docs/secrets/databases",
+      "quote": "The database secrets engine generates database credentials dynamically based on configured roles."
+    },
+    {
+      "document_id": "vault-secrets-databases",
+      "doc_version": 1,
+      "source": "Vault Database Secrets Engine",
+      "rel_type": "CONTAINS",
+      "target": "Database Connection",
+      "source_uri": "https://developer.hashicorp.com/vault/docs/secrets/databases",
+      "quote": "Configure Vault with the proper plugin and connection information."
+    },
+    {
+      "document_id": "vault-secrets-databases",
+      "doc_version": 1,
+      "source": "Dynamic Database Credential",
+      "rel_type": "DEPENDS_ON",
+      "target": "Vault Lease",
+      "source_uri": "https://developer.hashicorp.com/vault/docs/secrets/databases",
+      "quote": "Vault makes use of its own internal revocation system to ensure that users become invalid within a reasonable time of the lease expiring."
+    },
+    {
+      "document_id": "vault-secrets-databases-postgresql",
+      "doc_version": 1,
+      "source": "Vault Database Secrets Engine",
+      "rel_type": "CONTAINS",
+      "target": "PostgreSQL Database Secrets Engine",
+      "source_uri": "https://developer.hashicorp.com/vault/docs/secrets/databases/postgresql",
+      "quote": "PostgreSQL is one of the supported plugins for the database secrets engine."
+    },
+    {
+      "document_id": "vault-secrets-databases-postgresql",
+      "doc_version": 1,
+      "source": "PostgreSQL Database Secrets Engine",
+      "rel_type": "AFFECTS",
+      "target": "Payroll Database",
+      "source_uri": "https://developer.hashicorp.com/vault/docs/secrets/databases/postgresql",
+      "quote": "This plugin generates database credentials dynamically based on configured roles for the PostgreSQL database, and also supports Static Roles."
+    },
+    {
+      "document_id": "vault-secrets-databases-postgresql",
+      "doc_version": 1,
+      "source": "Payroll Database",
+      "rel_type": "CONTAINS",
+      "target": "Dynamic Database Credential",
+      "source_uri": "https://developer.hashicorp.com/vault/docs/secrets/databases/postgresql",
+      "quote": "This plugin generates database credentials dynamically based on configured roles for the PostgreSQL database, and also supports Static Roles."
+    },
+    {
+      "document_id": "vault-secrets-databases-postgresql",
+      "doc_version": 1,
+      "source": "PostgreSQL Database Secrets Engine",
+      "rel_type": "CONTAINS",
+      "target": "Database Connection",
+      "source_uri": "https://developer.hashicorp.com/vault/docs/secrets/databases/postgresql",
+      "quote": "Configure Vault with the proper plugin and connection information:"
+    },
+    {
+      "document_id": "vault-secrets-kubernetes",
+      "doc_version": 1,
+      "source": "Kubernetes Secrets Engine",
+      "rel_type": "CONTAINS",
+      "target": "Kubernetes ServiceAccount",
+      "source_uri": "https://developer.hashicorp.com/vault/docs/secrets/kubernetes",
+      "quote": "The Kubernetes Secrets Engine for Vault generates Kubernetes service account tokens, and optionally service accounts, role bindings, and roles."
+    },
+    {
+      "document_id": "vault-secrets-kubernetes",
+      "doc_version": 1,
+      "source": "Vault Lease",
+      "rel_type": "AFFECTS",
+      "target": "Kubernetes ServiceAccount",
+      "source_uri": "https://developer.hashicorp.com/vault/docs/secrets/kubernetes",
+      "quote": "The created service account tokens have a configurable TTL and any objects created are automatically deleted when the Vault lease expires."
+    },
+    {
+      "document_id": "vault-command-secrets-tune",
+      "doc_version": 1,
+      "source": "Vault Database Secrets Engine",
+      "rel_type": "AFFECTS",
+      "target": "Vault Lease",
+      "source_uri": "https://developer.hashicorp.com/vault/docs/commands/secrets/tune",
+      "quote": "The default lease TTL for this secrets engine."
+    },
+    {
+      "document_id": "vault-command-token-create",
+      "doc_version": 1,
+      "source": "Vault Policy",
+      "rel_type": "AFFECTS",
+      "target": "Vault Token",
+      "source_uri": "https://developer.hashicorp.com/vault/docs/commands/token/create",
+      "quote": "child token inherits all policies and permissions associated with the parent token"
+    },
+    {
+      "document_id": "vault-command-token-renew",
+      "doc_version": 1,
+      "source": "Vault Token",
+      "rel_type": "AFFECTS",
+      "target": "Vault Lease",
+      "source_uri": "https://developer.hashicorp.com/vault/docs/commands/token/renew",
+      "quote": "The `token renew` renews a token's lease, extending the amount of time it can be used."
+    },
+    {
+      "document_id": "vault-command-lease-renew",
+      "doc_version": 1,
+      "source": "Vault Lease",
+      "rel_type": "AFFECTS",
+      "target": "Dynamic Database Credential",
+      "source_uri": "https://developer.hashicorp.com/vault/docs/commands/lease/renew",
+      "quote": "The `lease renew` command renews the lease on a secret, extending the time that it can be used before it is revoked by Vault."
+    },
+    {
+      "document_id": "vault-agent",
+      "doc_version": 1,
+      "source": "Vault Agent Template Renderer",
+      "rel_type": "DEPENDS_ON",
+      "target": "Vault Token",
+      "source_uri": "https://developer.hashicorp.com/vault/docs/agent-and-proxy/agent",
+      "quote": "Templating - Allows rendering of user-supplied templates by Vault Agent, using the token generated by the auto-auth step."
+    },
+    {
+      "document_id": "vault-agent",
+      "doc_version": 1,
+      "source": "Vault Agent Process",
+      "rel_type": "AFFECTS",
+      "target": "Vault Lease",
+      "source_uri": "https://developer.hashicorp.com/vault/docs/agent-and-proxy/agent",
+      "quote": "The agent also manages the renewals of the cached tokens and leases."
+    },
+    {
+      "document_id": "vault-agent-templates",
+      "doc_version": 1,
+      "source": "Vault Agent Template Renderer",
+      "rel_type": "DEPENDS_ON",
+      "target": "Vault Lease",
+      "source_uri": "https://developer.hashicorp.com/vault/docs/agent-and-proxy/agent/template",
+      "quote": "How long Vault Agent's template engine should wait to refresh dynamic, non-renewable leases, measured as a fraction of the lease duration."
+    },
+    {
+      "document_id": "vault-auto-auth",
+      "doc_version": 1,
+      "source": "Vault Agent Process",
+      "rel_type": "DEPENDS_ON",
+      "target": "Vault Token",
+      "source_uri": "https://developer.hashicorp.com/vault/docs/agent-and-proxy/autoauth",
+      "quote": "When a supported tool starts with auto-auth enabled, the tool requests a Vault token using the configured method."
+    },
+    {
+      "document_id": "vault-auto-auth",
+      "doc_version": 1,
+      "source": "Vault Response Wrapping",
+      "rel_type": "AFFECTS",
+      "target": "Vault Token",
+      "source_uri": "https://developer.hashicorp.com/vault/docs/agent-and-proxy/autoauth",
+      "quote": "Sinks support some advanced features, including the ability for the written values to be encrypted or response-wrapped."
+    },
+    {
+      "document_id": "vault-proxy",
+      "doc_version": 1,
+      "source": "Vault Proxy",
+      "rel_type": "DEPENDS_ON",
+      "target": "Vault Token",
+      "source_uri": "https://developer.hashicorp.com/vault/docs/agent-and-proxy/proxy",
+      "quote": "Vault Proxy acts as an API proxy for Vault, and can optionally allow or force interacting clients to use its automatically authenticated token."
+    },
+    {
+      "document_id": "vault-proxy",
+      "doc_version": 1,
+      "source": "Vault Proxy",
+      "rel_type": "AFFECTS",
+      "target": "Vault Lease",
+      "source_uri": "https://developer.hashicorp.com/vault/docs/agent-and-proxy/proxy",
+      "quote": "The agent also manages the renewals of the cached tokens and leases."
+    },
+    {
+      "document_id": "vault-audit-devices",
+      "doc_version": 1,
+      "source": "Vault Audit Device",
+      "rel_type": "CONTAINS",
+      "target": "Vault Audit Log",
+      "source_uri": "https://developer.hashicorp.com/vault/docs/audit",
+      "quote": "With a small set of exceptions, Vault audit devices record all API requests and responses in detail."
+    },
+    {
+      "document_id": "vault-audit-devices",
+      "doc_version": 1,
+      "source": "Vault Audit Device",
+      "rel_type": "AFFECTS",
+      "target": "Vault Token",
+      "source_uri": "https://developer.hashicorp.com/vault/docs/audit",
+      "quote": "By default, Vault only writes a keyed hash (HMAC-SHA256) of most string values to audit logs to protect the confidentiality of potentially sensitive information."
+    },
+    {
+      "document_id": "vault-audit-best-practices",
+      "doc_version": 1,
+      "source": "Vault Server",
+      "rel_type": "CONTAINS",
+      "target": "Vault Audit Device",
+      "source_uri": "https://developer.hashicorp.com/vault/docs/audit/best-practices",
+      "quote": "Enable at least two audit devices, of different types, on each Vault cluster."
+    },
+    {
+      "document_id": "vault-internals-architecture",
+      "doc_version": 1,
+      "source": "Vault Server",
+      "rel_type": "CONTAINS",
+      "target": "Vault Database Secrets Engine",
+      "source_uri": "https://developer.hashicorp.com/vault/docs/internals/architecture",
+      "quote": "Once unsealed, Vault loads the configured audit devices, auth methods, and secrets engines."
+    }
+  ]
+}

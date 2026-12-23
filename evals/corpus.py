@@ -10,30 +10,34 @@ from uuid import UUID
 from src.ingestion.normalization import normalize_name
 from src.ingestion.schemas import IngestionDocument
 
-from evals.config import CORPUS_PATH, EVAL_TENANT, GOLDEN_PATH
+from evals.config import EVAL_TENANT, suite_paths
 from evals.models import CorpusDocument, CorpusFile, GoldenDataset
 
 
 def load_corpus(
-    path: Path = CORPUS_PATH, *, tenant_id: UUID = EVAL_TENANT
+    path: Path | None = None, *, tenant_id: UUID = EVAL_TENANT
 ) -> list[IngestionDocument]:
-    payload = CorpusFile.model_validate_json(path.read_text(encoding="utf-8"))
+    corpus_path = path if path is not None else suite_paths().corpus_path
+    payload = CorpusFile.model_validate_json(corpus_path.read_text(encoding="utf-8"))
     return [
         IngestionDocument(tenant_id=tenant_id, **document.model_dump())
         for document in payload.documents
     ]
 
 
-def load_golden(path: Path = GOLDEN_PATH) -> GoldenDataset:
-    return GoldenDataset.model_validate_json(path.read_text(encoding="utf-8"))
+def load_golden(path: Path | None = None) -> GoldenDataset:
+    golden_path = path if path is not None else suite_paths().golden_path
+    return GoldenDataset.model_validate_json(golden_path.read_text(encoding="utf-8"))
 
 
-def corpus_documents(path: Path = CORPUS_PATH) -> list[CorpusDocument]:
-    return CorpusFile.model_validate_json(path.read_text(encoding="utf-8")).documents
+def corpus_documents(path: Path | None = None) -> list[CorpusDocument]:
+    corpus_path = path if path is not None else suite_paths().corpus_path
+    return CorpusFile.model_validate_json(corpus_path.read_text(encoding="utf-8")).documents
 
 
-def corpus_hash(path: Path = CORPUS_PATH) -> str:
-    payload = CorpusFile.model_validate_json(path.read_text(encoding="utf-8"))
+def corpus_hash(path: Path | None = None) -> str:
+    corpus_path = path if path is not None else suite_paths().corpus_path
+    payload = CorpusFile.model_validate_json(corpus_path.read_text(encoding="utf-8"))
     canonical = json.dumps(
         [document.model_dump(mode="json") for document in payload.documents],
         sort_keys=True,
@@ -42,7 +46,7 @@ def corpus_hash(path: Path = CORPUS_PATH) -> str:
     return hashlib.sha256(canonical.encode("utf-8")).hexdigest()
 
 
-def validate_references(golden: GoldenDataset, corpus_path: Path = CORPUS_PATH) -> None:
+def validate_references(golden: GoldenDataset, corpus_path: Path | None = None) -> None:
     """Fail early if golden references do not exist in the authored corpus."""
     documents = corpus_documents(corpus_path)
     document_ids = {document.document_id for document in documents}

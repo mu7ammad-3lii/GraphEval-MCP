@@ -1,0 +1,201 @@
+{
+  "schema_version": 1,
+  "description": "Canonical entities for the HashiCorp Vault challenge suite. Corpus documents, edge endpoints and golden cases must use these canonical names exactly. Aliases must remain distinctive phrases and never generic words.",
+  "entities": [
+    {
+      "name": "Kubernetes Pod",
+      "entity_type": "Component",
+      "aliases": [
+        "application pod",
+        "workload pod"
+      ],
+      "source_uri": "https://developer.hashicorp.com/vault/docs/auth/kubernetes"
+    },
+    {
+      "name": "Kubernetes ServiceAccount",
+      "entity_type": "Component",
+      "aliases": [
+        "Kubernetes service account"
+      ],
+      "source_uri": "https://developer.hashicorp.com/vault/docs/auth/kubernetes"
+    },
+    {
+      "name": "Kubernetes Auth Method",
+      "entity_type": "Component",
+      "aliases": [
+        "Kubernetes authentication method"
+      ],
+      "source_uri": "https://developer.hashicorp.com/vault/docs/auth/kubernetes"
+    },
+    {
+      "name": "Kubernetes Auth Role",
+      "entity_type": "Policy",
+      "aliases": [
+        "Kubernetes authentication role"
+      ],
+      "source_uri": "https://developer.hashicorp.com/vault/docs/auth/kubernetes"
+    },
+    {
+      "name": "Vault Server",
+      "entity_type": "Component",
+      "aliases": [
+        "Vault cluster"
+      ],
+      "source_uri": "https://developer.hashicorp.com/vault/docs/internals/architecture"
+    },
+    {
+      "name": "Vault Token",
+      "entity_type": "Record",
+      "aliases": [
+        "Vault client token",
+        "Vault service token"
+      ],
+      "source_uri": "https://developer.hashicorp.com/vault/docs/concepts/tokens"
+    },
+    {
+      "name": "Vault Policy",
+      "entity_type": "Policy",
+      "aliases": [
+        "Vault ACL policy"
+      ],
+      "source_uri": "https://developer.hashicorp.com/vault/docs/concepts/policies"
+    },
+    {
+      "name": "Vault Lease",
+      "entity_type": "Record",
+      "aliases": [
+        "Vault secret lease"
+      ],
+      "source_uri": "https://developer.hashicorp.com/vault/docs/concepts/lease"
+    },
+    {
+      "name": "Vault Database Secrets Engine",
+      "entity_type": "Component",
+      "aliases": [
+        "Vault database secrets mount"
+      ],
+      "source_uri": "https://developer.hashicorp.com/vault/docs/secrets/databases"
+    },
+    {
+      "name": "PostgreSQL Database Secrets Engine",
+      "entity_type": "Component",
+      "aliases": [
+        "PostgreSQL secrets engine"
+      ],
+      "source_uri": "https://developer.hashicorp.com/vault/docs/secrets/databases/postgresql"
+    },
+    {
+      "name": "Payroll Database",
+      "entity_type": "Entity",
+      "aliases": [
+        "PostgreSQL payroll database",
+        "Payroll PostgreSQL database"
+      ],
+      "source_uri": "https://developer.hashicorp.com/vault/docs/secrets/databases/postgresql"
+    },
+    {
+      "name": "Dynamic Database Credential",
+      "entity_type": "Record",
+      "aliases": [
+        "dynamic PostgreSQL credential"
+      ],
+      "source_uri": "https://developer.hashicorp.com/vault/docs/secrets/databases"
+    },
+    {
+      "name": "Database Connection",
+      "entity_type": "Component",
+      "aliases": [
+        "database connection configuration"
+      ],
+      "source_uri": "https://developer.hashicorp.com/vault/docs/secrets/databases/postgresql"
+    },
+    {
+      "name": "Vault Agent Process",
+      "entity_type": "Component",
+      "aliases": [
+        "Vault Agent daemon"
+      ],
+      "source_uri": "https://developer.hashicorp.com/vault/docs/agent-and-proxy/agent"
+    },
+    {
+      "name": "Vault Agent Template Renderer",
+      "entity_type": "Component",
+      "aliases": [
+        "Vault Agent template"
+      ],
+      "source_uri": "https://developer.hashicorp.com/vault/docs/agent-and-proxy/agent/template"
+    },
+    {
+      "name": "Vault Audit Device",
+      "entity_type": "Component",
+      "aliases": [
+        "Vault audit backend"
+      ],
+      "source_uri": "https://developer.hashicorp.com/vault/docs/audit"
+    },
+    {
+      "name": "Vault Response Wrapping",
+      "entity_type": "Record",
+      "aliases": [
+        "response-wrapped token"
+      ],
+      "source_uri": "https://developer.hashicorp.com/vault/docs/concepts/response-wrapping"
+    },
+    {
+      "name": "Vault KV v2 Secrets Engine",
+      "entity_type": "Component",
+      "aliases": [
+        "KV version 2 secrets engine"
+      ],
+      "source_uri": "https://developer.hashicorp.com/vault/docs/secrets/kv/kv-v2"
+    },
+    {
+      "name": "Kubernetes Secrets Engine",
+      "entity_type": "Component",
+      "aliases": [
+        "Vault Kubernetes secrets engine"
+      ],
+      "source_uri": "https://developer.hashicorp.com/vault/docs/secrets/kubernetes"
+    },
+    {
+      "name": "AppRole Auth Method",
+      "entity_type": "Component",
+      "aliases": [
+        "AppRole authentication method"
+      ],
+      "source_uri": "https://developer.hashicorp.com/vault/docs/auth/approle"
+    },
+    {
+      "name": "Vault Identity Entity",
+      "entity_type": "Entity",
+      "aliases": [
+        "Vault identity"
+      ],
+      "source_uri": "https://developer.hashicorp.com/vault/docs/concepts/identity"
+    },
+    {
+      "name": "Vault Password Policy",
+      "entity_type": "Policy",
+      "aliases": [
+        "Vault credential password policy"
+      ],
+      "source_uri": "https://developer.hashicorp.com/vault/docs/concepts/password-policies"
+    },
+    {
+      "name": "Vault Proxy",
+      "entity_type": "Component",
+      "aliases": [
+        "Vault API proxy daemon"
+      ],
+      "source_uri": "https://developer.hashicorp.com/vault/docs/agent-and-proxy/proxy"
+    },
+    {
+      "name": "Vault Audit Log",
+      "entity_type": "Record",
+      "aliases": [
+        "Vault audit entry"
+      ],
+      "source_uri": "https://developer.hashicorp.com/vault/docs/audit/schema"
+    }
+  ]
+}

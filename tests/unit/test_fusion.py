@@ -59,3 +59,21 @@ def test_pack_within_budget_keeps_everything_when_it_fits() -> None:
 
     assert len(kept) == 2
     assert truncated is False
+
+
+def test_pack_within_budget_enforces_max_items() -> None:
+    items = [_item(f"chunk:{index}") for index in range(4)]
+
+    kept, _used, truncated = pack_within_budget(items, max_tokens=1000, max_items=2)
+
+    assert [item.item_id for item in kept] == ["chunk:0", "chunk:1"]
+    assert truncated is True
+
+
+def test_pack_within_budget_rejects_invalid_max_items() -> None:
+    try:
+        pack_within_budget([_item("chunk:0")], max_tokens=100, max_items=0)
+    except ValueError:
+        pass
+    else:  # pragma: no cover
+        raise AssertionError("expected ValueError")

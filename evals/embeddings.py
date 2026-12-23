@@ -8,7 +8,7 @@ import json
 from pathlib import Path
 from typing import Any
 
-from evals.config import EMBEDDING_CACHE_PATH
+from evals.config import suite_paths
 
 
 def embedding_key(model_id: str, text: str) -> str:
@@ -18,13 +18,14 @@ def embedding_key(model_id: str, text: str) -> str:
 class CachedEmbeddingProvider:
     """Reads frozen vectors and fails loudly on missing entries."""
 
-    def __init__(self, path: Path = EMBEDDING_CACHE_PATH) -> None:
-        self._path = path
-        if not path.exists():
+    def __init__(self, path: Path | None = None) -> None:
+        resolved = path if path is not None else suite_paths().embedding_cache_path
+        self._path = resolved
+        if not resolved.exists():
             raise FileNotFoundError(
-                f"embedding cache not found at {path}; run `make eval-embeddings`"
+                f"embedding cache not found at {resolved}; run `make eval-embeddings`"
             )
-        with gzip.open(path, "rt", encoding="utf-8") as handle:
+        with gzip.open(resolved, "rt", encoding="utf-8") as handle:
             payload: dict[str, Any] = json.load(handle)
         self._model_id = str(payload["model_id"])
         self._dims = int(payload["dims"])

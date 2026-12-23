@@ -1,17 +1,22 @@
 # Evaluation
 
-The evaluation suite has three layers:
+The evaluation harness supports suite-scoped fixtures selected with
+`EVAL_SUITE` (default `acme`):
 
-1. **Fixtures** — a synthetic Acme Cloud corpus, a 30-case golden dataset, a
-   committed OpenRouter embedding cache, and recorded OpenRouter synthesis
+1. **Acme Cloud regression suite** — a synthetic corpus, 30-case golden
+   dataset, committed OpenRouter embedding cache, and recorded synthesis
    outputs.
-2. **Deterministic gate** — ingests the corpus into disposable Postgres/Neo4j
-   state, runs the graph agent with cached embeddings and replayed synthesis,
-   and fails CI when core retrieval, citation, or refusal metrics regress.
-3. **Live benchmark** — optionally repeats the same cases with live OpenRouter
-   embeddings and synthesis and writes a separate report.
+2. **Vault challenge suite** — 35 real HashiCorp Vault documentation pages with
+   strict edge-provenance validation, a canonical entity registry, and
+   bridge-entity multi-hop questions where target terms are omitted from the
+   query.
+3. **Deterministic gates** — ingest each corpus into disposable
+   Postgres/Neo4j state, run the graph agent with cached embeddings and replayed
+   synthesis, and fail CI when retrieval, citation, or refusal metrics regress.
+4. **Live benchmark** — optionally repeats the same cases with live embeddings
+   and synthesis and writes a separate report.
 
-## Corpus and golden set
+## Acme Cloud suite
 
 `evals/corpus/acme_cloud.json` contains 11 synthetic documents covering 10
 unique document IDs (the ledger runbook has v1 and v2). The corpus deliberately
@@ -34,47 +39,110 @@ chunk or graph edge), expected query-linked entities, required answer facts, and
 for multi-hop cases the exact expected edge sequence. The harness resolves those
 references to IDs at runtime, so fixtures are stable across database IDs.
 
+## Vault challenge suite
+
+The challenge suite lives under `evals/suites/vault/`:
+
+- `corpus.json` — 35 real pages from `developer.hashicorp.com/vault/docs/`,
+  kept to at most 2,000 tokens per document, with 43 deduplicated canonical
+  edges across 24 registered entities.
+- `entities.json` — canonical entity names, types, and distinctive aliases.
+  Generic names such as `token`, `policy`, `role`, or `lease` are rejected as
+  standalone canonical entities or aliases.
+- `provenance.json` — source URL, fetch timestamp/hash, and local raw path for
+  every document, plus a verbatim quote and source URL for every edge.
+- `golden_dataset.json` — 15 cases tuned for answer-quality comparison:
+
+| Category | Cases | Purpose |
+| --- | --- | --- |
+| `multi_hop` | 5 | `bridge-*` questions whose target facts are absent from the query and require 2–3 graph edges |
+| `single_hop` | 4 | direct policy/token/lease facts |
+| `ambiguous` | 2 | similar objects requiring disambiguation |
+| `unanswerable` | 2 | semantically distant questions that must be refused |
+| `governance` | 2 | mutating request requiring approval and read-only audit lookup |
+
+Raw crawled Markdown is stored locally in the gitignored
+`evals/suites/vault/raw/` directory and is never committed. Run the strict
+validator after editing the suite:
+
+```bash
+uv run python -m scripts.validate_eval_suite --suite vault --check-raw
+```
+
+It enforces the corpus bounds, unique document/source URIs, canonical entity
+types, edge endpoints, digest/quote provenance against the declared 120-token
+evidence chunks, golden references/paths, bridge fact omissions, and the
+absence of raw-page or secret artifacts in git.
+
+The Vault bridge cases compare answer quality, not only retrieval paths: the
+gate checks that Hybrid GraphRAG required-fact coverage on the five `bridge-*`
+multi-hop cases exceeds vector-only coverage by at least 0.2 while retaining
+zero unsupported citations.
+
 ## Deterministic data
 
-The deterministic gate needs no OpenRouter key:
+Both gates need no OpenRouter key at test time:
 
-- `evals/embeddings/openrouter-text-embedding-3-small.json.gz` stores all corpus
-  and query vectors from OpenRouter `openai/text-embedding-3-small`, keyed by
-  model and text hash. The cache also stores the corpus SHA-256, so stale
-  fixtures fail loudly.
-- `evals/recordings/synthesis.json` stores the model, query, evidence
-  fingerprint, answer, claims, citation IDs, confidence, and token counts for
-  every replayed answer. The recording key is the model ID, query, and sorted
-  evidence IDs; any retrieval change that alters the evidence set requires a new
-  recording.
+- `evals/embeddings/openrouter-text-embedding-3-small.json.gz` (Acme) and
+  `evals/suites/vault/embeddings/openrouter-text-embedding-3-small.json.gz`
+  (Vault) store corpus and query vectors from OpenRouter
+  `openai/text-embedding-3-small`, keyed by model and text hash. Each cache also
+  stores the corpus SHA-256, so stale fixtures fail loudly.
+- `evals/recordings/synthesis.json` (Acme) and
+  `evals/suites/vault/recordings/synthesis.json` (Vault) store the model, query,
+  evidence fingerprint, answer, claims, citation IDs, confidence, and token
+  counts for every replayed answer. The recording key is the model ID, query,
+  and sorted evidence IDs; any retrieval change that alters the evidence set
+  requires a new recording.
 
-Run `make eval-embeddings` after changing corpus chunks and
-`make record-eval-synthesis` after changing retrieval or golden queries. Both
-require `OPENROUTER_API_KEY`. The recording script resumes existing entries and
-retries rate-limited or unparseable responses.
+Run `make eval-embeddings` / `make eval-challenge-embeddings` after changing corpus
+chunks, and `make record-eval-synthesis` / `make record-challenge-synthesis`
+after changing retrieval or golden queries. Both require an LLM endpoint and
+credentials. The recording script resumes existing entries and retries
+rate-limited or unparseable responses.
 
-The committed recordings use the free
-`nvidia/nemotron-3-ultra-550b-a55b:free` OpenRouter model with JSON mode and a
-2500-token ceiling (`EVAL_LLM_MAX_TOKENS`) so reasoning models have room for
-both thought and answer tokens. Synthesis citations are normalized when a model
-returns a bare evidence UUID instead of the prefixed `chunk:`/`path:` ID.
+Both suites' recordings use the free `upstage/solar-mini-4-5:free` model with
+JSON mode and a 2500-token ceiling (`EVAL_LLM_MAX_TOKENS`). The Acme fixtures
+were recorded through a compatible OpenAI endpoint (the local Hermes/Nous Portal
+proxy during the hardening run); rerun `make record-eval-synthesis` against an
+available endpoint after retrieval changes. Synthesis returns concise atomic
+claims with prompt-only aliases such as `[E1]`, which the server maps to
+retrieved `chunk:<uuid>`, `edge:<uuid>`, or `path:<path-id>` IDs. Bare evidence
+UUIDs from a model are normalized to their prefixed ID. The deterministic
+verifier accepts only retrieved citations, strips claims whose numbers,
+durations, versions, identifiers, quoted terms, named entities, or content are
+not supported by the cited text, and renders the final answer solely from
+verified claims.
+
+The retrieval context is a ceiling, not a target: paths are ranked by query
+overlap, backing-chunk similarity, edge weight, and length; contained subpaths
+are deduplicated; linked-entity groups are round-robined; and
+`RETRIEVAL_MAX_PATHS` (default 10) and `RETRIEVAL_MAX_EVIDENCE_ITEMS` (default
+16) bound the evidence set before token packing. Context telemetry records
+candidate path count, selected paths, item count, and token estimate.
 
 ## Metrics
 
 | Metric | Definition | Gate |
 | --- | --- | --- |
-| Evidence recall | fraction of expected chunks/edges present in retrieved evidence | must be 1.0 |
+| Evidence recall | fraction of expected chunks/edges present in retrieved evidence | Acme must be 1.0; Vault hybrid must be >=0.9 |
 | Evidence precision | expected evidence / retrieved evidence | reported |
-| Entity coverage | expected query-linked entities actually linked | must be 1.0 |
-| Path recall | expected multi-hop edge sequences retrieved contiguously | must be 1.0 |
+| Entity coverage | expected query-linked entities actually linked | reported |
+| Path recall | expected multi-hop edge sequences retrieved contiguously | Acme must be 1.0; Vault hybrid must be >=0.9; Vault vector-only must be 0.0 |
 | Citation precision | expected evidence among cited evidence | reported; supported citations enforced |
-| Citation recall | expected evidence cited by the answer | must be >0 for answerable cases |
+| Citation recall | expected evidence cited by the answer | Acme must be >0 for answerable cases |
 | Unsupported citations | cited IDs absent from retrieved evidence | must be 0 |
-| Required-fact coverage | required answer facts present in the answer text | must be >=0.75 for answerable cases |
+| Required-fact coverage | required answer facts present in the answer text | Acme must be >=0.75 for answerable cases; Vault bridge hybrid recovery gate |
 | Refusal accuracy | unanswerable cases correctly refused | must be 1.0 |
 | False-refusal rate | answerable cases incorrectly refused | must be 0.0 |
 | Stability | repeated replay produces identical answers/citations/refusal | must hold |
 | Latency, tokens, cost | observational | report-only |
+
+For scoring, a cited `path:<path-id>` is credited through the chunks and edges
+stored in that retrieved path item (as well as the path itself for support
+checking), so multi-hop citations are graded at atomic evidence granularity.
+Credits are applied to the model's chosen evidence, not to unreferenced
+retrieved context.
 
 Core metrics fail the gate. Latency, token counts, and cost are written to the
 report but do not fail CI.
@@ -82,28 +150,37 @@ report but do not fail CI.
 ## Commands
 
 ```bash
-make eval                     # deterministic gate (requires make up + migrate)
-make benchmark                # live OpenRouter benchmark (excluded from CI)
-make eval-embeddings          # rebuild the committed embedding cache
-make record-eval-synthesis    # rebuild the committed synthesis recordings
+make eval                            # deterministic Acme gate (requires make up + migrate)
+make eval-challenge                  # deterministic Vault challenge gate (requires services)
+make benchmark                       # live OpenRouter benchmark (excluded from CI)
+make eval-embeddings                 # rebuild the Acme embedding cache
+make eval-challenge-embeddings       # rebuild the Vault embedding cache
+make record-eval-synthesis           # rebuild the Acme synthesis recordings
+make record-challenge-synthesis      # rebuild the Vault synthesis recordings
 ```
 
-The deterministic gate writes `evals/results/ci.json`; the live benchmark writes
-`evals/results/benchmark.json`. Both files are generated artifacts and are
-ignored by git. CI uploads the deterministic report as an artifact.
+The deterministic gates write `evals/results/ci.json` and
+`evals/results/vault_ci.json`; the live benchmarks write
+`evals/results/benchmark.json` and `evals/results/vault_benchmark.json`. All
+result files are generated artifacts ignored by git. CI uploads the
+deterministic reports as artifacts.
 
 ## Known limitations
 
-- The corpus is synthetic and small by design; it is a regression gate, not a
-  statistical benchmark.
+- The Acme corpus is synthetic and small by design; it is a regression gate, not
+  a statistical benchmark.
+- The Vault corpus is a point-in-time snapshot of official documentation, and
+  the raw pages are intentionally local-only; provenance hashes and quotes allow
+  auditing the committed corpus text.
 - Graph document-version supersession is deferred: vector retrieval is tested
   against the latest document version, while `canonical_edges` has no
   `doc_version` column.
-- Synthesis recordings are fixtures from a free OpenRouter model. They prove the
+- Synthesis recordings are fixtures from free hosted models. They prove the
   agent/verifier/retrieval pipeline is deterministic, not that a particular
   hosted model is always available.
-- The live benchmark uses free shared-pool models and may need retries; it is
-  intentionally not part of CI.
+- Grounding checks are deterministic lexical/structural guards, not semantic
+  entailment proof; they catch unsupported hard facts and unrelated claims but
+  rely on cited evidence and the recorded model for paraphrases.
 - Free OpenRouter quotas can exhaust mid-recording. The recorder saves after
   each case, so rerunning it after the daily reset skips existing entries and
   records only what is missing.

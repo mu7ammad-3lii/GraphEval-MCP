@@ -2,17 +2,82 @@
 
 from __future__ import annotations
 
-from src.agent.llm import Claim, _normalize_claim_citations, extract_json
+from src.agent.llm import (
+    Claim,
+    SynthesisOutput,
+    _claims_from_generated,
+    _messages,
+    _normalize_claim_citations,
+    extract_json,
+)
 from src.retrieval.models import EvidenceItem
 
 
-def evidence(evidence_id: str) -> EvidenceItem:
+def evidence(evidence_id: str, text: str = "evidence text") -> EvidenceItem:
     return EvidenceItem(
         evidence_id=evidence_id,
         source_type="chunk",
-        text="evidence text",
+        text=text,
         score=1.0,
     )
+
+
+def test_synthesis_output_coerces_legacy_claim_objects() -> None:
+    output = SynthesisOutput.model_validate(
+        {
+            "claims": [
+                "Alpha is governed [E1].",
+                {"text": "Beta is linked.", "citation_ids": ["E2"]},
+            ],
+            "confidence": 0.8,
+        }
+    )
+
+    assert output.claims == ["Alpha is governed [E1].", "Beta is linked. [E2]"]
+
+
+def test_claims_from_generated_resolves_aliases_to_canonical_ids() -> None:
+    chunk_id = "11111111-1111-1111-1111-111111111111"
+    path_id = "a" * 24
+    items = [evidence(f"chunk:{chunk_id}"), evidence(f"path:{path_id}")]
+    claims = _claims_from_generated(
+        [
+            "Alpha is governed [E1].",
+            "Beta reaches gamma [E2][e1].",
+            f"Legacy marker [chunk:{chunk_id}].",
+            f"Literal id [path:{path_id}].",
+        ],
+        items,
+    )
+
+    assert claims[0].text == "Alpha is governed."
+    assert claims[0].citation_ids == [f"chunk:{chunk_id}"]
+    assert claims[1].citation_ids == [f"path:{path_id}", f"chunk:{chunk_id}"]
+    assert claims[2].citation_ids == [f"chunk:{chunk_id}"]
+    assert claims[3].citation_ids == [f"path:{path_id}"]
+
+
+def test_claims_from_generated_marks_missing_or_invented_aliases_invalid() -> None:
+    items = [evidence("chunk:abc-123")]
+    claims = _claims_from_generated(
+        ["Uncited claim.", "Invented claim [E9]."],
+        items,
+    )
+
+    assert claims[0].citation_ids == [f"path:{'0' * 24}"]
+    assert claims[1].citation_ids == [f"path:{'0' * 24}"]
+
+
+def test_messages_use_compact_aliases_and_claims_only_schema() -> None:
+    messages = _messages("what governs alpha?", [evidence("chunk:abc-123", "Alpha text.")])
+    system = str(messages[0].content)
+    human = str(messages[1].content)
+
+    assert "[E1] Alpha text." in human
+    assert "chunk:abc-123" not in human
+    assert '"claims"' in system
+    assert '"answer"' not in system
+    assert "confidence" in system
 
 
 def test_normalize_claim_citations_restores_missing_prefix() -> None:

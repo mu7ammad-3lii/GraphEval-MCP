@@ -8,7 +8,7 @@ import logging
 import os
 from typing import Any
 
-from evals.config import EVAL_TENANT, SYNTHESIS_RECORDINGS_PATH, eval_settings, live_settings
+from evals.config import EVAL_TENANT, SuitePaths, eval_settings, live_settings, suite_paths
 from evals.corpus import load_corpus, load_golden
 from evals.harness import build_stack, ingest_corpus, make_agent, make_vector_agent, reset_storage
 from evals.synthesis import RecordingSynthesis
@@ -20,10 +20,12 @@ logger = logging.getLogger("grapheval.record_eval_synthesis")
 _RECORD_DELAY_SECONDS = float(os.environ.get("RECORD_DELAY_SECONDS", "5"))
 
 
-def _load_existing(model_id: str) -> dict[str, dict[str, Any]]:
-    if not SYNTHESIS_RECORDINGS_PATH.exists():
+def _load_existing(paths: SuitePaths, model_id: str) -> dict[str, dict[str, Any]]:
+    if not paths.synthesis_recordings_path.exists():
         return {}
-    payload: dict[str, Any] = json.loads(SYNTHESIS_RECORDINGS_PATH.read_text(encoding="utf-8"))
+    payload: dict[str, Any] = json.loads(
+        paths.synthesis_recordings_path.read_text(encoding="utf-8")
+    )
     if payload.get("model_id") != model_id:
         logger.warning("ignoring existing recordings for model %s", payload.get("model_id"))
         return {}
@@ -78,20 +80,21 @@ async def _query_with_retry(agent: HybridAgent, query: str, case_id: str) -> Non
 async def _record() -> int:
     settings = eval_settings()
     live = live_settings()
+    paths = suite_paths()
     recorder = RecordingSynthesis(
         LangChainSynthesis(live),
         model_id=live.llm_model,
-        existing=_load_existing(live.llm_model),
+        existing=_load_existing(paths, live.llm_model),
     )
     stack = build_stack(settings=settings)
     try:
         reset_storage(stack)
-        ingest_corpus(stack, load_corpus())
+        ingest_corpus(stack, load_corpus(paths.corpus_path))
     except Exception:
         stack.close()
         raise
 
-    cases = [case for case in load_golden().cases if case.category != "governance"]
+    cases = [case for case in load_golden(paths.golden_path).cases if case.category != "governance"]
     try:
         for mode in ("HYBRID_GRAPH", "VECTOR_ONLY"):
             agent = (
@@ -103,7 +106,7 @@ async def _record() -> int:
                 before = len(recorder.entries)
                 logger.info("recording mode=%s case=%s", mode, case.id)
                 await _query_with_retry(agent, case.query, case.id)
-                recorder.save(SYNTHESIS_RECORDINGS_PATH)
+                recorder.save(paths.synthesis_recordings_path)
                 if len(recorder.entries) == before:
                     logger.info("replayed existing synthesis for %s", case.id)
                 else:
@@ -117,7 +120,11 @@ async def _record() -> int:
 def main() -> None:
     logging.basicConfig(level=logging.INFO, format="%(levelname)s %(name)s: %(message)s")
     count = asyncio.run(_record())
-    logger.info("saved %s recorded syntheses to %s", count, SYNTHESIS_RECORDINGS_PATH)
+    logger.info(
+        "saved %s recorded syntheses to %s",
+        count,
+        suite_paths().synthesis_recordings_path,
+    )
 
 
 if __name__ == "__main__":

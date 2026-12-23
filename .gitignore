@@ -24,3 +24,6 @@ planning/
 
 # Generated eval reports
 evals/results/
+
+# Crawled source pages for challenge suites (gitignored)
+evals/suites/vault/raw/

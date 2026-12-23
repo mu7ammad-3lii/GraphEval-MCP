@@ -1,7 +1,7 @@
 .DEFAULT_GOAL := help
 PY := uv run
 
-.PHONY: help install lint format type test test-ci test-integration eval benchmark eval-embeddings record-eval-synthesis up down logs migrate reset-db revision project reproject train-decision mcp api clean
+.PHONY: help install lint format type test test-ci test-integration eval eval-challenge benchmark eval-embeddings eval-challenge-embeddings record-eval-synthesis record-challenge-synthesis up down logs migrate reset-db revision project reproject train-decision mcp api clean
 
 help: ## Show this help
 	@grep -E '^[a-zA-Z_-]+:.*?## .*$$' $(MAKEFILE_LIST) | sort | awk 'BEGIN {FS = ":.*?## "}; {printf "\033[36m%-16s\033[0m %s\n", $$1, $$2}'
@@ -25,19 +25,28 @@ test: ## Run unit tests (no services required)
 test-ci: lint type test ## Full offline CI gate
 
 test-integration: ## Run integration tests (requires docker-compose up)
-	$(PY) pytest -m "integration and not benchmark and not eval"
+	$(PY) pytest -m "integration and not benchmark and not eval and not challenge_eval"
 
 eval: ## Run the deterministic offline evaluation gate (requires services)
-	$(PY) pytest -m eval
+	EVAL_SUITE=acme $(PY) pytest -m eval
+
+eval-challenge: ## Run the deterministic Vault challenge gate (requires services)
+	EVAL_SUITE=vault $(PY) pytest -m challenge_eval
 
 benchmark: ## Run the live OpenRouter benchmark (requires services and API key)
-	$(PY) pytest -m benchmark
+	EVAL_SUITE=acme $(PY) pytest -m benchmark
 
-eval-embeddings: ## Rebuild the committed OpenRouter embedding cache
-	$(PY) python -m scripts.build_eval_embeddings
+eval-embeddings: ## Rebuild the committed Acme OpenRouter embedding cache
+	EVAL_SUITE=acme $(PY) python -m scripts.build_eval_embeddings
 
-record-eval-synthesis: ## Re-record deterministic synthesis fixtures from OpenRouter
-	$(PY) python -m scripts.record_eval_synthesis
+eval-challenge-embeddings: ## Rebuild the committed Vault challenge embedding cache
+	EVAL_SUITE=vault $(PY) python -m scripts.build_eval_embeddings --suite vault
+
+record-eval-synthesis: ## Re-record deterministic Acme synthesis fixtures from OpenRouter
+	EVAL_SUITE=acme $(PY) python -m scripts.record_eval_synthesis
+
+record-challenge-synthesis: ## Re-record deterministic Vault synthesis fixtures from OpenRouter
+	EVAL_SUITE=vault $(PY) python -m scripts.record_eval_synthesis
 
 up: ## Start local infrastructure
 	docker compose up -d

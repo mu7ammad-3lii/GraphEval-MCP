@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+import re
+from collections.abc import Sequence
 from dataclasses import replace
 from uuid import UUID
 
@@ -21,6 +23,74 @@ from src.retrieval.models import (
 )
 from src.retrieval.vector_store import PostgresVectorStore
 from src.telemetry.otel import query_attributes, span
+
+_TOKEN = re.compile(r"[a-z0-9]+")
+_STOPWORDS = frozenset(
+    {
+        "a",
+        "an",
+        "and",
+        "are",
+        "as",
+        "at",
+        "be",
+        "been",
+        "being",
+        "by",
+        "can",
+        "did",
+        "do",
+        "does",
+        "for",
+        "from",
+        "had",
+        "has",
+        "have",
+        "here",
+        "how",
+        "if",
+        "in",
+        "into",
+        "is",
+        "it",
+        "its",
+        "may",
+        "must",
+        "no",
+        "not",
+        "of",
+        "on",
+        "or",
+        "per",
+        "such",
+        "than",
+        "that",
+        "the",
+        "their",
+        "then",
+        "there",
+        "these",
+        "this",
+        "those",
+        "to",
+        "use",
+        "used",
+        "uses",
+        "using",
+        "via",
+        "was",
+        "were",
+        "what",
+        "when",
+        "where",
+        "which",
+        "who",
+        "whom",
+        "why",
+        "will",
+        "with",
+    }
+)
 
 
 class HybridRetriever:
@@ -117,6 +187,7 @@ class HybridRetriever:
         max_vector_similarity = max((chunk.similarity for chunk in chunks), default=0.0)
 
         paths: list[GraphPath] = []
+        candidates: list[GraphPath] = []
         if not vector_only and link_result.entities:
             with span(
                 "retrieval.neo4j",
@@ -126,12 +197,18 @@ class HybridRetriever:
                     "retrieval.entities": len(link_result.entities),
                 },
             ):
-                paths = self._graph_store.subgraph(
+                candidates = self._graph_store.subgraph(
                     tenant_id,
                     [entity.canonical_id for entity in link_result.entities],
                     hops=depth,
                     limit=self._settings.retrieval_graph_limit,
                 )
+            paths = _select_paths(
+                candidates,
+                query=query,
+                chunks=chunks,
+                max_paths=self._settings.retrieval_max_paths,
+            )
 
         items: dict[str, RetrievalItem] = {}
         evidence: dict[str, EvidenceItem] = {}
@@ -199,6 +276,7 @@ class HybridRetriever:
             scored,
             max_tokens=self._settings.max_context_tokens,
             encoding_name=self._settings.tokenizer_encoding,
+            max_items=self._settings.retrieval_max_evidence_items,
         )
         kept_evidence = tuple(
             replace(evidence[item.item_id], score=scores[item.item_id]) for item in kept
@@ -218,6 +296,10 @@ class HybridRetriever:
             attributes={
                 **query_attributes(query),
                 "retrieval.mode": retrieval_mode,
+                "retrieval.path_candidates": len(candidates),
+                "retrieval.paths": len(paths),
+                "retrieval.max_paths": self._settings.retrieval_max_paths,
+                "retrieval.max_items": self._settings.retrieval_max_evidence_items,
                 "retrieval.items": len(kept_evidence),
                 "retrieval.tokens": used,
             },
@@ -233,6 +315,104 @@ class HybridRetriever:
             retrieval_mode=retrieval_mode,
             max_vector_similarity=max_vector_similarity,
         )
+
+
+def _content_tokens(text: str) -> set[str]:
+    tokens = {_singular(token) for token in _TOKEN.findall(text.lower())}
+    return {token for token in tokens if len(token) > 1 and token not in _STOPWORDS}
+
+
+def _singular(token: str) -> str:
+    if len(token) > 3 and token.endswith("ies"):
+        return f"{token[:-3]}y"
+    if len(token) > 3 and token.endswith("s") and not token.endswith("ss"):
+        return token[:-1]
+    return token
+
+
+def _path_rank(
+    path: GraphPath,
+    *,
+    query_tokens: set[str],
+    chunk_similarity: dict[UUID, float],
+) -> tuple[int, float, float, int, str]:
+    overlap = len(query_tokens & _content_tokens(path.serialize()))
+    support = max(
+        (
+            chunk_similarity.get(edge.evidence_chunk_id, 0.0)
+            for edge in path.edges
+            if edge.evidence_chunk_id is not None
+        ),
+        default=0.0,
+    )
+    edge_count = max(len(path.edges), 1)
+    average_weight = sum(edge.weight for edge in path.edges) / edge_count
+    return (-overlap, -round(support, 6), -average_weight, -edge_count, path.path_id)
+
+
+def _is_subpath(candidate: GraphPath, selected: GraphPath) -> bool:
+    def edge_chain(path: GraphPath) -> list[tuple[UUID, UUID, str]]:
+        return [(edge.source_id, edge.target_id, edge.relation_type) for edge in path.edges]
+
+    candidate_chain = edge_chain(candidate)
+    selected_chain = edge_chain(selected)
+    if not candidate_chain or len(candidate_chain) > len(selected_chain):
+        return False
+    width = len(candidate_chain)
+    return any(
+        selected_chain[index : index + width] == candidate_chain
+        for index in range(len(selected_chain) - width + 1)
+    )
+
+
+def _select_paths(
+    paths: Sequence[GraphPath],
+    *,
+    query: str,
+    chunks: Sequence[ChunkHit],
+    max_paths: int,
+) -> list[GraphPath]:
+    """Rank graph paths by query relevance and keep non-redundant chains.
+
+    Path score combines lexical relevance to the query, support from the
+    vector-ranked chunks backing the edges, edge weight, and path length.
+    Shorter paths already contained in a selected longer chain are dropped so
+    the context does not repeat the same relationships at several depths.
+    """
+    query_tokens = _content_tokens(query)
+    chunk_similarity = {chunk.chunk_id: chunk.similarity for chunk in chunks}
+    ordered = sorted(
+        paths,
+        key=lambda path: _path_rank(
+            path, query_tokens=query_tokens, chunk_similarity=chunk_similarity
+        ),
+    )
+    groups: dict[UUID, list[GraphPath]] = {}
+    for path in ordered:
+        if not path.nodes:
+            continue
+        groups.setdefault(path.nodes[0].canonical_id, []).append(path)
+
+    selected: list[GraphPath] = []
+    positions = {group_id: 0 for group_id in groups}
+    while len(selected) < max_paths:
+        progressed = False
+        for group_id, group in groups.items():
+            index = positions[group_id]
+            while index < len(group):
+                candidate = group[index]
+                index += 1
+                if any(_is_subpath(candidate, existing) for existing in selected):
+                    continue
+                selected.append(candidate)
+                progressed = True
+                break
+            positions[group_id] = index
+            if len(selected) >= max_paths:
+                break
+        if not progressed:
+            break
+    return selected
 
 
 def _chunk_metadata(chunk: ChunkHit) -> dict[str, object]:

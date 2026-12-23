@@ -90,5 +90,6 @@ addopts = "-ra"
 markers = [
     "integration: requires live Postgres/Neo4j/Redis services",
     "eval: deterministic offline evaluation gate",
+    "challenge_eval: deterministic real-documentation challenge gate",
     "benchmark: live OpenRouter benchmark (not run in CI)",
 ]

@@ -11,7 +11,7 @@ from typing import Any
 from src.agent.llm import Claim, SynthesisProvider, SynthesisResult
 from src.retrieval.models import EvidenceItem
 
-from evals.config import SYNTHESIS_RECORDINGS_PATH
+from evals.config import suite_paths
 
 
 def synthesis_key(model_id: str, query: str, evidence: Sequence[EvidenceItem]) -> str:
@@ -27,13 +27,14 @@ def evidence_fingerprint(evidence: Sequence[EvidenceItem]) -> str:
 class ReplaySynthesis:
     """Returns recorded model output for a query/evidence pair."""
 
-    def __init__(self, path: Path = SYNTHESIS_RECORDINGS_PATH) -> None:
-        self._path = path
-        if not path.exists():
+    def __init__(self, path: Path | None = None) -> None:
+        resolved = path if path is not None else suite_paths().synthesis_recordings_path
+        self._path = resolved
+        if not resolved.exists():
             raise FileNotFoundError(
-                f"synthesis recordings not found at {path}; run `make record-eval-synthesis`"
+                f"synthesis recordings not found at {resolved}; run `make record-eval-synthesis`"
             )
-        payload: dict[str, Any] = json.loads(path.read_text(encoding="utf-8"))
+        payload: dict[str, Any] = json.loads(resolved.read_text(encoding="utf-8"))
         self._model_id = str(payload["model_id"])
         raw_entries = payload["entries"]
         if not isinstance(raw_entries, dict):
@@ -93,22 +94,26 @@ class RecordingSynthesis:
         }
         return result
 
-    def save(self, path: Path = SYNTHESIS_RECORDINGS_PATH) -> None:
-        path.parent.mkdir(parents=True, exist_ok=True)
+    def save(self, path: Path | None = None) -> None:
+        target = path if path is not None else suite_paths().synthesis_recordings_path
+        target.parent.mkdir(parents=True, exist_ok=True)
         payload = {
             "schema_version": 1,
             "model_id": self._model_id,
             "entries": self.entries,
         }
-        temporary = path.with_suffix(f"{path.suffix}.tmp")
+        temporary = target.with_suffix(f"{target.suffix}.tmp")
         temporary.write_text(json.dumps(payload, indent=2, sort_keys=True), encoding="utf-8")
-        temporary.replace(path)
+        temporary.replace(target)
 
 
 def _result_from_entry(model_id: str, entry: dict[str, Any]) -> SynthesisResult:
+    claims = [Claim.model_validate(claim) for claim in entry.get("claims", [])]
     return SynthesisResult(
-        answer=str(entry["answer"]),
-        claims=[Claim.model_validate(claim) for claim in entry.get("claims", [])],
+        # Claims are the sole source of answer prose; stale recorded ``answer``
+        # fields are ignored so unverified text can never leak into a response.
+        answer=" ".join(claim.text for claim in claims),
+        claims=claims,
         confidence=float(entry.get("confidence", 0.5)),
         model=model_id,
         prompt_tokens=int(entry.get("prompt_tokens", 0)),

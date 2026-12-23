@@ -70,11 +70,69 @@ def test_valid_citation_passes_verification() -> None:
 
     response = asyncio.run(agent.aquery(uuid4(), "what governs alpha?"))
 
-    assert response.answer == f"Alpha is governed by the policy [chunk:{chunk_id}]."
+    assert response.answer == "Alpha is governed."
     assert [citation.citation_id for citation in response.citations] == [f"chunk:{chunk_id}"]
     assert response.verifier_flag is False
     assert response.insufficient_evidence is False
     assert synthesis.calls == 1
+
+
+def test_raw_synthesis_answer_is_never_returned() -> None:
+    chunk_id = uuid4()
+    synthesis = StubSynthesis(
+        SynthesisResult(
+            answer="Alpha is governed by an unverified 99% SLA.",
+            claims=[Claim(text="Alpha is governed.", citation_ids=[f"chunk:{chunk_id}"])],
+        )
+    )
+    agent = build_agent(chunk_id=chunk_id, synthesis=synthesis)
+
+    response = asyncio.run(agent.aquery(uuid4(), "what governs alpha?"))
+
+    assert response.answer == "Alpha is governed."
+    assert "99%" not in response.answer
+    assert response.insufficient_evidence is False
+
+
+def test_path_evidence_citation_passes_verification() -> None:
+    path_id = "a" * 24
+    evidence_id = f"path:{path_id}"
+    path_item = EvidenceItem(
+        evidence_id=evidence_id,
+        source_type="edge",
+        text="Alpha --GOVERNED_BY--> Data Policy",
+        score=0.0,
+    )
+    context = HybridContext(
+        query="q",
+        items=(path_item,),
+        linked_entities=(),
+        token_estimate=10,
+        truncated=False,
+        link_confidence=1.0,
+        retrieval_mode="HYBRID_GRAPH",
+        max_vector_similarity=1.0,
+    )
+    synthesis = StubSynthesis(
+        SynthesisResult(
+            answer=f"Alpha is governed by Data Policy [{evidence_id}].",
+            claims=[Claim(text="Alpha is governed.", citation_ids=[evidence_id])],
+        )
+    )
+    agent = HybridAgent(
+        retriever=FakeRetriever(context=context),
+        decision=StaticDecisionProvider(make_decision()),  # type: ignore[arg-type]
+        synthesis=synthesis,
+        settings=make_settings(llm_provider="fake"),
+    )
+
+    response = asyncio.run(agent.aquery(uuid4(), "what governs alpha?"))
+
+    assert response.verifier_flag is False
+    assert response.insufficient_evidence is False
+    assert [citation.citation_id for citation in response.citations] == [evidence_id]
+    assert response.citations[0].source_type == "path"
+    assert response.citations[0].text == path_item.text
 
 
 def test_invalid_citations_are_stripped_after_one_retrieval() -> None:
@@ -118,6 +176,93 @@ def test_mixed_claims_keep_only_verified_text() -> None:
     assert "Uncertainty notice" in response.answer
     assert [claim.text for claim in response.claims] == ["Alpha is governed."]
     assert [citation.citation_id for citation in response.citations] == [f"chunk:{chunk_id}"]
+
+
+def test_unsupported_claim_with_valid_citation_is_dropped() -> None:
+    chunk_id = uuid4()
+    synthesis = StubSynthesis(
+        SynthesisResult(
+            answer="Beta Service has a 99.9% uptime SLA.",
+            claims=[
+                Claim(
+                    text="Beta Service has a 99.9% uptime SLA.",
+                    citation_ids=[f"chunk:{chunk_id}"],
+                )
+            ],
+        )
+    )
+    agent = build_agent(chunk_id=chunk_id, synthesis=synthesis)
+
+    response = asyncio.run(agent.aquery(uuid4(), "what governs alpha?"))
+
+    assert response.verifier_flag is True
+    assert response.insufficient_evidence is True
+    assert response.claims == []
+    assert response.citations == []
+    assert "could not verify" in response.answer.lower()
+    assert "99.9%" not in response.answer
+    assert synthesis.calls == 1
+
+
+def test_numeric_and_named_entity_contradictions_are_dropped() -> None:
+    chunk_id = uuid4()
+    synthesis = StubSynthesis(
+        SynthesisResult(
+            answer="Alpha is governed by Omega Policy v2.",
+            claims=[
+                Claim(text="Alpha is governed.", citation_ids=[f"chunk:{chunk_id}"]),
+                Claim(
+                    text="Alpha is governed by Omega Policy v2.",
+                    citation_ids=[f"chunk:{chunk_id}"],
+                ),
+                Claim(text="Alpha is governed by 42 policies.", citation_ids=[f"chunk:{chunk_id}"]),
+            ],
+        )
+    )
+    agent = build_agent(chunk_id=chunk_id, synthesis=synthesis)
+
+    response = asyncio.run(agent.aquery(uuid4(), "what governs alpha?"))
+
+    assert [claim.text for claim in response.claims] == ["Alpha is governed."]
+    assert "Omega" not in response.answer
+    assert "42" not in response.answer
+    assert "Uncertainty notice" in response.answer
+    assert response.verifier_flag is True
+    assert response.insufficient_evidence is False
+
+
+def test_duplicate_claims_are_merged() -> None:
+    chunk_id = uuid4()
+    synthesis = StubSynthesis(
+        SynthesisResult(
+            answer="Alpha is governed. Alpha is governed.",
+            claims=[
+                Claim(text="Alpha is governed.", citation_ids=[f"chunk:{chunk_id}"]),
+                Claim(text="Alpha is governed.", citation_ids=[f"chunk:{chunk_id}"]),
+            ],
+        )
+    )
+    agent = build_agent(chunk_id=chunk_id, synthesis=synthesis)
+
+    response = asyncio.run(agent.aquery(uuid4(), "what governs alpha?"))
+
+    assert response.answer == "Alpha is governed."
+    assert len(response.claims) == 1
+
+
+def test_no_claims_refuses_without_leaking_answer_text() -> None:
+    chunk_id = uuid4()
+    synthesis = StubSynthesis(
+        SynthesisResult(answer=f"Fabricated answer [chunk:{chunk_id}]", claims=[])
+    )
+    agent = build_agent(chunk_id=chunk_id, synthesis=synthesis)
+
+    response = asyncio.run(agent.aquery(uuid4(), "what governs alpha?"))
+
+    assert response.insufficient_evidence is True
+    assert response.claims == []
+    assert "Fabricated" not in response.answer
+    assert "could not verify" in response.answer.lower()
 
 
 def test_rejected_decision_refuses_without_synthesis() -> None:

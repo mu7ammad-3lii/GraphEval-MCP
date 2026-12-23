@@ -10,7 +10,7 @@ from src.agent.llm import LangChainSynthesis
 from src.providers.base import EmbeddingProvider
 from src.providers.factory import build_embedding_provider
 
-from evals.config import BENCHMARK_RESULTS_PATH, EVAL_TENANT, live_settings
+from evals.config import EVAL_TENANT, live_settings, suite_paths
 from evals.corpus import corpus_hash, load_corpus, load_golden, validate_references
 from evals.harness import (
     EvalStack,
@@ -34,9 +34,10 @@ pytestmark = [pytest.mark.integration, pytest.mark.benchmark]
 def live_stack() -> Iterator[EvalStack]:
     settings = live_settings()
     embedder: EmbeddingProvider = build_embedding_provider(settings)
+    paths = suite_paths()
     stack = build_stack(settings=settings, embedder=embedder)
     reset_storage(stack)
-    ingest_corpus(stack, load_corpus())
+    ingest_corpus(stack, load_corpus(paths.corpus_path))
     try:
         yield stack
     finally:
@@ -73,8 +74,9 @@ def run_live_mode(
 
 
 def test_live_openrouter_benchmark(live_stack: EvalStack) -> None:
-    golden = load_golden()
-    validate_references(golden)
+    paths = suite_paths()
+    golden = load_golden(paths.golden_path)
+    validate_references(golden, paths.corpus_path)
     expectations = build_expectations(live_stack, golden.cases)
     synthesis = LangChainSynthesis(live_stack.settings)
 
@@ -92,11 +94,11 @@ def test_live_openrouter_benchmark(live_stack: EvalStack) -> None:
     vector = summarize(results["VECTOR_ONLY"], mode="VECTOR_ONLY")
 
     report = write_report(
-        path=BENCHMARK_RESULTS_PATH,
+        path=paths.benchmark_results_path,
         results=[*results["HYBRID_GRAPH"], *results["VECTOR_ONLY"]],
         modes=[hybrid, vector],
         settings=live_stack.settings,
-        corpus_hash=corpus_hash(),
+        corpus_hash=corpus_hash(paths.corpus_path),
         metadata={
             "gate": "live_benchmark",
             "synthesis_model": live_stack.settings.llm_model,

@@ -15,6 +15,7 @@ from langgraph.graph import END, START, StateGraph
 from pydantic import BaseModel, Field
 
 from src.agent.decision import DecisionContext, DecisionProvider, DecisionResult
+from src.agent.grounding import grounding_gaps
 from src.agent.llm import Claim, SynthesisProvider, SynthesisResult
 from src.config import Settings
 from src.retrieval.hybrid import HybridRetriever
@@ -23,8 +24,8 @@ from src.telemetry.otel import query_attributes, record_llm_usage, span
 from src.telemetry.pricing import estimate_cost_usd
 
 _CITATION = re.compile(
-    r"\[(chunk|edge):([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-"
-    r"[0-9a-fA-F]{4}-[0-9a-fA-F]{12})\]"
+    r"\[(?:(chunk|edge):([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-"
+    r"[0-9a-fA-F]{4}-[0-9a-fA-F]{12})|path:([0-9a-fA-F]{24}))\]"
 )
 _UNCERTAINTY = (
     "Uncertainty notice: one or more claims could not be verified against the "
@@ -202,37 +203,20 @@ class HybridAgent:
             missing_chunk: set[UUID] = set()
             missing_edge: set[UUID] = set()
             dropped = False
+            grounding_rejected = 0
 
             for claim in synthesis.claims:
                 refs = _claim_refs(claim)
                 if not refs:
                     dropped = True
                     continue
-                if all(ref in valid for ref in refs):
-                    kept.append(claim)
-                    continue
-                dropped = True
-                for ref in refs:
-                    if ref in valid:
-                        continue
-                    kind, value = ref.split(":", 1)
-                    try:
-                        identifier = UUID(value)
-                    except ValueError:
-                        continue
-                    if kind == "chunk":
-                        missing_chunk.add(identifier)
-                    else:
-                        missing_edge.add(identifier)
-
-            if not kept and not synthesis.claims:
-                refs = _extract_refs(synthesis.answer)
-                if refs and all(ref in valid for ref in refs):
-                    kept = [Claim(text=synthesis.answer, citation_ids=refs)]
-                elif refs:
+                invalid_refs = [ref for ref in refs if ref not in valid]
+                if invalid_refs:
                     dropped = True
-                    for ref in refs:
+                    for ref in invalid_refs:
                         kind, value = ref.split(":", 1)
+                        if kind not in {"chunk", "edge"}:
+                            continue
                         try:
                             identifier = UUID(value)
                         except ValueError:
@@ -241,9 +225,19 @@ class HybridAgent:
                             missing_chunk.add(identifier)
                         else:
                             missing_edge.add(identifier)
+                    continue
+                cited_texts = _evidence_texts_for_refs(evidence, refs)
+                gaps = grounding_gaps(claim.text, cited_texts, state["query"])
+                if gaps:
+                    dropped = True
+                    grounding_rejected += 1
+                    continue
+                kept.append(claim)
 
+            kept = _dedupe_claims(kept)
             if dropped and attempts < 1 and (missing_chunk or missing_edge):
                 current.set_attribute("verify.reretrieve", True)
+                current.set_attribute("verify.grounding_rejected", grounding_rejected)
                 return {
                     "retrieval_attempts": attempts + 1,
                     "missing_chunk_ids": sorted(missing_chunk),
@@ -254,12 +248,13 @@ class HybridAgent:
             citations = sorted({ref for claim in kept for ref in _claim_refs(claim)})
             current.set_attribute("verify.citations", len(citations))
             current.set_attribute("verify.dropped", dropped)
+            current.set_attribute("verify.grounding_rejected", grounding_rejected)
 
+            rendered = " ".join(claim.text.strip() for claim in kept if claim.text.strip())
             if dropped:
-                verified = " ".join(claim.text for claim in kept).strip()
-                answer = f"{verified}\n\n{_UNCERTAINTY}" if verified else _NO_EVIDENCE
+                answer = f"{rendered}\n\n{_UNCERTAINTY}" if rendered else _NO_EVIDENCE
             else:
-                answer = synthesis.answer
+                answer = rendered or _NO_EVIDENCE
 
             return {
                 "answer": answer,
@@ -342,6 +337,47 @@ def _valid_ids(evidence: tuple[EvidenceItem, ...]) -> set[str]:
     return valid
 
 
+def _evidence_texts_for_refs(evidence: tuple[EvidenceItem, ...], refs: list[str]) -> list[str]:
+    texts: list[str] = []
+    for ref in refs:
+        kind, value = ref.split(":", 1)
+        identifier: UUID | None = None
+        if kind in {"chunk", "edge"}:
+            try:
+                identifier = UUID(value)
+            except ValueError:
+                continue
+        for item in evidence:
+            matches = item.evidence_id == ref
+            if not matches and identifier is not None:
+                if kind == "chunk":
+                    matches = identifier in item.chunk_ids
+                else:
+                    matches = identifier in item.edge_ids
+            if matches:
+                texts.append(item.text)
+    return texts
+
+
+def _dedupe_claims(claims: list[Claim]) -> list[Claim]:
+    normalized: dict[str, Claim] = {}
+    order: list[str] = []
+    for claim in claims:
+        key = re.sub(r"\s+", " ", claim.text.strip().lower())
+        if key not in normalized:
+            normalized[key] = Claim(
+                text=claim.text.strip(), citation_ids=_dedupe(claim.citation_ids)
+            )
+            order.append(key)
+            continue
+        existing = normalized[key]
+        normalized[key] = Claim(
+            text=existing.text,
+            citation_ids=_dedupe([*existing.citation_ids, *claim.citation_ids]),
+        )
+    return [normalized[key] for key in order]
+
+
 def _claim_refs(claim: Claim) -> list[str]:
     refs = [ref for ref in claim.citation_ids if _CITATION.fullmatch(f"[{ref}]")]
     refs.extend(_extract_refs(claim.text))
@@ -349,7 +385,10 @@ def _claim_refs(claim: Claim) -> list[str]:
 
 
 def _extract_refs(text: str) -> list[str]:
-    return [f"{kind}:{value}" for kind, value in _CITATION.findall(text)]
+    refs: list[str] = []
+    for kind, value, path_id in _CITATION.findall(text):
+        refs.append(f"{kind}:{value}" if kind else f"path:{path_id}")
+    return refs
 
 
 def _dedupe(values: list[str]) -> list[str]:
@@ -369,6 +408,13 @@ def _to_response(state: AgentState) -> AgentResponse:
     citations: list[Citation] = []
     for ref in sorted(claim_refs):
         kind, value = ref.split(":", 1)
+        if kind == "path":
+            text = next(
+                (item.text for item in evidence if item.evidence_id == ref),
+                "",
+            )
+            citations.append(Citation(citation_id=ref, source_type="path", text=text))
+            continue
         try:
             identifier = UUID(value)
         except ValueError:

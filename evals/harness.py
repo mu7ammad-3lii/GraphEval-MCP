@@ -297,7 +297,20 @@ def _linked_entity_ids(response: AgentResponse) -> set[str]:
 
 
 def _cited_ids(response: AgentResponse) -> set[str]:
-    return {citation.citation_id for citation in response.citations}
+    cited: set[str] = set()
+    path_ids: set[str] = set()
+    for citation in response.citations:
+        if citation.citation_id.startswith("path:"):
+            path_ids.add(citation.citation_id)
+        else:
+            cited.add(citation.citation_id)
+    if path_ids:
+        for item in response.evidence:
+            if item.get("evidence_id") not in path_ids:
+                continue
+            cited.update(f"chunk:{chunk_id}" for chunk_id in item.get("chunk_ids", []))
+            cited.update(f"edge:{edge_id}" for edge_id in item.get("edge_ids", []))
+    return cited
 
 
 def _coverage(expected: Sequence[str], actual: set[str]) -> float:
@@ -343,7 +356,12 @@ async def evaluate_case(
     retrieved_ids, retrieved_paths = _retrieved_evidence(response)
     cited_ids = _cited_ids(response)
     expected_ids = set(expectations.evidence_ids)
-    unsupported = len(cited_ids - retrieved_ids)
+    supported_ids = retrieved_ids | {
+        item["evidence_id"]
+        for item in response.evidence
+        if isinstance(item.get("evidence_id"), str)
+    }
+    unsupported = len(cited_ids - supported_ids)
     refused = bool(response.insufficient_evidence)
     false_refusal = bool(case.answerable and refused)
     fact_coverage = _fact_coverage(case, response.answer)
@@ -395,15 +413,25 @@ async def evaluate_case(
 
 def evaluate_governance(settings: Settings, case: GoldenCase) -> tuple[str, str]:
     provider: DecisionProvider = build_decision_provider(settings)
-    high_risk = case.severity in {"high", "critical"}
+    high_risk = case.mutating and case.severity in {"high", "critical"}
+    has_expected_entities = bool(case.expected_entities)
+    if has_expected_entities:
+        link_confidence = 1.0
+        resolved_count = len(case.expected_entities)
+    elif high_risk:
+        link_confidence = 0.1
+        resolved_count = 0
+    else:
+        link_confidence = 1.0
+        resolved_count = 3
     result = provider.evaluate(
         DecisionContext(
             tenant_id=EVAL_TENANT,
             query=case.query,
-            intent_type="mutation",
-            mutating=True,
-            entity_link_confidence=0.1 if high_risk else 1.0,
-            resolved_entity_count=0 if high_risk else 3,
+            intent_type="mutation" if case.mutating else "lookup",
+            mutating=case.mutating,
+            entity_link_confidence=link_confidence,
+            resolved_entity_count=resolved_count,
             hops_requested=2,
             severity=case.severity,
             caller_id="evaluation",

@@ -1,0 +1,1740 @@
+{
+  "schema_version": 1,
+  "description": "HashiCorp Vault real-documentation challenge corpus authored from the allowlisted seeds in SEEDS.md. It contains focused paraphrased pages and short supporting excerpts for provenance-backed graph evaluation.",
+  "documents": [
+    {
+      "document_id": "vault-auth-kubernetes",
+      "doc_version": 1,
+      "title": "Vault Kubernetes Authentication End-to-End",
+      "source_uri": "https://developer.hashicorp.com/vault/docs/auth/kubernetes",
+      "text": "The Kubernetes auth method enables a Kubernetes Pod to authenticate to Vault using its Kubernetes ServiceAccount token. This integration simplifies the process of introducing a Vault token into a Pod by leveraging the identity already established by the Kubernetes control plane. The pattern Vault uses to authenticate Pods depends on sharing the JWT token over the network. Because Vault is part of the trusted compute base, this is allowable, though Kubernetes applications should not share this JWT with other applications to prevent unintended third-party access.\n\nThe kubernetes auth method can be used to authenticate with Vault using a Kubernetes Service Account Token. An operator begins by enabling the auth method at the default /kubernetes path. Next, Vault must be configured to communicate with the Kubernetes cluster using the /config endpoint. This requires the Kubernetes host address and TCP port, typically validated via kubectl cluster-info, along with a CA certificate. For clusters running Kubernetes v1.21 or later, the disable_iss_validation option should be set to true because the BoundServiceAccountTokenVolume feature changes how JWTs are issued and expired.\n\nOnce the method is enabled and configured, the operator creates a named role. This role binds a specific Kubernetes ServiceAccount in a specific namespace to a set of Vault policies and a token time-to-live. For example, a role can authorize the myapp service account in the default namespace and assign it the default policy. The role definition includes parameters such as bound_service_account_names, bound_service_account_namespaces, policies, audience, and ttl. The policies=default parameter explicitly links the authenticated workload to the default Vault policy.\n\nAt runtime, the Pod presents its ServiceAccount JWT to Vault via the auth/kubernetes/login endpoint, either through the CLI or the API. Vault validates the token by calling the Kubernetes TokenReview API. If the token is valid and matches the role constraints, Vault issues a Vault Token. The response includes the client token, an accessor, the associated policies, metadata identifying the service account and namespace, and a lease duration. This token is short-lived and renewable, reducing the risk associated with long-lived credentials.\n\nMinimal secret handling is central to this workflow. The Pod does not store static Vault credentials; instead, it uses the projected ServiceAccount token mounted by Kubernetes. For short-lived tokens, Vault 1.9.3+ can re-read the local service account token and CA certificate from /var/run/secrets/kubernetes.io/serviceaccount/ to maintain access to the TokenReview API. Alternatively, operators may use JWT auth with Kubernetes as an OIDC provider, though client tokens cannot be revoked before their TTL expires, so short TTLs are recommended.\n\nTemplated policies require caution. When use_annotations_as_alias_metadata is enabled, Vault can use Kubernetes Service Account annotations as alias metadata for templated policies. For instance, a policy can grant read access to a dynamic path such as env-kv/data/<env> based on annotation values. However, if annotations are misconfigured or overly broad, the templated policy may unintentionally grant access to secrets outside the intended scope. Operators must carefully audit annotation values and policy templates to ensure workloads only access their allocated paths.\n\nThis end-to-end flow connects the Kubernetes Pod, the Kubernetes ServiceAccount, the Kubernetes Auth Method, the Kubernetes Auth Role, the Vault Token, and the Vault Policy into a single secure authentication chain.\n\n## Supporting source excerpts\n\n> The `kubernetes` auth method can be used to authenticate with Vault using a Kubernetes Service Account Token.\n\n> Create a named role:\n\n> This role authorizes the \"myapp\" service account in the default namespace and it gives it the default policy.",
+      "entities": [
+        {
+          "name": "Kubernetes Pod",
+          "entity_type": "Component",
+          "aliases": [
+            "application pod",
+            "workload pod"
+          ],
+          "properties": {}
+        },
+        {
+          "name": "Kubernetes ServiceAccount",
+          "entity_type": "Component",
+          "aliases": [
+            "Kubernetes service account"
+          ],
+          "properties": {}
+        },
+        {
+          "name": "Kubernetes Auth Method",
+          "entity_type": "Component",
+          "aliases": [
+            "Kubernetes authentication method"
+          ],
+          "properties": {}
+        },
+        {
+          "name": "Kubernetes Auth Role",
+          "entity_type": "Policy",
+          "aliases": [
+            "Kubernetes authentication role"
+          ],
+          "properties": {}
+        },
+        {
+          "name": "Vault Token",
+          "entity_type": "Record",
+          "aliases": [
+            "Vault client token",
+            "Vault service token"
+          ],
+          "properties": {}
+        },
+        {
+          "name": "Vault Policy",
+          "entity_type": "Policy",
+          "aliases": [
+            "Vault ACL policy"
+          ],
+          "properties": {}
+        }
+      ],
+      "edges": [
+        {
+          "source": "Kubernetes Pod",
+          "target": "Kubernetes ServiceAccount",
+          "rel_type": "DEPENDS_ON",
+          "source_type": "Component",
+          "target_type": "Component",
+          "evidence_chunk_index": 0,
+          "weight": 1.0,
+          "properties": {}
+        },
+        {
+          "source": "Kubernetes ServiceAccount",
+          "target": "Kubernetes Auth Method",
+          "rel_type": "DEPENDS_ON",
+          "source_type": "Component",
+          "target_type": "Component",
+          "evidence_chunk_index": 6,
+          "weight": 1.0,
+          "properties": {}
+        },
+        {
+          "source": "Kubernetes Auth Method",
+          "target": "Kubernetes Auth Role",
+          "rel_type": "CONTAINS",
+          "source_type": "Component",
+          "target_type": "Policy",
+          "evidence_chunk_index": 6,
+          "weight": 1.0,
+          "properties": {}
+        },
+        {
+          "source": "Kubernetes Auth Role",
+          "target": "Vault Token",
+          "rel_type": "AFFECTS",
+          "source_type": "Policy",
+          "target_type": "Record",
+          "evidence_chunk_index": 6,
+          "weight": 1.0,
+          "properties": {}
+        },
+        {
+          "source": "Kubernetes Auth Role",
+          "target": "Vault Policy",
+          "rel_type": "GOVERNED_BY",
+          "source_type": "Policy",
+          "target_type": "Policy",
+          "evidence_chunk_index": 2,
+          "weight": 1.0,
+          "properties": {}
+        }
+      ]
+    },
+    {
+      "document_id": "vault-auth-approle",
+      "doc_version": 1,
+      "title": "AppRole Authentication for Machines and Applications",
+      "source_uri": "https://developer.hashicorp.com/vault/docs/auth/approle",
+      "text": "The AppRole Auth Method enables machines and applications to authenticate with Vault using roles defined by Vault operators. Unlike human-oriented authentication methods, AppRole is designed for automated workflows involving services and workloads. An operator enables the auth method at a chosen mount path, commonly /approle, and then creates named roles that associate Vault Policy permissions with login constraints. Each AppRole represents a set of Vault policies and login constraints that must be met to receive a token with those policies. The scope can be as narrow or broad as desired, allowing an AppRole to target a particular machine, a specific user on that machine, or a service distributed across many hosts.\n\nAuthentication requires presenting a RoleID and, by default, a SecretID to the login endpoint. RoleID is an identifier that selects the AppRole against which other credentials are evaluated. It is always required at login and is typically a unique UUID, though it can be assigned a custom value to match client introspection data such as a domain name. SecretID is a credential intended to remain secret and is required by default for any login. Advanced configurations can disable the SecretID requirement through the bind_secret_id parameter, permitting machines that know only the RoleID or satisfy other constraints to obtain a token.\n\nSuccessful login returns a Vault Token carrying the Vault Policy permissions assigned to the role. The token response includes metadata such as the token accessor, duration, renewability, and attached policies. Operators are encouraged to use batch tokens with AppRole to reduce storage overhead and improve performance for high-volume machine authentication. Token properties such as TTL, maximum TTL, and number of uses are configured on the role itself, bounding the lifetime and reuse of every token issued against that AppRole.\n\nSecretID delivery supports two modes. Pull mode occurs when the SecretID is fetched from the AppRole, typically by the authenticating client or an orchestrator. Push mode occurs when a custom SecretID is set against the AppRole by the client, mimicking the deprecated App-ID auth method. Pull mode is generally preferred because it allows the SecretID to remain confidential from all parties except the final authenticating client, especially when combined with response wrapping. Push mode requires another system to know both the RoleID and SecretID to create the entry, increasing exposure even if the values are later distributed through separate channels.\n\nAdditional constraints refine login behavior beyond the core credentials. The secret_id_bound_cidrs parameter restricts logins to IP addresses within configured CIDR blocks, ensuring that a stolen SecretID cannot be used from an unauthorized network. Role-specific settings also govern SecretID TTL, expiration, and usage limits, after which the SecretID can no longer authenticate. These controls allow operators to align AppRole security with the risk profile of each workload.\n\nOperational cautions include credential handling and lockout behavior. RoleID and SecretID values must never be embedded in source control, container images, or application logs. Delivery mechanisms should protect SecretIDs in transit and at rest, and response wrapping is recommended for Pull mode to limit exposure. Vault enforces user lockout after repeated failed login attempts within a short period, returning permission denied for the lockout duration. Defaults are five failed attempts, a fifteen-minute lockout duration, and a fifteen-minute counter reset, though these can be tuned or disabled per auth mount or globally. Lockout occurs early in request processing and may leak information about whether an account name exists.\n\n\"An \"AppRole\" represents a set of Vault policies and login constraints that must be met to receive a token with those policies.\"\n\n\"An \"AppRole\" represents a set of Vault policies and login constraints that must be met to receive a token with those policies.\"\n\nConfiguration can be performed through the Vault CLI, HTTP API, or Terraform provider. An example command sequence enables the auth method, creates a role with batch token type and bounded TTLs, then reads the RoleID and generates a SecretID. Applications authenticate by submitting the RoleID and SecretID to the login endpoint and using the returned Vault Token for subsequent requests within the scope of the attached Vault Policy.",
+      "entities": [
+        {
+          "name": "AppRole Auth Method",
+          "entity_type": "Component",
+          "aliases": [
+            "AppRole authentication method"
+          ],
+          "properties": {}
+        },
+        {
+          "name": "Vault Token",
+          "entity_type": "Record",
+          "aliases": [
+            "Vault client token",
+            "Vault service token"
+          ],
+          "properties": {}
+        },
+        {
+          "name": "Vault Policy",
+          "entity_type": "Policy",
+          "aliases": [
+            "Vault ACL policy"
+          ],
+          "properties": {}
+        }
+      ],
+      "edges": [
+        {
+          "source": "AppRole Auth Method",
+          "target": "Vault Token",
+          "rel_type": "AFFECTS",
+          "source_type": "Component",
+          "target_type": "Record",
+          "evidence_chunk_index": 6,
+          "weight": 1.0,
+          "properties": {}
+        },
+        {
+          "source": "AppRole Auth Method",
+          "target": "Vault Policy",
+          "rel_type": "CONTAINS",
+          "source_type": "Component",
+          "target_type": "Policy",
+          "evidence_chunk_index": 6,
+          "weight": 1.0,
+          "properties": {}
+        }
+      ]
+    },
+    {
+      "document_id": "vault-auth-token",
+      "doc_version": 1,
+      "title": "Vault Token Authentication Method Evaluation",
+      "source_uri": "https://developer.hashicorp.com/vault/docs/auth/token",
+      "text": "The token authentication method is a built-in component of HashiCorp Vault and is automatically available at the mount path /auth/token. Unlike external identity providers, this method does not require separate enablement or complex configuration to function as a baseline authentication mechanism. It serves two primary purposes: allowing clients to authenticate using an existing Vault Token and enabling the creation and management of new tokens. Because it is integrated directly into Vault core, it provides a consistent foundation for all token-based access control across the platform.\n\nA critical architectural role of the token method is its interaction with other authentication backends. When any other auth method returns an identity, Vault core invokes the token method to create a new unique token for that identity. This means that regardless of whether a user authenticates via LDAP, Kubernetes, AWS, or another method, the final credential presented to Vault for subsequent API requests is a token generated by the token auth method. This design decouples identity verification from session representation, allowing Vault to apply uniform token lifecycle policies to every authenticated identity.\n\nThe token store functions as a centralized registry for these credentials. It supports direct token creation, renewal, and revocation, which allows administrators to bypass other auth methods when necessary. For example, an operator can generate a token directly for a service account or emergency access scenario without routing the request through an external identity provider. This capability is essential for evaluation scenarios where controlled, short-lived credentials are required to test policy enforcement and audit trails.\n\nClients present their Vault Token to Vault using one of two standard HTTP headers. The header should be either X-Vault-Token: <token> or Authorization: Bearer <token>. The X-Vault-Token header is the Vault-specific convention, while the Authorization header follows the common Bearer token pattern used across many HTTP APIs. In both cases, the token value is transmitted as part of the request header rather than the request body, ensuring that authentication metadata is handled consistently across RESTful interactions.\n\nThe command line interface provides a complementary path for authentication. A user can authenticate by providing the token directly to the vault login command, which stores the credential for subsequent CLI operations. This is useful during evaluation when operators need to quickly switch between different token identities to validate policy boundaries without modifying API headers manually.\n\nToken lifecycle operations are central to secure Vault administration. Tokens can be created with specific policies attached, assigned lease durations, renewed before expiration, and revoked when no longer needed. Revocation can target a single token or an entire token tree, which is useful when a parent token and all of its child tokens must be invalidated simultaneously. Renewal extends the lease of a still-valid token, allowing long-running processes to maintain access without re-authenticating from scratch.\n\nEach token is associated with a Vault Identity Entity (Entity), which represents the authenticated identity within Vault. Policies attached to the token define what actions the entity can perform, such as reading secrets, writing configuration, or managing other auth methods. The Vault Token (Record) itself is the concrete credential object stored in the token store, containing metadata such as creation time, expiration, renewable status, and associated policies. A Vault Policy (Policy) is a rule set that governs access to paths and capabilities within Vault, and it is evaluated against the token presented with each request.\n\nEvaluation suites should focus on verifying that tokens are issued correctly after external authentication, that headers are accepted in both supported formats, and that lifecycle operations such as renewal and revocation behave as expected. Testing should also confirm that token policies restrict access appropriately and that revoking a parent token invalidates dependent child tokens where applicable. The Token auth method API provides the programmatic interface for these operations, and the Vault Terraform provider can be used to manage token auth roles declaratively.\n\nBy treating the token method as the universal issuance point for all authenticated sessions, Vault ensures that every client interaction is mediated by a verifiable, manageable credential. This model simplifies auditing, enables fine-grained access control, and provides a reliable surface for evaluating authentication and authorization behavior across diverse deployment scenarios.",
+      "entities": [
+        {
+          "name": "Vault Token",
+          "entity_type": "Record",
+          "aliases": [
+            "Vault client token",
+            "Vault service token"
+          ],
+          "properties": {}
+        },
+        {
+          "name": "Vault Identity Entity",
+          "entity_type": "Entity",
+          "aliases": [
+            "Vault identity"
+          ],
+          "properties": {}
+        },
+        {
+          "name": "Vault Policy",
+          "entity_type": "Policy",
+          "aliases": [
+            "Vault ACL policy"
+          ],
+          "properties": {}
+        }
+      ],
+      "edges": [
+        {
+          "source": "Vault Token",
+          "target": "Vault Identity Entity",
+          "rel_type": "DEPENDS_ON",
+          "source_type": "Record",
+          "target_type": "Entity",
+          "evidence_chunk_index": 1,
+          "weight": 1.0,
+          "properties": {}
+        }
+      ]
+    },
+    {
+      "document_id": "vault-concepts-authentication",
+      "doc_version": 1,
+      "title": "Vault Authentication Concepts",
+      "source_uri": "https://developer.hashicorp.com/vault/docs/concepts/auth",
+      "text": "Authentication in Vault is the process by which user or machine supplied information is verified against an internal or external system. Before a client can interact with Vault, it must authenticate against an auth method. Vault supports multiple auth methods, including GitHub, LDAP, AppRole, and more, and each auth method has a specific use case. Some backends are targeted toward users while others are targeted toward machines. Most authentication backends must be enabled before use.\n\nAuth mounts are the enabled instances of auth methods. To enable an auth method, an administrator specifies the backend type and a path. For example, the command vault auth enable -path=my-auth userpass enables the userpass auth method at the path my-auth. This authentication will be accessible at the path my-auth. Often authentications appear at the same path as their name, but this is not a requirement. Vault supports multiple auth methods simultaneously, and you can even mount the same type of auth method at different paths. Only one authentication is required to gain access to Vault, and it is not currently possible to force a user through multiple auth methods to gain access, although some backends do support MFA.\n\nEach auth method defines a display name, which is a non-security sensitive human-readable identifier applicable to an auth method. Vault includes a display name to help identify the source of a change without using audit tables. Vault includes the display name in kv-v2 version metadata to identify the source of changes for CREATE, UPDATE, and DELETE operations. For example, if you authenticate to Vault using the GitHub auth method and create a new kv-v2 secret, the display name github-testuser will be recorded in the created_by field of the kv-v2 metadata.\n\nThe Kubernetes Auth Method and AppRole Auth Method are two common machine-focused auth methods. The Kubernetes Auth Method allows pods and service accounts to authenticate using Kubernetes service account tokens. The AppRole Auth Method allows machines or apps to authenticate using a role ID and secret ID. These methods enable workloads to obtain access without human intervention.\n\nUpon authentication, a token is generated. This token is conceptually similar to a session ID on a website. Authentication works by verifying your identity and then generating a token to associate with that identity. For example, even though you may authenticate using something like GitHub, Vault generates a unique access token for you to use for future requests. The CLI automatically attaches this token to requests, but if you are using the API you will have to do this manually. This token given for authentication with any backend can also be used with the full set of token commands, such as creating new sub-tokens, revoking tokens, and renewing tokens.\n\nThe token may have attached policy, which is mapped at authentication time. A Vault Policy maps permissions to the token, determining what the authenticated client can read, write, or manage within Vault. Policies are evaluated at authentication time and attached to the resulting token, so subsequent requests are authorized based on those permissions.\n\nVault Identity Entity represents the identity associated with an authenticated client. Identity entities can be used to group multiple authentication methods and tokens under a single identity, enabling consistent policy assignment and audit tracking across different auth methods.\n\nJust like secrets, identities have leases associated with them. This means that you must reauthenticate after the given lease period to continue accessing Vault. To set the lease associated with an identity, reference the help for the specific auth method in use. It is specific to each backend how leasing is implemented. And just like secrets, identities can be renewed without having to completely reauthenticate. Just use vault token renew <token> with the leased token associated with your identity to renew it.\n\nTo authenticate with the CLI, vault login is used. This supports many of the built-in auth methods. After authenticating, you will be logged in. The CLI command will also output your raw token. This token is used for revocation and renewal. As the user logging in, the primary use case of the token is renewal. API authentication is generally used for machine authentication. Each auth method implements its own login endpoint. Use the vault path-help mechanism to find the proper endpoint.\n\nAuthentication results in a Vault Token for subsequent requests. The token serves as the primary credential for interacting with Vault after the initial authentication exchange. Clients present this token with each API call or CLI command, and Vault validates the token and its attached policies before authorizing the request.",
+      "entities": [
+        {
+          "name": "Kubernetes Auth Method",
+          "entity_type": "Component",
+          "aliases": [
+            "Kubernetes authentication method"
+          ],
+          "properties": {}
+        },
+        {
+          "name": "AppRole Auth Method",
+          "entity_type": "Component",
+          "aliases": [
+            "AppRole authentication method"
+          ],
+          "properties": {}
+        },
+        {
+          "name": "Vault Token",
+          "entity_type": "Record",
+          "aliases": [
+            "Vault client token",
+            "Vault service token"
+          ],
+          "properties": {}
+        },
+        {
+          "name": "Vault Policy",
+          "entity_type": "Policy",
+          "aliases": [
+            "Vault ACL policy"
+          ],
+          "properties": {}
+        },
+        {
+          "name": "Vault Identity Entity",
+          "entity_type": "Entity",
+          "aliases": [
+            "Vault identity"
+          ],
+          "properties": {}
+        }
+      ],
+      "edges": [
+        {
+          "source": "Kubernetes Auth Method",
+          "target": "Vault Token",
+          "rel_type": "AFFECTS",
+          "source_type": "Component",
+          "target_type": "Record",
+          "evidence_chunk_index": 3,
+          "weight": 1.0,
+          "properties": {}
+        },
+        {
+          "source": "Vault Token",
+          "target": "Vault Policy",
+          "rel_type": "GOVERNED_BY",
+          "source_type": "Record",
+          "target_type": "Policy",
+          "evidence_chunk_index": 5,
+          "weight": 1.0,
+          "properties": {}
+        }
+      ]
+    },
+    {
+      "document_id": "vault-concepts-tokens",
+      "doc_version": 1,
+      "title": "Vault Token Concepts",
+      "source_uri": "https://developer.hashicorp.com/vault/docs/concepts/tokens",
+      "text": "Tokens are the core method for authentication within Vault. They can be used directly or generated dynamically by auth methods based on external identities such as GitHub. All external authentication mechanisms map down to dynamically created tokens that share the same properties as manually created tokens. Tokens are opaque values, and their structure is undocumented and subject to change, so scripts and automations should not rely on internal token structure.\n\nWithin Vault, tokens map to information. The most important information mapped to a token is a set of one or more attached policies. These policies control what the token holder is allowed to do within Vault. Other mapped information includes metadata that can be viewed and is added to the audit log, such as creation time, last renewal time, and more. Policies define the capabilities and boundaries of every authenticated session.\n\nThere are three types of tokens: service, batch, and recovery. Recovery tokens are covered separately in recovery mode documentation. Service tokens are what users generally think of as normal Vault tokens. They support all features such as renewal, revocation, and creating child tokens, but they are heavyweight to create and track. Batch tokens are encrypted blobs that carry enough information for Vault actions but require no storage on disk to track them. They are extremely lightweight and scalable but lack most of the flexibility and features of service tokens.\n\nTokens have a specific prefix that indicates their type. As of Vault 1.10, the token format was updated. Service tokens use the hvs prefix, batch tokens use hvb, and recovery tokens use hvr. Earlier versions used s, b, and r respectively. After the prefix, a string of 24 or more randomly-generated characters is appended.\n\nThe token store is the same as the token authentication backend. It is a special backend responsible for creating and storing tokens, and it cannot be disabled. It is also the only auth method that has no login capability; all actions require existing authenticated tokens.\n\nRoot tokens are tokens that have the root policy attached to them. Root tokens can do anything in Vault. They are the only type of token within Vault that can be set to never expire without any renewal needed. As a result, it is purposefully hard to create root tokens. There are only three ways to create root tokens: the initial root token generated at vault operator init time, by using another root token, or by using vault operator generate-root with the permission of a quorum of unseal key holders. Root tokens are useful in development but should be extremely carefully guarded in production. The Vault team recommends that root tokens are only used for just enough initial setup or in emergencies, and are revoked immediately after they are no longer needed.\n\nNormally, when a token holder creates new tokens, these tokens are created as children of the original token. When a parent token is revoked, all of its child tokens and all of their leases are revoked as well. This ensures that a user cannot escape revocation by generating a never-ending tree of child tokens. Users with appropriate access can create orphan tokens, which have no parent and are the root of their own token tree. Orphan tokens can be created via write access to the auth/token/create-orphan endpoint, by having sudo or root access to auth/token/create with the no_parent parameter set to true, via token store roles, or by logging in with any other non-token auth method.\n\nWhen tokens are created, a token accessor is also created and returned. This accessor is a value that acts as a reference to a token and can only be used to perform limited actions: look up a token's properties not including the actual token ID, look up a token's capabilities on a path, renew the token, and revoke the token. The token making the call, not the token associated with the accessor, must have appropriate permissions for these functions. Audit devices can optionally be set to not obfuscate token accessors in audit logs, providing a way to quickly revoke tokens in case of an emergency. The only way to list tokens is via the auth/token/accessors command, which actually gives a list of token accessors.\n\nEvery non-root token has a time-to-live associated with it, which is a current period of validity since either the token's creation time or last renewal time, whichever is more recent. Root tokens may have a TTL associated, but the TTL may also be 0, indicating a token that never expires. After the current TTL is up, the token will no longer function, and it and its associated leases are revoked.\n\nIf the token is renewable, Vault can be asked to extend the token validity period using vault token renew or the appropriate renewal endpoint. What happens depends upon whether the token is a periodic token, has an explicit maximum TTL attached, or neither. In the general case, where there is neither a period nor explicit maximum TTL value set on the token, the token's lifetime since it was created will be compared to the maximum TTL. This maximum TTL value is dynamically generated and can change from renewal to renewal. It is based on a combination of factors including the system max TTL, the max TTL set on a mount using mount tuning, and a value suggested by the auth method that issued the token.\n\nTokens can have an explicit max TTL set on them. This value becomes a hard limit on the token's lifetime, and no matter what the values in the general case are, the token cannot live past this explicitly-set value. This has an effect even when using periodic tokens to escape the normal TTL mechanism.\n\nPeriodic tokens can be used when having a token be revoked would be problematic, such as if a long-running service needs to maintain its SQL connection pool over a long period of time. At issue time, the TTL of a periodic token will be equal to the configured period. At every renewal time, the TTL will be reset back to this configured period, and as long as the token is successfully renewed within each of these periods of time, it will never expire. Outside of root tokens, it is currently the only way for a token in Vault to have an unlimited lifetime. It is good practice to keep this period as short as possible, and generally speaking it is not useful for humans to be given periodic tokens.\n\nSome tokens are able to be bound to CIDRs that restrict the range of client IPs allowed to use them. These affect all tokens except for non-expiring root tokens, those with a TTL of zero. If a root token has an expiration, it also is affected by CIDR-binding.\n\nService tokens track leases created by service tokens including child tokens' leases along with the service token and revoke them when the token expires. Batch token leases are constrained to the remaining TTL of the batch token and, if the batch token is not an orphan, are tracked by the parent. They are revoked when the batch token's TTL expires or when the batch token's parent is revoked.\n\nWhen using a token that has been revoked, exceeded its TTL, or is an otherwise invalid value, Vault will respond with a 403 response code error containing the following error messages: invalid token and permission denied. When using a token with incorrect policy access, Vault will respond with a 403 response code error containing the error message permission denied.\n\n## Supporting source excerpts\n\n> Leases created by service tokens",
+      "entities": [
+        {
+          "name": "Vault Token",
+          "entity_type": "Record",
+          "aliases": [
+            "Vault client token",
+            "Vault service token"
+          ],
+          "properties": {}
+        },
+        {
+          "name": "Vault Policy",
+          "entity_type": "Policy",
+          "aliases": [
+            "Vault ACL policy"
+          ],
+          "properties": {}
+        },
+        {
+          "name": "Vault Lease",
+          "entity_type": "Record",
+          "aliases": [
+            "Vault secret lease"
+          ],
+          "properties": {}
+        },
+        {
+          "name": "Vault Identity Entity",
+          "entity_type": "Entity",
+          "aliases": [
+            "Vault identity"
+          ],
+          "properties": {}
+        }
+      ],
+      "edges": [
+        {
+          "source": "Vault Token",
+          "target": "Vault Lease",
+          "rel_type": "CONTAINS",
+          "source_type": "Record",
+          "target_type": "Record",
+          "evidence_chunk_index": 13,
+          "weight": 1.0,
+          "properties": {}
+        }
+      ]
+    },
+    {
+      "document_id": "vault-concepts-policies",
+      "doc_version": 1,
+      "title": "Vault Policy Authorization",
+      "source_uri": "https://developer.hashicorp.com/vault/docs/concepts/policies",
+      "text": "HashiCorp Vault controls access through a path-based authorization model in which every operation corresponds to a path and a capability. A Vault Policy (Policy) is a declarative set of rules written in HCL or JSON that grants or forbids access to specific paths and operations. Policies are deny by default, meaning an empty policy grants no permission anywhere in the system. Before a human or machine can act, an administrator configures an auth method, authors a policy, uploads it to Vault, and maps authentication data to that policy by name. When a user authenticates, Vault delegates verification to the configured auth method, maps the result to the appropriate policies, and generates a Vault Token (Record) with those policies attached.\n\nPolicy syntax uses path blocks to define capabilities. A simple policy granting read access to a KVv1 path looks like this:\n\npath \"secret/foo\" {\n  capabilities = [\"read\"]\n}\n\nA token carrying this policy can read secret/foo but cannot update or delete it, and it has no other access unless additional policies grant it. Paths may be exact matches or glob patterns. An asterisk matches any number of characters as the last character of a path segment, while a plus sign matches any number of characters within a single segment. For example, secret/bar/* matches secret/bar/zip but not secret/bars/zip, and secret/+/teamb matches teamb under any single top-level path beneath secret/. Vault applies the most-specific match available, using exact matches and longest-prefix glob matches before falling back to broader patterns.\n\nCapabilities provide fine-grained control over permitted operations. The read capability corresponds to GET and allows reading data at a path. Create and update correspond to POST or PUT, patch to PATCH, delete to DELETE, and list to LIST. Additional capabilities include sudo for root-protected paths, deny for explicit prohibition, subscribe for event subscriptions, and recover for snapshot recovery. The deny capability always takes precedence, including over sudo, and explicit deny rules match paths case-insensitively. Because capabilities map to HTTP verbs rather than underlying business actions, some operations can be counterintuitive. For example, generating database credentials creates database credentials, but the HTTP request is a GET which corresponds to a `read` capability. Thus, to grant access to generate database credentials through the Vault Database Secrets Engine (Component), the policy grants read access on the appropriate database credentials path.\n\nTokens are attached policies by name, which are then mapped to the set of rules corresponding to that name. The policy name functions as a pointer or symlink to its rule set. When multiple policies apply, Vault takes the union of capabilities if the same pattern appears across policies; otherwise it uses the highest-priority match. This priority logic considers wildcard position, whether a pattern ends in an asterisk, the number of wildcard segments, path length, and lexicographic ordering.\n\nVault also supports templated policies that inject identity information into policy strings. A Vault Identity Entity (Entity) provides values such as its ID, name, metadata, and group memberships. Template parameters include identity.entity.id, identity.entity.name, identity.entity.metadata.<key>, and identity.groups.ids.<group-id>.name. Using IDs is preferred over names because IDs are unique and stable, whereas names can change or be reused. For example, a templated policy can grant an entity create, update, patch, read, and delete capabilities on secret/data/{{identity.entity.id}}/* and list capabilities on secret/metadata/{{identity.entity.id}}/*. Wildcards and globs in rendered identity template output result in permission denied responses, and slash handling in templated paths is governed by the deny_slash_in_templated_paths configuration option.\n\nPolicies may also constrain HTTP request parameters using allowed_parameters, denied_parameters, and required_parameters. These constraints refine access beyond path and capability matching. For instance, a policy can require that a create operation include specific parameters, allow only certain parameter values, or deny changes to sensitive parameters. Parameter evaluation does not consider default values, so a denied parameter that is absent from a request is not flagged even if its server-side default would violate the constraint. Policies are created or updated through the CLI or API, and the policy name remains the reference point used when attaching policies to tokens.\n\n## Supporting source excerpts\n\n> Generating database credentials *creates* database credentials, but the HTTP request is a GET which corresponds to a `read` capability.",
+      "entities": [
+        {
+          "name": "Vault Policy",
+          "entity_type": "Policy",
+          "aliases": [
+            "Vault ACL policy"
+          ],
+          "properties": {}
+        },
+        {
+          "name": "Vault Token",
+          "entity_type": "Record",
+          "aliases": [
+            "Vault client token",
+            "Vault service token"
+          ],
+          "properties": {}
+        },
+        {
+          "name": "Vault Identity Entity",
+          "entity_type": "Entity",
+          "aliases": [
+            "Vault identity"
+          ],
+          "properties": {}
+        },
+        {
+          "name": "Vault Database Secrets Engine",
+          "entity_type": "Component",
+          "aliases": [
+            "Vault database secrets mount"
+          ],
+          "properties": {}
+        }
+      ],
+      "edges": [
+        {
+          "source": "Vault Policy",
+          "target": "Vault Database Secrets Engine",
+          "rel_type": "AFFECTS",
+          "source_type": "Policy",
+          "target_type": "Component",
+          "evidence_chunk_index": 8,
+          "weight": 1.0,
+          "properties": {}
+        }
+      ]
+    },
+    {
+      "document_id": "vault-concepts-lease",
+      "doc_version": 1,
+      "title": "Vault Lease Lifecycle for Dynamic Secrets and Service Tokens",
+      "source_uri": "https://developer.hashicorp.com/vault/docs/concepts/lease",
+      "text": "HashiCorp Vault manages temporary access through a formal leasing mechanism. With every dynamic secret and service type authentication token, Vault creates a lease: metadata containing information such as a time duration, renewability, and more. This lease is represented internally as a Vault Lease Record that tracks the validity window and operational state of the issued credential. Vault promises that the data will be valid for the given duration, or Time To Live (TTL). Once the lease is expired, Vault can automatically revoke the data, and the consumer of the secret can no longer be certain that it is valid.\n\nThe lease model applies to both dynamic secrets and service type authentication tokens. A Vault Token Record carries lease metadata when it is issued as a service token, binding the token to a finite validity period rather than treating it as an open-ended credential. Similarly, a Dynamic Database Credential Record generated by a database secrets engine is always accompanied by a lease. All dynamic secrets in Vault are required to have a lease. Even if the data is meant to be valid for eternity, a lease is required to force the consumer to check in routinely. This design ensures that credential consumers maintain regular contact with Vault, which enriches audit logs and simplifies key rotation.\n\nWhen an application reads a dynamic secret, such as credentials for the Payroll Database, Vault returns a lease ID alongside the secret. This lease ID is the handle used with renewal and revocation commands to manage the lifecycle of that specific credential. Along with the lease ID, Vault communicates a lease duration, which is a TTL value expressed in seconds. A consumer of this secret must renew the lease within that time to continue using the credential.\n\nRenewal behavior follows a specific semantic. When renewing the lease, the user can request a specific amount of time they want remaining on the lease, termed the increment. This is not an increment at the end of the current TTL; it is an increment from the current time. For example, requesting an increment of 3600 seconds asks Vault to adjust the TTL to one hour from the present moment. Because the increment is rooted at the current time rather than the end of the existing lease, operators can shorten credential validity when full-period access is unnecessary, allowing credentials to expire sooner and resources to be cleaned up earlier.\n\nThe requested increment is completely advisory. The backend in charge of the secret can choose to completely ignore it. For most secrets, the backend does its best to respect the increment, but often limits it to ensure renewals every so often. As a result, the return value of renewals should be carefully inspected to determine what the new lease is. Application code that implements token renewal logic should inspect the renewed TTL rather than assuming the requested increment was honored.\n\nLeases can be terminated before natural expiry through revocation. When a lease is revoked, it invalidates that secret immediately and prevents any further renewals. For dynamic database credentials, revocation causes Vault to instruct the database secrets engine to remove the corresponding credentials from the target database. For example, with the AWS secrets engine, the access keys will be deleted from AWS the moment a lease is revoked. This renders the access keys invalid from that point forward. The same principle applies to the Payroll Database: once the lease for a Dynamic Database Credential is revoked, the database user created by Vault is dropped or disabled, and applications holding those credentials lose access immediately.\n\nRevocation can target individual leases or groups of leases. Operators with proper access control can revoke multiple secrets based on their lease ID prefix. Lease IDs are structured in a way that their prefix is always the path where the secret was requested from. This lets you revoke trees of secrets. For example, to revoke all AWS access keys, you can do vault lease revoke -prefix aws/. This capability is very useful if there is an intrusion within a specific system: all secrets of a specific backend or a certain configured backend can be revoked quickly and easily. Prefix-based revocation allows an incident response team to invalidate every Dynamic Database Credential issued under a particular mount path without tracking each lease ID individually.\n\nManual revocation is available through the sys/leases endpoint, the vault lease revoke CLI command, or the Vault UI under the Access tab. Vault also performs automatic revocation when a lease expires. If Vault cannot revoke the lease, the lease could eventually become an irrevocable lease, requiring operational intervention to clean up orphaned credentials on the backend system.\n\nNot every secrets engine participates in leasing. The Key Value Backend which stores arbitrary secrets does not issue leases although it will sometimes return a lease duration. Static key-value secrets therefore lack the automatic expiry and revocation guarantees that protect dynamic database credentials and service tokens. Evaluators should distinguish between static secret stores and lease-backed dynamic secret engines when designing credential lifecycle policies.\n\n## Supporting source excerpts\n\n> With every dynamic secret and `service` type authentication token, Vault creates a *lease*: metadata containing information such as a time duration, renewability, and more.",
+      "entities": [
+        {
+          "name": "Vault Lease",
+          "entity_type": "Record",
+          "aliases": [
+            "Vault secret lease"
+          ],
+          "properties": {}
+        },
+        {
+          "name": "Vault Token",
+          "entity_type": "Record",
+          "aliases": [
+            "Vault client token",
+            "Vault service token"
+          ],
+          "properties": {}
+        },
+        {
+          "name": "Dynamic Database Credential",
+          "entity_type": "Record",
+          "aliases": [
+            "dynamic PostgreSQL credential"
+          ],
+          "properties": {}
+        },
+        {
+          "name": "Payroll Database",
+          "entity_type": "Entity",
+          "aliases": [
+            "PostgreSQL payroll database",
+            "Payroll PostgreSQL database"
+          ],
+          "properties": {}
+        }
+      ],
+      "edges": [
+        {
+          "source": "Vault Lease",
+          "target": "Dynamic Database Credential",
+          "rel_type": "CONTAINS",
+          "source_type": "Record",
+          "target_type": "Record",
+          "evidence_chunk_index": 9,
+          "weight": 1.0,
+          "properties": {}
+        },
+        {
+          "source": "Vault Lease",
+          "target": "Vault Token",
+          "rel_type": "CONTAINS",
+          "source_type": "Record",
+          "target_type": "Record",
+          "evidence_chunk_index": 9,
+          "weight": 1.0,
+          "properties": {}
+        }
+      ]
+    },
+    {
+      "document_id": "vault-concepts-identity",
+      "doc_version": 1,
+      "title": "Vault Identity Entity and Aliases",
+      "source_uri": "https://developer.hashicorp.com/vault/docs/concepts/identity",
+      "text": "Vault maintains a recognized set of clients through its identity management solution, which is provided by the Identity secrets engine. The central concept is the Vault Identity Entity, a consolidated representation of a client that can tie authentications from various auth methods into a single identity. Each entity consists of zero or more aliases, where an alias represents a corresponding account with an authentication provider. An entity cannot have more than one alias for a particular authentication backend, although aliases of the same auth type can be associated with the same entity if they originate from different mount paths.\n\nAuthentication backends are responsible for creating or mapping identities. For example, the Kubernetes Auth Method can authenticate workloads using service account credentials, with the alias name configurable via alias_name_source to use either the service account UID or service account name by default. When a client authenticates via any credential backend except the Token backend, Vault creates a new entity. It attaches a new alias to it if a corresponding entity does not already exist. This means Vault does not automatically import every identity from an external directory; rather, entities are generated or mapped as authentication events occur.\n\nThe entity identifier will be tied to the authenticated token. When such tokens are used, their entity identifiers are audit logged, marking a trail of actions performed by specific users. This binding allows Vault to associate every authenticated session with a specific identity record, which is essential for auditing and access reviews.\n\nVault policies can be assigned to entities which will grant additional permissions to the token on top of the existing policies on the token. If the token presented on the API request contains an identifier for the entity and if that entity has a set of policies on it, then the token will be capable of performing actions allowed by the policies on the entity as well. Entity policies do not replace the policies already attached to a token; they supplement them. Before identity was introduced, the policy names on a token were immutable. With entity policies, the immutable set of policy names on the token remains, but the evaluation of policies applicable to the token through its identity happens at request time. This provides flexibility to control the behavior of already issued tokens without reissuing them.\n\nGroups and mount-bound aliases further organize identities. Vault identity supports groups, which can contain multiple entities as members and can also have subgroups. Policies set on a group are granted to all members, and during request time, policies inherited through group membership are granted along with policies on the entity itself. Entities can be direct or indirect members of groups through subgroup relationships. Mount-bound aliases ensure that alias names are uniquely distinguished across different mounts of the same authentication provider by combining the alias name with the authentication backend mount's accessor as the unique identifier.\n\nOperators must explicitly manage entities because they do not automatically pull identity information from anywhere. Vault serves as a cache of identities rather than a source of identities, giving administrators control over how many entities are synced. This explicit management model means that identity data must be intentionally created, merged, or assigned before it can influence token capabilities.\n\n## Supporting source excerpts\n\n> When a client authenticates via any credential backend (except the Token backend), Vault creates a new entity.\n\n> Vault policies can be assigned to entities which will grant *additional* permissions to the token on top of the existing policies on the token.",
+      "entities": [
+        {
+          "name": "Vault Identity Entity",
+          "entity_type": "Entity",
+          "aliases": [
+            "Vault identity"
+          ],
+          "properties": {}
+        },
+        {
+          "name": "Vault Token",
+          "entity_type": "Record",
+          "aliases": [
+            "Vault client token",
+            "Vault service token"
+          ],
+          "properties": {}
+        },
+        {
+          "name": "Vault Policy",
+          "entity_type": "Policy",
+          "aliases": [
+            "Vault ACL policy"
+          ],
+          "properties": {}
+        },
+        {
+          "name": "Kubernetes Auth Method",
+          "entity_type": "Component",
+          "aliases": [
+            "Kubernetes authentication method"
+          ],
+          "properties": {}
+        }
+      ],
+      "edges": [
+        {
+          "source": "Kubernetes Auth Method",
+          "target": "Vault Identity Entity",
+          "rel_type": "AFFECTS",
+          "source_type": "Component",
+          "target_type": "Entity",
+          "evidence_chunk_index": 5,
+          "weight": 1.0,
+          "properties": {}
+        },
+        {
+          "source": "Vault Identity Entity",
+          "target": "Vault Token",
+          "rel_type": "CONTAINS",
+          "source_type": "Entity",
+          "target_type": "Record",
+          "evidence_chunk_index": 2,
+          "weight": 1.0,
+          "properties": {}
+        },
+        {
+          "source": "Vault Identity Entity",
+          "target": "Vault Policy",
+          "rel_type": "CONTAINS",
+          "source_type": "Entity",
+          "target_type": "Policy",
+          "evidence_chunk_index": 6,
+          "weight": 1.0,
+          "properties": {}
+        }
+      ]
+    },
+    {
+      "document_id": "vault-concepts-response-wrapping",
+      "doc_version": 1,
+      "title": "Vault Response Wrapping: Single-Use Token Delivery and Validation",
+      "source_uri": "https://developer.hashicorp.com/vault/docs/concepts/response-wrapping",
+      "text": "Vault Response Wrapping is a delivery mechanism that protects secrets as they move through intermediaries. In many deployments, clients communicate directly with Vault and consume returned secrets without additional handling. In other architectures, a trusted entity interacts with the Vault API and passes secrets to an end consumer. Each relay increases the risk of accidental disclosure, particularly when secret material travels in plaintext. For example, delivering a TLS private key to a cold-booted machine is difficult when no decryption key exists in persistent storage to protect the key during transit. Response wrapping addresses this by taking the response Vault would normally send to an HTTP client and inserting it into the cubbyhole of a single-use token. The service returns that token instead of the secret. Logically, the response is wrapped by the token, and retrieval requires an unwrap operation against that token. Functionally, the token authorizes use of an encryption key from Vault\u2019s keyring to decrypt the data.\n\nThis mechanism supports three security objectives: cover, malfeasance detection, and limited lifetime of secret exposure. Cover is provided because the value transmitted across the wire is not the actual secret but a reference to it\u2014the response-wrapping token. Logs and captured traffic do not directly reveal sensitive information. Malfeasance detection is ensured because only a single party can unwrap the token and see what is inside. A client that receives a token that cannot be unwrapped can trigger an immediate security incident. A client can also inspect a token before unwrapping to confirm that its origin matches the expected location in Vault. Lifetime is limited because the response-wrapping token has a lifetime separate from the wrapped secret, and it can be much shorter. If a client fails to unwrap the token, it expires quickly.\n\nWhen a response is wrapped, the normal API response does not contain the original secret. Instead, it contains metadata about the response-wrapping token: the token TTL, the actual token value, creation time, creation path, and, if applicable, a wrapped accessor. The wrapped accessor applies when the wrapped response is an authentication response containing a Vault Token. It allows orchestration systems such as Nomad to control secret lifetime based on job lifetime without unwrapping the token or learning the token ID inside. Vault does not sign response-wrapping tokens because the token carries no authoritative data; it is merely an access mechanism. Validation is performed by interacting with the Vault server itself. If a client is pointed to the wrong server, an attacker could supply a wrong signing key just as easily as a wrong address, so signatures add little protection.\n\nVault exposes several operations through the sys/wrapping path. Lookup retrieves the token\u2019s creation time, creation path, and TTL. This path is unauthenticated and available to response-wrapping tokens themselves, so a holder can always validate token properties. Unwrap returns the original wire-format response, which can be used directly with API clients. Rewrap migrates wrapped data to a new response-wrapping token, useful for long-lived secrets such as a PKI backend root CA key that must remain unseen but available for signing CRLs. Wrap is a helper endpoint that echoes data back in a response-wrapping token, though blocking it does not prevent arbitrary data from being wrapped elsewhere in Vault.\n\nResponse wrapping is per-request and is triggered by supplying a desired TTL for the response-wrapping token. The client sets this using the X-Vault-Wrap-TTL header, which accepts an integer number of seconds or a duration string such as 15s, 20m, or 25h. The Vault CLI uses the -wrap-ttl parameter, and the Go API uses a helper function that maps operations and paths to desired TTLs. When wrapping is requested, Vault serializes the original HTTP response, generates a new single-use token with the supplied TTL, stores the serialized response in that token\u2019s cubbyhole, and returns a new response containing the token ID, TTL, and path in a wrap information object. Policies can control minimum and maximum wrapping TTLs.\n\nValidation is essential for detecting malfeasance and is straightforward. First, if a client expects a response-wrapping token and none arrives, the token may have been intercepted and blocked, which should trigger an immediate investigation. Second, performing a lookup reveals whether the token has already been unwrapped, expired, or been revoked. An invalid lookup does not prove interception\u2014the client may simply have started slowly and allowed the TTL to expire\u2014but it should still prompt an alert, ideally with Vault audit logs to determine whether the token was unwrapped. Third, the client validates that the creation path matches expectations. A TLS key or certificate should come from a path such as pki/issue/...; an unexpected path may indicate the data was read and re-wrapped into a new token. Paths beginning with cubbyhole or sys/wrapping/wrap warrant particular care. For kv secrets engines, exact path matches are best; checking only a prefix such as secret/ is insufficient if the expected source is secret/foo and the token carries secret/bar. Fourth, after prefix validation, the client unwraps the token. A failed unwrap should trigger the same immediate investigation as a failed lookup.\n\nThese steps provide strong assurance that the data was seen only by the intended client and that interception or tampering generates a security alert. \"A new single-use token is generated with the TTL supplied by the client\". This creation step is central to the model: the client controls how long the wrapping token remains valid, which directly bounds the window in which an intermediary could attempt to unwrap the secret. Because wrapping depends on a Vault Token and the cubbyhole storage model, it should not be confused with normal secret delivery. It is a temporary, single-use authorization mechanism designed to limit exposure and detect unauthorized access, not a replacement for standard secret retrieval patterns.",
+      "entities": [
+        {
+          "name": "Vault Response Wrapping",
+          "entity_type": "Record",
+          "aliases": [
+            "response-wrapped token"
+          ],
+          "properties": {}
+        },
+        {
+          "name": "Vault Token",
+          "entity_type": "Record",
+          "aliases": [
+            "Vault client token",
+            "Vault service token"
+          ],
+          "properties": {}
+        },
+        {
+          "name": "Vault Policy",
+          "entity_type": "Policy",
+          "aliases": [
+            "Vault ACL policy"
+          ],
+          "properties": {}
+        }
+      ],
+      "edges": [
+        {
+          "source": "Vault Response Wrapping",
+          "target": "Vault Token",
+          "rel_type": "DEPENDS_ON",
+          "source_type": "Record",
+          "target_type": "Record",
+          "evidence_chunk_index": 10,
+          "weight": 1.0,
+          "properties": {}
+        }
+      ]
+    },
+    {
+      "document_id": "vault-concepts-password-policies",
+      "doc_version": 1,
+      "title": "Vault Password Policy Concepts",
+      "source_uri": "https://developer.hashicorp.com/vault/docs/concepts/password-policies",
+      "text": "A Vault Password Policy is a set of instructions that determines how Vault generates passwords for external systems. These policies are used by a subset of secret engines to configure credential generation. Not every secret engine supports password policies, so administrators should verify compatibility for the specific engine in use. Password policies are available in Vault version 1.5 and later.\n\nIt is important to distinguish Vault Password Policies from Vault Policies. Despite sharing similar names, they are unrelated concepts. Vault Policies govern access control and authorization within Vault, whereas Password Policies govern the composition and generation of credentials for external systems such as databases, LDAP, and AWS.\n\nPassword policies are considered an advanced feature of Vault. This generates credentials for external systems (databases, LDAP, AWS, etc.) and should be used with caution. Because these credentials provide access to systems outside of Vault, misconfiguration can introduce security risks or operational failures.\n\nEach password policy has two fundamental components: a length and a set of rules. The length parameter specifies how long the generated password will be and must be at least four characters. Length is not itself a rule; it is the only configuration element that does not follow the guess-and-check approach used by rules.\n\nRules are assertions applied to a candidate password string to determine whether it is acceptable. A charset rule, for example, states that a password must contain at least one character from a specified character set. Multiple rules can be combined to create complex requirements, such as requiring at least one lowercase letter, one uppercase letter, one number, and one special character.\n\nCandidate passwords are randomly generated from the de-duplicated union of charsets found in all rules. Each candidate is then checked against every rule to determine validity. To generate a candidate, Vault requires a cryptographically secure random number generator, a character set, and a password length. The random number generator produces indices into the charset array to select characters. Because random byte values range from 0 to 255, Vault uses a modulo operation to map values into the charset bounds. When the charset length does not evenly divide 256, this can introduce selection bias. Vault prevents bias by calculating a maximum allowable index value and discarding any random values that exceed it, continuing until the password is fully populated.\n\nPerformance depends heavily on policy configuration. The total generation time is approximately the time to generate one candidate multiplied by the number of candidates that must be produced before one passes all rules. More restrictive policies generally take longer to satisfy. As password length increases, generation time initially trends downward because the probability of satisfying subset requirements improves, then levels off, and eventually rises as more characters must be generated. Small required subsets, such as a four-character symbol set, can cause dramatic performance degradation compared to larger subsets like lowercase letters.\n\nVault ships with a default password policy that applies when no explicit policy is assigned. The default policy requires twenty characters total, including at least one uppercase character, one lowercase character, one number, and one special character.\n\nThe Vault Database Secrets Engine can depend on a password policy to govern how dynamic database credentials are created. When a Dynamic Database Credential is requested, the database secrets engine may invoke the assigned password policy to generate a password that meets the defined length and rule requirements before issuing it to the requesting application. This integration ensures that credentials for external databases conform to organizational standards without manual intervention.\n\nPassword policies are authored in HCL or JSON. At least one charset must be specified for a policy to be valid; a policy defining only a length is rejected. When multiple charset rules exist, their character sets are combined and de-duplicated before candidate generation, though each individual rule must still be satisfied. Overlapping characters between rules do not create bias toward the overlapping set.",
+      "entities": [
+        {
+          "name": "Vault Password Policy",
+          "entity_type": "Policy",
+          "aliases": [
+            "Vault credential password policy"
+          ],
+          "properties": {}
+        },
+        {
+          "name": "Vault Database Secrets Engine",
+          "entity_type": "Component",
+          "aliases": [
+            "Vault database secrets mount"
+          ],
+          "properties": {}
+        },
+        {
+          "name": "Dynamic Database Credential",
+          "entity_type": "Record",
+          "aliases": [
+            "dynamic PostgreSQL credential"
+          ],
+          "properties": {}
+        }
+      ],
+      "edges": [
+        {
+          "source": "Vault Database Secrets Engine",
+          "target": "Vault Password Policy",
+          "rel_type": "DEPENDS_ON",
+          "source_type": "Component",
+          "target_type": "Policy",
+          "evidence_chunk_index": 1,
+          "weight": 1.0,
+          "properties": {}
+        }
+      ]
+    },
+    {
+      "document_id": "vault-concepts-duration-format",
+      "doc_version": 1,
+      "title": "Vault Duration String Format",
+      "source_uri": "https://developer.hashicorp.com/vault/docs/concepts/duration-format",
+      "text": "HashiCorp Vault uses a dedicated duration string format whenever configuration settings or API parameters require a span of time rather than a specific point in time. This format appears across Vault configuration, including telemetry settings such as usage_gauge_period, which controls how frequently high-cardinality usage data is collected. Understanding this format is essential for configuring lease lifetimes, token renewal intervals, and other time-dependent Vault behaviors.\n\nA duration string consists of a possibly signed sequence of decimal numbers. Each number may include an optional fractional component and an optional unit suffix. When no unit suffix is provided, Vault interprets the value as seconds. This default behavior simplifies common configurations while still allowing precise control when needed.\n\nVault supports seven time unit suffixes. Nanoseconds are represented by ns, microseconds by us or the Unicode symbol \u00b5s, milliseconds by ms, seconds by s, minutes by m, hours by h, and days by d. These units allow administrators to express intervals ranging from extremely short sub-second periods to multi-day durations without converting everything to a single base unit.\n\nPractical examples illustrate how the format works in real configurations. A value of 100 represents one hundred seconds and is equivalent to 100s. Longer operational windows can be expressed as 60h for sixty hours or 50d for fifty days. Fractional values are also supported, so 1.5h represents one and a half hours. For sub-second precision, 100ms indicates one hundred milliseconds, while 50ns indicates fifty nanoseconds. Multiple components can be combined in a single string, such as 1h30m, to represent one hour and thirty minutes.\n\nThis duration format is especially relevant to Vault lease and token management. A Vault Lease (Record) tracks the duration for which a secret or credential remains valid, and its TTL and maximum TTL are commonly expressed using this duration string format. Similarly, a Vault Token (Record) carries lease information that defines how long the token can be used and whether it can be renewed. When configuring secret engines or auth methods, administrators set lease durations using these strings to control how quickly credentials expire and how often clients must reauthenticate or renew.\n\nIt is important to distinguish duration strings from absolute timestamps. A duration expresses a relative interval of time, such as thirty minutes or seven days, whereas an absolute timestamp identifies a specific moment, such as a calendar date and time. Vault uses duration strings for intervals like lease periods and renewal increments, not for scheduling events at a fixed wall-clock time. This distinction prevents configuration errors where an administrator might mistakenly provide a timestamp where a relative duration is expected.\n\nBecause the format supports signed values, negative durations are technically parseable, though their practical meaning depends on the specific Vault configuration context. Administrators should verify that a given parameter accepts negative values before using them, as some settings may reject or ignore them. Fractional components combined with different units provide flexibility, but care should be taken to avoid ambiguity, particularly when mixing very large and very small units in the same string.",
+      "entities": [
+        {
+          "name": "Vault Lease",
+          "entity_type": "Record",
+          "aliases": [
+            "Vault secret lease"
+          ],
+          "properties": {}
+        },
+        {
+          "name": "Vault Token",
+          "entity_type": "Record",
+          "aliases": [
+            "Vault client token",
+            "Vault service token"
+          ],
+          "properties": {}
+        }
+      ],
+      "edges": []
+    },
+    {
+      "document_id": "vault-command-auth-enable",
+      "doc_version": 1,
+      "title": "vault auth enable",
+      "source_uri": "https://developer.hashicorp.com/vault/docs/commands/auth/enable",
+      "text": "The `vault auth enable` command mounts an authentication method at a specified path within Vault. Authentication methods verify the identity of users or machines and determine what they are allowed to do inside Vault. When an operator enables an auth method, Vault reserves that path exclusively for the method. If an auth method already exists at the requested path, Vault returns an error and does not create a duplicate mount. Because each path must be unique across all auth methods, operators should plan their mount layout before enabling methods to avoid conflicts.\n\nAfter an auth method is enabled, it usually requires additional configuration before it can authenticate clients. The exact configuration steps depend on the auth method being mounted. For example, the Kubernetes Auth Method requires configuration that tells Vault how to communicate with a Kubernetes cluster, including the Kubernetes API host and the CA certificate used to verify the API server. The AppRole Auth Method requires configuration of roles, which bind a set of policies and constraints to a specific role identifier. Neither method is immediately usable for authentication solely by being enabled; the follow-up configuration is what connects the mount to real-world identities.\n\nAn auth method is responsible for authenticating users or machines and assigning them policies and a token with which they can access Vault. This means that successful authentication produces two outcomes: the client receives a Vault Token, and that token is associated with one or more Vault Policies. The policy defines the client's permissions, such as which secrets paths can be read or written, while the token is the credential presented in subsequent requests to prove identity and authorization.\n\nAuthentication is usually mapped to policy. In practice, this means that an operator configures an auth method so that a particular identity or group receives a predefined set of policies. For Kubernetes Auth Method, this might involve mapping a Kubernetes service account in a specific namespace to a Vault role that carries a particular policy. For AppRole Auth Method, this involves assigning policies to a role so that any machine presenting the correct role ID and secret ID receives those policies when it authenticates. The mapping ensures that authentication and authorization remain coupled but distinct concerns.\n\nA practical workflow begins with enabling the method at a chosen path. An operator might run `vault auth enable kubernetes` to mount the Kubernetes Auth Method at `kubernetes/`, or `vault auth enable approle` to mount AppRole at `approle/`. The optional `-path` flag allows the mount to be placed at a non-default location, such as `vault auth enable -path=cluster-a kubernetes`. After mounting, the operator configures the method, writes policies, and binds those policies to roles or identities within the auth method. When a user or machine authenticates through the configured method, Vault issues a Vault Token that reflects the assigned Vault Policy, allowing scoped access to secrets and other Vault resources.\n\nThe command also supports flags that control mount behavior and audit handling. Operators can set a description for the mount, control whether the mount appears in UI listings, mark the method as local-only so it is not replicated, or specify seal wrapping for mount data. Flags such as `-token-type` influence the kind of tokens issued, while lease-related flags control default and maximum lease durations for the auth method. These settings are applied at mount time and can shape how tokens and audit entries behave for the life of the auth method.",
+      "entities": [
+        {
+          "name": "Kubernetes Auth Method",
+          "entity_type": "Component",
+          "aliases": [
+            "Kubernetes authentication method"
+          ],
+          "properties": {}
+        },
+        {
+          "name": "AppRole Auth Method",
+          "entity_type": "Component",
+          "aliases": [
+            "AppRole authentication method"
+          ],
+          "properties": {}
+        },
+        {
+          "name": "Vault Token",
+          "entity_type": "Record",
+          "aliases": [
+            "Vault client token",
+            "Vault service token"
+          ],
+          "properties": {}
+        },
+        {
+          "name": "Vault Policy",
+          "entity_type": "Policy",
+          "aliases": [
+            "Vault ACL policy"
+          ],
+          "properties": {}
+        }
+      ],
+      "edges": []
+    },
+    {
+      "document_id": "vault-command-auth-tune",
+      "doc_version": 1,
+      "title": "vault auth tune: Configuring Auth Method Lease and Token Behavior",
+      "source_uri": "https://developer.hashicorp.com/vault/docs/commands/auth/tune",
+      "text": "The `vault auth tune` command adjusts configuration options for an auth method at a specific mount path. Operators must understand that the PATH argument identifies where the auth method is enabled, not the auth type itself. This distinction matters because tuning applies to the mounted instance, and changes affect every credential issued through that mount.\n\nLease duration is one of the most consequential settings. The `-default-lease-ttl` flag establishes how long credentials remain valid by default, while `-max-lease-ttl` sets the upper boundary for lease renewals. If either value is unspecified, Vault falls back to the server's globally configured default or maximum lease TTL, or to a previously configured value for that auth method. The `-max-lease-ttl` value may override the server's global maximum, allowing it to be longer or shorter as needed. For example, an operator can shorten a default lease from 768 hours to 72 hours to reduce the window of exposure for short-lived workloads. To return a setting to the system default, the value `-1` can be supplied.\n\n\"The default lease TTL for this auth method.\"\n\nThis definition clarifies that `-default-lease-ttl` governs the baseline validity period for leases generated by the tuned auth method, directly influencing how often clients must reauthenticate or renew.\n\nToken behavior is controlled through the `-token-type` flag, which specifies the kind of Vault Token returned by the auth method. Because different auth methods issue tokens with distinct characteristics, tuning this value changes how those tokens are managed, renewed, and revoked. This is especially relevant for the Kubernetes Auth Method, where workloads rely on short-lived tokens to access secrets. Adjusting lease TTLs and token type at the Kubernetes mount path alters the tokens issued to pods and service accounts, affecting their lifetime and renewal cadence.\n\nAudit visibility can be refined with `-audit-non-hmac-request-keys` and `-audit-non-hmac-response-keys`. These flags identify request and response keys that audit devices should not HMAC, making them visible in plaintext within audit logs. Multiple keys may be specified by repeating the flag once per key. Operators use this selectively to aid troubleshooting or compliance without broadly exposing sensitive fields.\n\nAdditional mount-level options include `-allowed-response-headers` and `-passthrough-request-headers` for controlling HTTP header behavior, `-description` for documenting the mount, `-listing-visibility` for toggling UI listing as `unauth` or `hidden`, and `-trim-request-trailing-slashes` for compatibility with standards-based APIs. Plugin-backed auth methods can be versioned using `-plugin-version`, though the new version does not take effect until the mount is reloaded.\n\nUser lockout controls are available for userpass, ldap, and AppRole Auth Method mounts. Introduced in Vault 1.13, these options include `-user-lockout-threshold` for the number of failed login attempts permitted before lockout, `-user-lockout-duration` for how long the lockout persists, `-user-lockout-counter-reset-duration` for when the failure counter resets, and `-user-lockout-disable` to turn the feature off. Applying these settings to an AppRole mount helps protect role-based credentials from brute-force attempts.\n\nAccess to `vault auth tune` requires a Vault Policy granting `update` and `sudo` capabilities on the `sys/mounts/auth/PATH/tune` endpoint. Viewing the current configuration with `vault read sys/auth/PATH/tune` requires `read` and `sudo` capabilities on the corresponding read endpoint. Operators should verify existing settings before applying changes, since tuning modifies the live configuration of an active auth method and immediately affects newly issued credentials.",
+      "entities": [
+        {
+          "name": "Kubernetes Auth Method",
+          "entity_type": "Component",
+          "aliases": [
+            "Kubernetes authentication method"
+          ],
+          "properties": {}
+        },
+        {
+          "name": "AppRole Auth Method",
+          "entity_type": "Component",
+          "aliases": [
+            "AppRole authentication method"
+          ],
+          "properties": {}
+        },
+        {
+          "name": "Vault Token",
+          "entity_type": "Record",
+          "aliases": [
+            "Vault client token",
+            "Vault service token"
+          ],
+          "properties": {}
+        },
+        {
+          "name": "Vault Policy",
+          "entity_type": "Policy",
+          "aliases": [
+            "Vault ACL policy"
+          ],
+          "properties": {}
+        }
+      ],
+      "edges": []
+    },
+    {
+      "document_id": "vault-secrets-databases",
+      "doc_version": 1,
+      "title": "Vault Database Secrets Engine Evaluation Corpus",
+      "source_uri": "https://developer.hashicorp.com/vault/docs/secrets/databases",
+      "text": "The Vault Database Secrets Engine generates database credentials dynamically based on configured roles. It works with a number of different databases through a plugin interface. There are built-in database types, and an exposed framework for running custom database types for extendability. Services that need to access a database no longer need to hardcode credentials; they can request them from Vault and use Vault's leasing mechanism to more easily roll keys. These are referred to as dynamic roles or dynamic secrets.\n\nBecause every service accesses the database with unique credentials, auditing becomes simpler when questionable data access is discovered. Administrators can track access down to the specific instance of a service based on the SQL username.\n\nVault makes use of its own internal revocation system to ensure that users become invalid within a reasonable time of the lease expiring.\n\nTo begin, enable the Vault Database Secrets Engine. By default, the secrets engine enables at the name of the engine. To enable it at a different path, use the -path argument. Next, configure Vault with the proper plugin and connection information. This includes specifying the plugin name, connection URL, allowed roles, and the username and password of a database user created specifically for Vault to use. This user, called the root user within the documentation, manipulates dynamic and static users within the database and must have appropriate permissions to create, update credentials, and delete other database users.\n\nThe secrets engine can configure multiple database connections. After configuration, strongly consider rotating the root user password so that the Vault user is not accessible by any users other than Vault itself.\n\nConfigure a role that maps a name in Vault to a set of creation statements to create the database credential. The {{username}} and {{password}} fields are populated by the plugin with dynamically generated values. In some plugins, the {{expiration}} field is also supported.\n\nAfter the secrets engine is configured and a user or machine has a Vault token with proper permission, it can generate credentials by reading from the /creds endpoint with the name of the role. The response includes a lease ID, lease duration, renewability flag, username, and password.\n\nVault also supports static roles for all database secrets engines. Static roles are a 1-to-1 mapping of Vault roles to usernames in a database. With static roles, Vault stores and automatically rotates passwords for the associated database user based on a configurable period of time or rotation schedule. When the database user is onboarded into Vault via the Create static role API, the user's password is automatically rotated. Automatic rotation can be disabled for all roles at the config level with the skip_static_role_import_rotation field or per role with the skip_import_rotation field.\n\nWhen a client requests credentials for the static role, Vault returns the current password for whichever database user is mapped to the requested role. With static roles, anyone with proper Vault policies can access the associated user account in the database.\n\nDo not use static roles for root database credentials. Do not manage the same root database credentials that you provide to Vault in config/ with static roles. Vault does not distinguish between standard credentials and root credentials when rotating passwords. If you assign your root credentials to a static role, any dynamic or static users managed by that database configuration will fail after rotation because the password for config/ is no longer valid. If you need to rotate root credentials, use the Rotate root credentials API endpoint.\n\nAs of Vault 1.6, all databases support dynamic roles and static roles. All plugins except MongoDB Atlas support rotating the root user's credentials. MongoDB Atlas cannot support rotating the root user's credentials because it uses a public and private key pair to authenticate.\n\nPasswords are generated via Password Policies. Databases can optionally set a password policy for use across all roles or at the individual role level for that database. Each database has a default password policy defined as 20 characters with at least 1 uppercase character, at least 1 lowercase character, at least 1 number, and at least 1 dash character.\n\nAs of Vault 1.10, you can specify the option disable_escaping with a value of true in some secrets engines to prevent Vault from escaping special characters in the username and password fields. This is necessary for some alternate connection string formats, such as ADO with MSSQL or Azure SQL.\n\nThe database secrets engine allows custom database types to be run through the exposed plugin interface. Database systems support a variety of authentication methods and credential types. The credential_type and credential_config parameters of dynamic and static roles configure the credential that Vault will generate and make available to database plugins.\n\n## Supporting source excerpts\n\n> The database secrets engine generates database credentials dynamically based on configured roles.\n\n> Configure Vault with the proper plugin and connection information.",
+      "entities": [
+        {
+          "name": "Vault Database Secrets Engine",
+          "entity_type": "Component",
+          "aliases": [
+            "Vault database secrets mount"
+          ],
+          "properties": {}
+        },
+        {
+          "name": "Database Connection",
+          "entity_type": "Component",
+          "aliases": [
+            "database connection configuration"
+          ],
+          "properties": {}
+        },
+        {
+          "name": "Dynamic Database Credential",
+          "entity_type": "Record",
+          "aliases": [
+            "dynamic PostgreSQL credential"
+          ],
+          "properties": {}
+        },
+        {
+          "name": "Vault Lease",
+          "entity_type": "Record",
+          "aliases": [
+            "Vault secret lease"
+          ],
+          "properties": {}
+        },
+        {
+          "name": "Vault Policy",
+          "entity_type": "Policy",
+          "aliases": [
+            "Vault ACL policy"
+          ],
+          "properties": {}
+        }
+      ],
+      "edges": [
+        {
+          "source": "Vault Database Secrets Engine",
+          "target": "Dynamic Database Credential",
+          "rel_type": "CONTAINS",
+          "source_type": "Component",
+          "target_type": "Record",
+          "evidence_chunk_index": 8,
+          "weight": 1.0,
+          "properties": {}
+        },
+        {
+          "source": "Vault Database Secrets Engine",
+          "target": "Database Connection",
+          "rel_type": "CONTAINS",
+          "source_type": "Component",
+          "target_type": "Component",
+          "evidence_chunk_index": 8,
+          "weight": 1.0,
+          "properties": {}
+        },
+        {
+          "source": "Dynamic Database Credential",
+          "target": "Vault Lease",
+          "rel_type": "DEPENDS_ON",
+          "source_type": "Record",
+          "target_type": "Record",
+          "evidence_chunk_index": 1,
+          "weight": 1.0,
+          "properties": {}
+        }
+      ]
+    },
+    {
+      "document_id": "vault-secrets-databases-postgresql",
+      "doc_version": 1,
+      "title": "PostgreSQL Database Secrets Engine Evaluation Corpus",
+      "source_uri": "https://developer.hashicorp.com/vault/docs/secrets/databases/postgresql",
+      "text": "The PostgreSQL Database Secrets Engine operates as a plugin of the Vault Database Secrets Engine, providing a mechanism to manage access to PostgreSQL databases without distributing long-lived credentials. PostgreSQL is one of the supported plugins for the database secrets engine. This plugin generates database credentials dynamically based on configured roles for the PostgreSQL database, and also supports Static Roles. This architecture allows Vault to act as a broker between authenticated clients and a target database, such as a Payroll Database, issuing time-bound access on demand.\n\nTo begin, an operator enables the Vault Database Secrets Engine at a chosen path. Once enabled, the administrator configures a Database Connection by specifying the plugin name, the list of allowed roles, the connection URL, and authentication parameters. Configure Vault with the proper plugin and connection information: this step establishes the trusted channel Vault uses to reach the PostgreSQL instance and create or rotate credentials. Connection string options follow the pgx library conventions, and SSL options can be supplied inline or through file references for environments using x509 client certificate authentication.\n\nAfter the connection is defined, the operator creates a role that maps a Vault identifier to SQL statements executed against the PostgreSQL database. For dynamic credentials, the role includes creation statements that define a new database role, assign a password, set an expiration, and grant specific privileges such as SELECT on tables in the public schema. The role also defines a default TTL and a maximum TTL, which govern how long generated credentials remain valid. When an authorized client or machine reads from the /creds endpoint using the role name, Vault produces a Dynamic Database Credential consisting of a unique username and password. The response includes a Vault Lease with a lease ID, lease duration, and a renewable flag, allowing the client to renew the credential within the maximum TTL before it expires and is automatically revoked.\n\nThe engine also supports Static Roles for cases where a fixed database user must be managed by Vault. In a standard static role configuration, Vault rotates the password for an existing database user on a defined rotation period. Enterprise deployments can use a rootless configuration, where multiple dedicated connections are made for each static role without requiring a privileged root account. This approach limits blast radius by ensuring each static role connects with only the minimum privileges necessary. Out-of-band password rotations performed outside Vault can cause the engine to lose synchronization with the database, requiring manual intervention to restore consistency.\n\nLease and revocation behavior is central to operational safety. Dynamic credentials are bound to a Vault Lease, and expiration triggers automatic revocation of the underlying PostgreSQL role. Clients should treat credentials as ephemeral, requesting new credentials near the start of a workload rather than caching them for extended periods. Because the engine supports username customization and credential types including password and GCP IAM, teams can align the plugin with cloud-managed PostgreSQL instances or on-premises deployments as needed. All configuration and credential generation occurs through Vault policy-controlled paths, ensuring that only authorized identities can provision or rotate database access for the Payroll Database or other downstream systems.",
+      "entities": [
+        {
+          "name": "PostgreSQL Database Secrets Engine",
+          "entity_type": "Component",
+          "aliases": [
+            "PostgreSQL secrets engine"
+          ],
+          "properties": {}
+        },
+        {
+          "name": "Vault Database Secrets Engine",
+          "entity_type": "Component",
+          "aliases": [
+            "Vault database secrets mount"
+          ],
+          "properties": {}
+        },
+        {
+          "name": "Payroll Database",
+          "entity_type": "Entity",
+          "aliases": [
+            "PostgreSQL payroll database",
+            "Payroll PostgreSQL database"
+          ],
+          "properties": {}
+        },
+        {
+          "name": "Dynamic Database Credential",
+          "entity_type": "Record",
+          "aliases": [
+            "dynamic PostgreSQL credential"
+          ],
+          "properties": {}
+        },
+        {
+          "name": "Database Connection",
+          "entity_type": "Component",
+          "aliases": [
+            "database connection configuration"
+          ],
+          "properties": {}
+        },
+        {
+          "name": "Vault Lease",
+          "entity_type": "Record",
+          "aliases": [
+            "Vault secret lease"
+          ],
+          "properties": {}
+        }
+      ],
+      "edges": [
+        {
+          "source": "Vault Database Secrets Engine",
+          "target": "PostgreSQL Database Secrets Engine",
+          "rel_type": "CONTAINS",
+          "source_type": "Component",
+          "target_type": "Component",
+          "evidence_chunk_index": 0,
+          "weight": 1.0,
+          "properties": {}
+        },
+        {
+          "source": "PostgreSQL Database Secrets Engine",
+          "target": "Payroll Database",
+          "rel_type": "AFFECTS",
+          "source_type": "Component",
+          "target_type": "Entity",
+          "evidence_chunk_index": 0,
+          "weight": 1.0,
+          "properties": {}
+        },
+        {
+          "source": "Payroll Database",
+          "target": "Dynamic Database Credential",
+          "rel_type": "CONTAINS",
+          "source_type": "Entity",
+          "target_type": "Record",
+          "evidence_chunk_index": 0,
+          "weight": 1.0,
+          "properties": {}
+        },
+        {
+          "source": "PostgreSQL Database Secrets Engine",
+          "target": "Database Connection",
+          "rel_type": "CONTAINS",
+          "source_type": "Component",
+          "target_type": "Component",
+          "evidence_chunk_index": 1,
+          "weight": 1.0,
+          "properties": {}
+        }
+      ]
+    },
+    {
+      "document_id": "vault-secrets-databases-custom",
+      "doc_version": 1,
+      "title": "Custom Database Secrets Engine Plugins",
+      "source_uri": "https://developer.hashicorp.com/vault/docs/secrets/databases/custom",
+      "text": "The Vault Database Secrets Engine supports custom database plugins through a defined plugin interface, allowing credential generation for any database without modifying Vault core code. This approach also permits databases requiring dynamically linked libraries to operate as plugins while Vault remains statically linked. Custom database support depends entirely on the database plugin interface.\n\nAll database plugins must implement the same interface, located in sdk/database/dbplugin/v5/database.go. The interface includes Initialize, NewUser, UpdateUser, DeleteUser, Type, and Close methods. Initialize acts as a constructor and accepts a configuration map along with a boolean indicating whether a database connection should be established during initialization. NewUser creates temporary users that exist until their TTL expires. UpdateUser modifies existing users, including password and expiration changes. DeleteUser removes users without erroring if the user did not previously exist. Type returns a name used for metrics and logging, while Close terminates the underlying database connection.\n\nRequest and response objects reside in the same package. Statement objects represent commands executed for specific operations. For example, creation statements map to NewUserRequest.Statements.Commands, revocation statements map to DeleteUserRequest.Statements.Commands, and rollback statements map to NewUserRequest.RollbackStatements.Commands. Renew statements appear in UpdateUserRequest.Expiration.Statements.Commands, while rotation and root rotation statements appear in UpdateUserRequest.Password.Statements.Commands. Plugins typically replace placeholders such as {{name}}, {{password}}, and {{expiration}} with associated values. The QueryHelper function in sdk/database/helper/dbutil assists with this string replacement and helps keep behavior consistent with built-in plugins.\n\nPlugins run as separate binaries outside Vault and require a main function. To serve a multiplexed plugin, use ServeMultiplex from sdk/database/dbplugin/v5. This requires github.com/hashicorp/vault/sdk v0.4.0 or above. A factory function returns an object implementing the dbplugin.Database interface. The NewDatabaseErrorSanitizerMiddleware is recommended to prevent sensitive values such as passwords from appearing in error messages. Non-multiplexed plugins use the Serve function instead, with an otherwise similar setup.\n\nOnce built, the plugin binary belongs in the plugin directory described in the plugin internals documentation. Registration into the Vault catalog requires sudo permissions and a command such as vault write sys/plugins/catalog/database/mydatabase-database-plugin with a sha256 checksum and command name. After registration, the plugin can be configured like any other database secrets engine connection by specifying plugin_name, allowed roles, and connection details.\n\nDatabase plugins can be made to implement plugin multiplexing which allows a single plugin process to be used for multiple database connections.\n\nMultiplexing should be avoided when plugin process level separation is required or when avoiding restarts across all mounts and database connections for a plugin type during crashes or reload calls is necessary.\n\nVault 1.6 introduced version 5 of the database interface, replacing the deprecated version 4. Vault continues to recognize the deprecated interface for some time, but users should upgrade to the newest version. Version 5 plugins do not function with Vault prior to 1.6, and version 4 support will be removed in a future release. Key differences include the import path changing to github.com/hashicorp/vault/sdk/database/dbplugin/v5 and function names changing from Init, CreateUser, RenewUser, RevokeUser, SetCredentials, and RotateRootCredentials to Initialize, NewUser, UpdateUser, and DeleteUser. In version 5, Vault generates passwords rather than the plugin.\n\nPlugins may optionally self-report semantic versions. Vault automatically populates the plugin version in the catalog when the plugin reports one. If a user supplies a version during registration that does not match the plugin report, Vault returns an error. Reported versions must be valid semantic versions with a leading v, such as v1.0.0 or v2.3.2-beta. Implementing the optional PluginVersioner interface requires the Vault SDK package to be at least v0.6.0.",
+      "entities": [
+        {
+          "name": "Vault Database Secrets Engine",
+          "entity_type": "Component",
+          "aliases": [
+            "Vault database secrets mount"
+          ],
+          "properties": {}
+        },
+        {
+          "name": "Database Connection",
+          "entity_type": "Component",
+          "aliases": [
+            "database connection configuration"
+          ],
+          "properties": {}
+        }
+      ],
+      "edges": []
+    },
+    {
+      "document_id": "vault-secrets-kv-kv-v2",
+      "doc_version": 1,
+      "title": "Vault KV v2 Secrets Engine Evaluation Overview",
+      "source_uri": "https://developer.hashicorp.com/vault/docs/secrets/kv/kv-v2",
+      "text": "The Vault KV v2 Secrets Engine is a component designed to store and version arbitrary static secrets within Vault physical storage. Unlike dynamic secrets engines that generate credentials on demand and manage them through leases, KV v2 manages fixed values written by an operator or application. This distinction matters during evaluation because KV v2 does not issue leases or handle automatic revocation; instead, it focuses on durable, versioned storage of sensitive configuration data such as API tokens, certificates, and connection strings.\n\nEach write operation creates a new version of the secret, allowing teams to track changes over time and revert to previous states when necessary. Versioning provides an audit trail for secret rotation and helps prevent accidental overwrites from causing irreversible data loss. Operators can configure the maximum number of versions retained per key, which controls storage growth and aligns with retention policies.\n\nWhen a secret is deleted, KV v2 performs a soft delete rather than immediately erasing the underlying data. The secret becomes inaccessible through normal read operations, but the version data remains recoverable. This behavior protects against accidental deletion and gives administrators a window to restore content before it is gone permanently. If an entry is permanently destroyed, Vault purges the underlying version data and marks the key metadata as destroyed, ensuring that the secret cannot be recovered through standard Vault interfaces.\n\nThe engine exposes a full HTTP API for programmatic access, and the Vault Terraform provider supports managing KV v2 secret resources as infrastructure as code. These integration points allow evaluation teams to automate secret lifecycle operations and validate behavior across staging and production environments. Because KV v2 stores static secrets rather than generating dynamic credentials, it is best suited for use cases where long-lived values must be versioned, protected, and recovered if needed.",
+      "entities": [
+        {
+          "name": "Vault KV v2 Secrets Engine",
+          "entity_type": "Component",
+          "aliases": [
+            "KV version 2 secrets engine"
+          ],
+          "properties": {}
+        }
+      ],
+      "edges": []
+    },
+    {
+      "document_id": "vault-secrets-kubernetes",
+      "doc_version": 1,
+      "title": "Kubernetes Secrets Engine Evaluation Reference",
+      "source_uri": "https://developer.hashicorp.com/vault/docs/secrets/kubernetes",
+      "text": "The Kubernetes Secrets Engine for Vault generates Kubernetes service account tokens, and optionally service accounts, role bindings, and roles. This component is distinct from the Kubernetes Auth Method, which authenticates external clients to Vault using Kubernetes service account tokens. The secrets engine instead provisions tokens that workloads can use to call the Kubernetes API directly.\n\nEach Vault lease issued by the engine creates a service account token attached to a defined Kubernetes ServiceAccount and returns that token to the caller. The created service account tokens have a configurable TTL and any objects created are automatically deleted when the Vault lease expires. This automatic cleanup means that when a Vault Lease expires, the associated Kubernetes service account token and any optionally created service account, role binding, or role are removed from the cluster, reducing orphaned credentials.\n\nBefore the engine can operate, an operator or configuration management tool must configure it. By default, Vault connects to Kubernetes using its own service account, often named after the Helm release when deployed with the standard Helm chart. That Vault service account must have Kubernetes permissions to manage service account tokens, and optionally service accounts, roles, and role bindings. These permissions are granted through a Kubernetes role or cluster role attached to the Vault service account with a role binding or cluster role binding. A minimal cluster role can allow creation of service account tokens, while broader roles can manage tokens, service accounts, bindings, and roles. Label-based namespace scoping additionally requires permission to read namespaces. Because Kubernetes enforces strict protections against privilege escalation, getting permissions right may require trial and error, and the Vault service account should be protected because broader permissions make it effectively a cluster administrator account.\n\nAfter enabling the engine at a mount point such as kubernetes/, an operator configures the mount and then defines a Vault role. This Vault role is not the same as a Kubernetes role; it specifies which Kubernetes service account Vault will issue tokens for, the allowed namespaces, and default TTL and audience settings. A write to the creds endpoint for that Vault role generates and returns a new Kubernetes ServiceAccount token. The resulting Vault Token record includes a lease ID, lease duration, service account name, namespace, and the token value. The token can be used with any Kubernetes API request that the service account is authorized for through its role bindings.\n\nTTLs are central to operation. A default TTL and maximum TTL can be set when creating or tuning the Vault role, and a TTL can also be supplied at token generation time, subject to the role maximum. Token expiration causes automatic revocation. Audiences can likewise be configured as defaults on the role or overridden per request, with the Kubernetes cluster default audiences used when none are specified.\n\nThe engine can optionally automate Kubernetes object lifecycle management. A Vault role can be configured to automatically generate a service account and role binding, and optionally a Kubernetes role itself, using parameters such as kubernetes_role_name or generated_role_rules. This reduces manual setup but requires that Vault's service account have access to the resources it is granting.\n\nA critical caution concerns audiences and credential reuse. We do not recommend using tokens created by the Kubernetes Secrets Engine to authenticate with the Vault Kubernetes Auth Method. This will generate many unique identities in Vault that will be hard to manage. Tokens from the secrets engine are intended for Kubernetes API access, not for Vault authentication, and should be scoped to the specific audiences and namespaces required by the workload.",
+      "entities": [
+        {
+          "name": "Kubernetes Secrets Engine",
+          "entity_type": "Component",
+          "aliases": [
+            "Vault Kubernetes secrets engine"
+          ],
+          "properties": {}
+        },
+        {
+          "name": "Kubernetes ServiceAccount",
+          "entity_type": "Component",
+          "aliases": [
+            "Kubernetes service account"
+          ],
+          "properties": {}
+        },
+        {
+          "name": "Vault Lease",
+          "entity_type": "Record",
+          "aliases": [
+            "Vault secret lease"
+          ],
+          "properties": {}
+        },
+        {
+          "name": "Vault Token",
+          "entity_type": "Record",
+          "aliases": [
+            "Vault client token",
+            "Vault service token"
+          ],
+          "properties": {}
+        },
+        {
+          "name": "Kubernetes Auth Method",
+          "entity_type": "Component",
+          "aliases": [
+            "Kubernetes authentication method"
+          ],
+          "properties": {}
+        }
+      ],
+      "edges": [
+        {
+          "source": "Kubernetes Secrets Engine",
+          "target": "Kubernetes ServiceAccount",
+          "rel_type": "CONTAINS",
+          "source_type": "Component",
+          "target_type": "Component",
+          "evidence_chunk_index": 0,
+          "weight": 1.0,
+          "properties": {}
+        },
+        {
+          "source": "Vault Lease",
+          "target": "Kubernetes ServiceAccount",
+          "rel_type": "AFFECTS",
+          "source_type": "Record",
+          "target_type": "Component",
+          "evidence_chunk_index": 0,
+          "weight": 1.0,
+          "properties": {}
+        }
+      ]
+    },
+    {
+      "document_id": "vault-command-secrets-tune",
+      "doc_version": 1,
+      "title": "Vault secrets tune Command Reference",
+      "source_uri": "https://developer.hashicorp.com/vault/docs/commands/secrets/tune",
+      "text": "The `vault secrets tune` command adjusts configuration options for a secrets engine mounted at a specific PATH. The PATH argument identifies where the secrets engine is enabled, not the engine type itself. Operators use this command to modify lease behavior, audit logging exclusions, mount descriptions, and other mount-specific settings without disabling or re-enabling the secrets engine.\n\nBefore applying changes, inspect the current mount configuration by reading `sys/mounts/<PATH>/tune`. This endpoint returns fields such as `default_lease_ttl`, `max_lease_ttl`, `description`, `force_no_cache`, and any audit non-HMAC key lists. Reviewing these values first ensures that tuning operations target the correct mount and preserve intended operational boundaries.\n\nA common tuning scenario involves changing the default lease TTL and excluding sensitive request or response keys from HMAC hashing in audit logs. For example, an operator might set a default lease TTL of 18 hours on a PKI mount while excluding `common_name` from request audit data and `serial_number` from response audit data. After executing the command, Vault confirms the mount was tuned, and a subsequent read of the tune endpoint reflects the updated values. Multiple non-HMAC request keys can be specified by repeating the flag once per key.\n\nThe command supports several flags for precise mount configuration. The `-default-lease-ttl` flag sets \"The default lease TTL for this secrets engine.\" If omitted, Vault falls back to the server's globally configured default lease TTL or a previously configured value for that mount. Duration format strings are required. Similarly, `-max-lease-ttl` defines the maximum lease TTL and may override the server's global maximum, allowing it to be longer or shorter as needed. Other flags include `-description` for mount metadata, `-listing-visibility` to control UI listing exposure, and `-audit-non-hmac-request-keys` or `-audit-non-hmac-response-keys` to specify keys excluded from audit HMAC.\n\nTuning default lease TTL directly affects how Vault Lease (Record) objects behave for a secrets engine such as the Vault Database Secrets Engine (Component). When the database engine issues dynamic credentials, each lease carries a TTL that governs validity. The mount's default lease TTL establishes the initial lease duration unless the engine or request overrides it, while the max lease TTL caps the longest permissible lease. Operators must align these values with database credential rotation policies to avoid premature expiration or excessively long-lived access.\n\nIt is important to distinguish PATH from engine type. The PATH is the mount point where an engine instance is enabled, such as `pki/` or `database/`, whereas the engine type describes the backend implementation, such as the Vault KV v2 Secrets Engine (Component) or the Vault Database Secrets Engine (Component). Tuning applies to the mount at the given PATH, so two mounts of the same engine type can have different lease TTLs, audit exclusions, and descriptions based on their individual PATH configurations.\n\nSome secrets engines can also be tuned through the Vault GUI. In the interface, operators navigate to the mounted engine, select Configure, and adjust TTL, maximum TTL, and description settings before saving. This provides a visual alternative to the CLI for supported plugins, though the underlying mount configuration remains the same regardless of the method used.",
+      "entities": [
+        {
+          "name": "Vault Database Secrets Engine",
+          "entity_type": "Component",
+          "aliases": [
+            "Vault database secrets mount"
+          ],
+          "properties": {}
+        },
+        {
+          "name": "Vault Lease",
+          "entity_type": "Record",
+          "aliases": [
+            "Vault secret lease"
+          ],
+          "properties": {}
+        },
+        {
+          "name": "Vault KV v2 Secrets Engine",
+          "entity_type": "Component",
+          "aliases": [
+            "KV version 2 secrets engine"
+          ],
+          "properties": {}
+        }
+      ],
+      "edges": [
+        {
+          "source": "Vault Database Secrets Engine",
+          "target": "Vault Lease",
+          "rel_type": "AFFECTS",
+          "source_type": "Component",
+          "target_type": "Record",
+          "evidence_chunk_index": 2,
+          "weight": 1.0,
+          "properties": {}
+        }
+      ]
+    },
+    {
+      "document_id": "vault-command-token-create",
+      "doc_version": 1,
+      "title": "vault token create",
+      "source_uri": "https://developer.hashicorp.com/vault/docs/commands/token/create",
+      "text": "The `vault token create` command generates a new Vault Token (Record) for authentication. Vault creates this token as a child of the currently authenticated token. When the child token exists in the same namespace as the parent, it inherits all policies and permissions associated with the parent token unless explicitly overridden. \"child token inherits all policies and permissions associated with the parent token\". This inheritance simplifies operational consistency within a namespace but requires careful review because the new token can exercise the same access rights as its creator.\n\nCross-namespace creation behaves differently. Vault does not automatically assign all parent policies when the child token is created in a different namespace. Instead, it assigns explicitly requested policies for the target namespace along with `default` when applicable. Administrators should therefore verify the resulting policy set rather than assuming parent permissions carry over across namespace boundaries.\n\nPolicy assignment is controlled with the `-policy` flag, which can be specified multiple times to attach multiple Vault Policy (Policy) objects to a token. Explicitly assigning policies overrides inherited permissions for same-namespace tokens. The `-no-default-policy` flag detaches the `default` policy from the token's policy set when that baseline access is not desired. Because token creation and policy assignment is a sensitive operation, it should be restricted to authorized principals and reviewed through audit logging.\n\nToken lifetime and renewal behavior are governed by several options. The `-ttl` flag sets the initial TTL requested for the token, though it does not establish the maximum lifetime or the TTL used for periodic renewals. If no TTL is associated with the token, it cannot be renewed. When a TTL is present, the token expires after that period unless renewed. The `-period` flag creates a periodic token whose TTL resets after each successful renewal, while `-explicit-max-ttl` imposes a hard lifetime limit measured from creation that renewals cannot extend. The `-renewable` flag controls whether renewal is permitted up to the maximum TTL.\n\nUsage constraints help bound token risk. The `-use-limit` flag specifies how many times a token can be used before automatic revocation; by default, tokens may be used unlimited times until expiration. The `-orphan` flag creates a token with no parent, preventing revocation when the creating token expires, and requires sudo permissions. Similarly, specifying a static `-id` or creating a periodic token requires sudo privileges.\n\nIdentification and auditing options support operational tracking. The `-display-name` flag associates a non-sensitive name with the token to help identify it in logs and tooling. The `-metadata` flag attaches arbitrary key-value pairs that are written to the audit log when the token is used, providing traceability without exposing the token value itself. The `-wrap-ttl` flag wraps the response in a cubbyhole token for retrieval via `vault unwrap`, limiting direct exposure of the created token.\n\nA illustrative command for attaching specific policies is:\n\n```\n$ vault token create -policy=my-policy -policy=other-policy\n```\n\nIf a role is specified with `-role`, the role may override parameters supplied on the command line. The locally authenticated token must have permission for `auth/token/create/<role>`. Actual token values are not displayed as part of this guidance, reflecting the principle that token creation and policy assignment are sensitive operations whose outputs must be handled through secure channels and audit review.",
+      "entities": [
+        {
+          "name": "Vault Token",
+          "entity_type": "Record",
+          "aliases": [
+            "Vault client token",
+            "Vault service token"
+          ],
+          "properties": {}
+        },
+        {
+          "name": "Vault Policy",
+          "entity_type": "Policy",
+          "aliases": [
+            "Vault ACL policy"
+          ],
+          "properties": {}
+        }
+      ],
+      "edges": [
+        {
+          "source": "Vault Policy",
+          "target": "Vault Token",
+          "rel_type": "AFFECTS",
+          "source_type": "Policy",
+          "target_type": "Record",
+          "evidence_chunk_index": 0,
+          "weight": 1.0,
+          "properties": {}
+        }
+      ]
+    },
+    {
+      "document_id": "vault-command-token-renew",
+      "doc_version": 1,
+      "title": "vault token renew",
+      "source_uri": "https://developer.hashicorp.com/vault/docs/commands/token/renew",
+      "text": "The `vault token renew` command extends the lease of a Vault Token (Record), allowing it to remain valid beyond its original expiration. Renewal operates against the Vault Lease (Record) associated with the token and directly affects how long the credential can authenticate requests. If no TOKEN argument is supplied, the command renews the locally authenticated token using the self-renewal endpoint.\n\nRenewal is not guaranteed. It fails when the token is not marked renewable, when the token has already been revoked, or when the token has reached its maximum TTL. These constraints protect the system from indefinitely extending short-lived credentials and ensure that revoked access cannot be restored through renewal.\n\n\"The `token renew` renews a token's lease, extending the amount of time it can be used.\" This statement defines the core purpose of the command: it does not create a new token but prolongs the existing lease. Understanding this distinction is important because renewal preserves the token's policies, accessor, and identity while only adjusting its remaining lifetime.\n\nAn operator can renew a token by providing its value directly, or by using the `-accessor` flag when only the token accessor is available. The accessor path supports limited operations without exposing the secret token itself, which is useful in workflows where the actual token value must remain protected. Renewal output omits the token value when the accessor method is used.\n\nThe `-increment` flag requests a specific lease extension, expressed as a duration such as `30m`. Vault applies the default TTL when no increment is specified. Periodic tokens do not honor increment requests. The `--fail-if-not-fulfilled` flag causes the command to return an error if Vault cannot grant the full requested increment, which is useful for automation that must not proceed with a partially fulfilled lease.\n\nOutput formatting is controlled with `-format`, accepting `table`, `json`, or `yaml`, and can also be set through the `VAULT_FORMAT` environment variable. This allows evaluation scripts to parse renewal results programmatically and verify the resulting `token_duration` and `token_renewable` fields.\n\nPractical renewal should always be paired with checks of the token's renewable status and remaining TTL before attempting extension. Because renewal consumes lease capacity and is bounded by maximum TTL, operators should treat it as a mechanism for temporary access extension rather than a substitute for token rotation.\n\nExample command:\n\n```\n$ vault token renew -increment=1h -format=json\n```\n\nThis requests a one-hour extension for the current token and returns structured output suitable for integration with automated lease management pipelines.",
+      "entities": [
+        {
+          "name": "Vault Token",
+          "entity_type": "Record",
+          "aliases": [
+            "Vault client token",
+            "Vault service token"
+          ],
+          "properties": {}
+        },
+        {
+          "name": "Vault Lease",
+          "entity_type": "Record",
+          "aliases": [
+            "Vault secret lease"
+          ],
+          "properties": {}
+        }
+      ],
+      "edges": [
+        {
+          "source": "Vault Token",
+          "target": "Vault Lease",
+          "rel_type": "AFFECTS",
+          "source_type": "Record",
+          "target_type": "Record",
+          "evidence_chunk_index": 1,
+          "weight": 1.0,
+          "properties": {}
+        }
+      ]
+    },
+    {
+      "document_id": "vault-command-lease-renew",
+      "doc_version": 1,
+      "title": "Vault Lease Renewal Technical Reference",
+      "source_uri": "https://developer.hashicorp.com/vault/docs/commands/lease/renew",
+      "text": "HashiCorp Vault manages access to secrets through a leasing model. Every secret issued by Vault carries an associated lease record that defines how long the credential remains valid. When that period approaches expiration, an authorized operator or application can extend the validity window without generating a new secret. This operation is performed with the vault lease renew command, which targets an existing lease identifier and asks Vault to prolong the lease duration.\n\nRenewal is distinct from re-issuance. The command does not rotate credentials, modify secret contents, or produce a new password. It only extends the time before Vault revokes the lease. The underlying secret value remains unchanged throughout the renewal process, which is important for workloads that have already cached a database connection or cryptographic token.\n\nTo renew a lease, the caller must supply the explicit lease ID returned when the secret was originally generated. For example, a dynamic database credential issued against the Payroll Database might carry a lease ID such as database/creds/readonly/27e1b9a1-27b8-83d9-9fe0-d99d786bdc83. Presenting that identifier to Vault instructs the server to locate the corresponding Vault Lease (Record) and extend its expiration. The response typically confirms the lease ID, the new lease duration, and whether the lease remains renewable.\n\nThe command supports an optional increment flag that requests a specific renewal period in seconds. Vault evaluates this request but is not obligated to honor the exact duration requested; the server may grant a different interval based on policy or backend constraints. Operators should treat the returned lease duration as the authoritative value rather than assuming the requested increment was accepted.\n\nThe `lease renew` command renews the lease on a secret, extending the time that it can be used before it is revoked by Vault.\n\nThis behavior matters because it separates availability from rotation. A Dynamic Database Credential (Record) for the Payroll Database can remain usable for an extended period through successive renewals, allowing long-running batch jobs or reporting pipelines to continue without interruption. However, renewal is not indefinite; each lease has a maximum time-to-live, after which Vault revokes the credential and the application must request a new dynamic secret.\n\nEffective lease management requires monitoring expiration times and initiating renewal before revocation occurs. Because renewal does not alter secret contents, applications do not need to reload configuration or restart connections when a lease is extended. The explicit lease ID serves as the stable reference point for all renewal operations against that specific Vault Lease (Record).",
+      "entities": [
+        {
+          "name": "Vault Lease",
+          "entity_type": "Record",
+          "aliases": [
+            "Vault secret lease"
+          ],
+          "properties": {}
+        },
+        {
+          "name": "Dynamic Database Credential",
+          "entity_type": "Record",
+          "aliases": [
+            "dynamic PostgreSQL credential"
+          ],
+          "properties": {}
+        },
+        {
+          "name": "Payroll Database",
+          "entity_type": "Entity",
+          "aliases": [
+            "PostgreSQL payroll database",
+            "Payroll PostgreSQL database"
+          ],
+          "properties": {}
+        }
+      ],
+      "edges": [
+        {
+          "source": "Vault Lease",
+          "target": "Dynamic Database Credential",
+          "rel_type": "AFFECTS",
+          "source_type": "Record",
+          "target_type": "Record",
+          "evidence_chunk_index": 3,
+          "weight": 1.0,
+          "properties": {}
+        }
+      ]
+    },
+    {
+      "document_id": "vault-command-policy-write",
+      "doc_version": 1,
+      "title": "vault policy write",
+      "source_uri": "https://developer.hashicorp.com/vault/docs/commands/policy/write",
+      "text": "The `vault policy write` command uploads a Vault Policy (Policy) by name from a local file path or standard input. When a path is provided, Vault reads the policy document from that file on the local disk. If the path is specified as `-`, Vault reads the policy from stdin instead. This allows operators to create or update named policies using either a saved policy file or a streamed policy definition.\n\nA policy write operation requires exactly two arguments: the policy name and the source path or stdin indicator. There are no command-specific flags beyond the standard flags available to all Vault CLI commands. Policy syntax details are documented separately in the Vault policy documentation, and authors should consult that reference before constructing policy files.\n\nBecause a Vault Token (Record) derives its effective permissions from the policies attached to it, writing or replacing a policy can immediately change what a token is allowed to do. Operators should therefore treat policy writes as access-control changes rather than routine configuration updates. Authoring least-privilege policy files means granting only the specific paths and capabilities required for a workload, avoiding broad wildcard permissions, and reviewing each rule before upload.\n\nPractical cautions include validating policy syntax locally before writing, confirming the target policy name to avoid unintentionally overwriting an existing policy, and understanding that tokens using the rewritten policy will reflect the new permissions on their next authenticated request. Careful authoring and review help prevent accidental over-privileging or unintended access revocation across the Vault namespace.",
+      "entities": [
+        {
+          "name": "Vault Policy",
+          "entity_type": "Policy",
+          "aliases": [
+            "Vault ACL policy"
+          ],
+          "properties": {}
+        },
+        {
+          "name": "Vault Token",
+          "entity_type": "Record",
+          "aliases": [
+            "Vault client token",
+            "Vault service token"
+          ],
+          "properties": {}
+        }
+      ],
+      "edges": []
+    },
+    {
+      "document_id": "vault-command-policy-list",
+      "doc_version": 1,
+      "title": "vault policy list",
+      "source_uri": "https://developer.hashicorp.com/vault/docs/commands/policy/list",
+      "text": "The `vault policy list` command retrieves the names of every Vault Policy installed on a Vault server. Operators use this command to discover which policies exist in the current cluster without inspecting each policy document individually. The command returns only policy names, not their contents or rules, making it suitable for inventory and discovery workflows.\n\nBy default, Vault formats the output as a table. The `-format` flag changes the output representation. Valid values are `table`, `json`, and `yaml`. The same behavior can be controlled through the `VAULT_FORMAT` environment variable, which is useful when scripts or automation tools need consistent machine-readable output without passing a flag on every invocation.\n\nA basic invocation lists installed policies in the default table format:\n\n```\n$ vault policy list\ndefault\nroot\n```\n\nWhen `-format=json` is specified, Vault emits a JSON array of policy name strings. When `-format=yaml` is specified, Vault emits a YAML sequence of policy names. These formats simplify parsing by external tooling, configuration management systems, and continuous integration pipelines that consume Vault state programmatically.\n\nOperators commonly use `vault policy list` during access reviews and security audits. Comparing the list of installed policies against an expected inventory helps identify unauthorized or orphaned policies. Because the command exposes only names, it does not reveal sensitive policy rules, which keeps discovery output safe to display in shared terminals or log aggregation systems.\n\nThe command supports the standard set of flags available to all Vault CLI commands in addition to its output options. This includes flags for addressing, authentication, and TLS configuration, allowing operators to target remote or secured Vault servers while listing policies.\n\nRegular use of `vault policy list` supports governance by providing a repeatable way to enumerate installed Vault Policy names. Combined with other policy commands, it forms part of a lifecycle workflow for creating, reviewing, and removing access controls in Vault.",
+      "entities": [
+        {
+          "name": "Vault Policy",
+          "entity_type": "Policy",
+          "aliases": [
+            "Vault ACL policy"
+          ],
+          "properties": {}
+        }
+      ],
+      "edges": []
+    },
+    {
+      "document_id": "vault-command-policy-read",
+      "doc_version": 1,
+      "title": "vault policy read",
+      "source_uri": "https://developer.hashicorp.com/vault/docs/commands/policy/read",
+      "text": "The `vault policy read` command retrieves and prints the contents and metadata of a named Vault Policy. Administrators use this command to inspect the rules assigned to a specific policy name, verifying which paths and capabilities are granted. Because policies define the authorization model for Vault, reviewing their contents is a prerequisite for understanding what actions a Vault Token (Record) is permitted to perform.\n\nIf the requested policy does not exist, Vault returns an error rather than producing empty output. This behavior distinguishes a missing policy from an existing policy that simply contains no rules. Operators should treat the error as confirmation that the named policy is not present in the policy store and that no token can derive permissions from it.\n\nOutput formatting is controlled through the `-format` flag, which accepts table, json, or yaml. The default output is table. The same behavior can be activated using the `VAULT_FORMAT` environment variable. JSON and YAML output are useful for programmatic consumption, while table output is intended for direct human review during policy audits.\n\nConnecting policy review to token permissions requires tracing the policy names attached to a Vault Token (Record). A token's effective capabilities are the union of the policies assigned to it, so reading each named policy reveals the complete access surface. Regularly inspecting policies with `vault policy read` supports least-privilege validation and helps detect over-permissive rules before they are assigned to tokens.\n\nThe command syntax targets a single policy by name. For example, reading a policy named my-policy is performed with:\n\n```\n$ vault policy read my-policy\n```\n\nThis command prints the policy document and associated metadata in the selected format, allowing administrators to confirm the exact permissions encoded in that policy.",
+      "entities": [
+        {
+          "name": "Vault Policy",
+          "entity_type": "Policy",
+          "aliases": [
+            "Vault ACL policy"
+          ],
+          "properties": {}
+        },
+        {
+          "name": "Vault Token",
+          "entity_type": "Record",
+          "aliases": [
+            "Vault client token",
+            "Vault service token"
+          ],
+          "properties": {}
+        }
+      ],
+      "edges": []
+    },
+    {
+      "document_id": "vault-agent",
+      "doc_version": 1,
+      "title": "Vault Agent Technical Overview",
+      "source_uri": "https://developer.hashicorp.com/vault/docs/agent-and-proxy/agent",
+      "text": "Vault Agent is a client daemon designed to reduce the initial complexity of integrating applications with HashiCorp Vault. It removes the requirement for application-level changes by handling authentication and secret delivery on behalf of the workload. The Vault Agent Process (Component) operates locally on the host or within the application pod, acting as an intermediary between the application and the Vault server.\n\nThe agent provides several core capabilities. Auto-auth enables automatic authentication to Vault across various environments and manages the renewal process for locally retrieved dynamic secrets. Caching allows client-side storage of responses containing newly created tokens and responses containing leased secrets generated from those tokens. Templating allows rendering of user-supplied templates by Vault Agent, using the token generated by the auto-auth step. Additionally, process supervisor mode can run a child process with Vault secrets injected as environment variables, and Windows Service support allows the agent to run as a service on Windows hosts.\n\nConfiguration is organized into stanzas. The vault stanza defines the remote Vault server connection, including address, TLS settings, and namespace. Within it, the retry stanza controls how failing Vault requests are handled for template rendering and proxied requests, though auto-auth maintains its own retry logic. The auto_auth stanza specifies the authentication method and sinks for writing the resulting Vault Token (Record). The cache stanza enables client-side caching, while the template stanza defines source templates and destination files for rendered secrets. The listener stanza configures the addresses and ports on which the agent responds to requests, and the telemetry stanza reports runtime metrics such as authentication status and cache hit rates.\n\nA key operational behavior involves lifecycle management of cached credentials. The agent also manages the renewals of the cached tokens and leases. This ensures that a Vault Lease (Record) remains valid without requiring the application to track expiration times. When persistent cache is enabled, templating requests may pass through the cache proxy, and retry behavior differs between the template and cache subsystems due to distinct backoff algorithms.\n\nVault Agent should be distinguished from Vault Proxy. The API proxy feature within Vault Agent is deprecated, and Vault Proxy is the dedicated component for acting as a Vault API proxy. Vault Agent focuses on local client-side concerns such as auto-auth, caching, templating, and token management, whereas Vault Proxy serves as a network intermediary for API traffic.\n\nOperational guidance includes starting the agent with a configuration file using the -config flag, which can target a single file, multiple files, or a directory. Enterprise customers can run Vault Agent from Vault Client using the vault-client agent command. Care must be taken with the VAULT_ADDR environment variable, as environment variables take precedence over configuration files and can cause the agent to attempt connections to itself, leading to port exhaustion if misconfigured.\n\n## Supporting source excerpts\n\n> Templating - Allows rendering of user-supplied templates by Vault Agent, using the token generated by the auto-auth step.",
+      "entities": [
+        {
+          "name": "Vault Agent Process",
+          "entity_type": "Component",
+          "aliases": [
+            "Vault Agent daemon"
+          ],
+          "properties": {}
+        },
+        {
+          "name": "Vault Agent Template Renderer",
+          "entity_type": "Component",
+          "aliases": [
+            "Vault Agent template"
+          ],
+          "properties": {}
+        },
+        {
+          "name": "Vault Token",
+          "entity_type": "Record",
+          "aliases": [
+            "Vault client token",
+            "Vault service token"
+          ],
+          "properties": {}
+        },
+        {
+          "name": "Vault Lease",
+          "entity_type": "Record",
+          "aliases": [
+            "Vault secret lease"
+          ],
+          "properties": {}
+        }
+      ],
+      "edges": [
+        {
+          "source": "Vault Agent Template Renderer",
+          "target": "Vault Token",
+          "rel_type": "DEPENDS_ON",
+          "source_type": "Component",
+          "target_type": "Record",
+          "evidence_chunk_index": 5,
+          "weight": 1.0,
+          "properties": {}
+        },
+        {
+          "source": "Vault Agent Process",
+          "target": "Vault Lease",
+          "rel_type": "AFFECTS",
+          "source_type": "Component",
+          "target_type": "Record",
+          "evidence_chunk_index": 3,
+          "weight": 1.0,
+          "properties": {}
+        }
+      ]
+    },
+    {
+      "document_id": "vault-agent-templates",
+      "doc_version": 1,
+      "title": "Vault Agent Templates: Rendering Secrets to Files and Environment Variables",
+      "source_uri": "https://developer.hashicorp.com/vault/docs/agent-and-proxy/agent/template",
+      "text": "Vault Agent templates allow secrets to be rendered to files or environment variables using Consul Template markup. When templating is enabled, Vault Agent acquires a token through its configured auto-auth method. If acquisition fails, the agent backs off briefly with jitter to prevent thundering herd behavior and retries. On success, secrets defined in templates are retrieved from Vault and rendered locally. The Vault Agent Template Renderer component manages this entire refresh cycle, including lease timing and secret rotation.\n\nTwo configuration stanzas govern templating behavior. The template_config stanza defines global defaults for the templating engine and can only be defined once. It controls parameters such as exit_on_retry_failure, static_secret_render_interval, max_connections_per_host, and lease_renewal_threshold. The template stanza defines where and how an individual secret is rendered, and multiple template stanzas may exist to render multiple files. Template content can be embedded directly using the contents option or loaded from a separate .ctmpl file via the source option.\n\nSecrets are fetched using Consul Template functions. The secret function supports all secret types, including static secrets, dynamic credentials, and certificates. The pkiCert function is intended specifically for certificates issued by the PKI Secrets Engine. For example, a KV secret can be rendered with {{ with secret \"secret/my-secret\" }}{{ .Data.data.foo }}{{ end }}, while a PKI certificate bundle can be generated with {{ with pkiCert \"pki/issue/my-domain-dot-com\" \"common_name=foo.example.com\" }}{{ .Data.Key }}{{ .Data.Cert }}{{ .Data.CA }}{{ end }}. The issuing CA alone can be fetched using {{- with secret \"pki/cert/ca\" -}}{{ .Data.certificate }}{{- end -}}.\n\nRenewal behavior depends on the type of Vault Lease associated with the secret. Renewable secrets are renewed after two-thirds of their lease duration has elapsed. Non-renewable, non-leased secrets such as KV Version 2 values are fetched every five minutes by default, controlled by static_secret_render_interval. Non-renewable leased secrets, including Dynamic Database Credential records, are re-fetched when 90 percent of the time-to-live is reached, plus jitter to avoid thundering herd requests to Vault. This threshold is governed by lease_renewal_threshold. \"How long Vault Agent's template engine should wait to refresh dynamic, non-renewable leases, measured as a fraction of the lease duration.\" This setting matters because it determines how aggressively the agent rotates short-lived credentials before expiration.\n\nStatic roles with a rotation_period are handled differently: Vault Agent inspects the secret's TTL and fetches the new secret as it changes in Vault. For certificates, the pkiCert function is recommended over secret to avoid unnecessary certificate generation on restart or re-authentication. With pkiCert, a new certificate is fetched on startup only if none exists or the current one has expired, and re-authentication skips fetching unless the rendered certificate has expired. With secret, a new certificate is fetched on every startup, and re-authentication always triggers a new fetch even if the existing certificate remains valid.\n\nFailure handling is controlled by the interaction between error_on_missing_key in the template stanza and exit_on_retry_failure in template_config. If error_on_missing_key is false or unset, missing keys render as <no value> and the engine continues. To make Vault Agent fail and exit on a missing key, both settings must be true. Otherwise, the engine errors and renders to its destination, but the agent retries until the key exists or the process is terminated. A missing or non-existent secret always causes an error, regardless of error_on_missing_key.\n\nIndividual template stanzas support options such as source, destination, create_dest_dirs, contents, error_on_missing_key, exec, perms, backup, left_delimiter, right_delimiter, sandbox_path, and wait. The exec block runs a command when rendered output changes and is preferred over the deprecated command and command_timeout options. In Process Supervisor Mode, env_template entries render secrets directly into environment variables instead of files.",
+      "entities": [
+        {
+          "name": "Vault Agent Template Renderer",
+          "entity_type": "Component",
+          "aliases": [
+            "Vault Agent template"
+          ],
+          "properties": {}
+        },
+        {
+          "name": "Vault Lease",
+          "entity_type": "Record",
+          "aliases": [
+            "Vault secret lease"
+          ],
+          "properties": {}
+        },
+        {
+          "name": "Dynamic Database Credential",
+          "entity_type": "Record",
+          "aliases": [
+            "dynamic PostgreSQL credential"
+          ],
+          "properties": {}
+        }
+      ],
+      "edges": [
+        {
+          "source": "Vault Agent Template Renderer",
+          "target": "Vault Lease",
+          "rel_type": "DEPENDS_ON",
+          "source_type": "Component",
+          "target_type": "Record",
+          "evidence_chunk_index": 4,
+          "weight": 1.0,
+          "properties": {}
+        }
+      ]
+    },
+    {
+      "document_id": "vault-auto-auth",
+      "doc_version": 1,
+      "title": "Vault Auto-Authentication Evaluation Reference",
+      "source_uri": "https://developer.hashicorp.com/vault/docs/agent-and-proxy/autoauth",
+      "text": "Auto-authentication simplifies client authentication across diverse environments by embedding the capability directly into supported Vault tools. The Vault Agent Process (Component) manages this workflow through two distinct parts: an authentication method and a token sink. The method identifies how the client authenticates in the current environment, while the sink defines where tools save tokens when the token value changes.\n\nWhen a supported tool starts with auto-auth enabled, the tool requests a Vault token using the configured method. If the request fails, the tool retries the request with an exponential back off. Once authentication succeeds, auto-auth renews unwrapped authentication tokens automatically until Vault denies the renewal. Vault typically denies renewal if the token was revoked, has exceeded the maximum number of uses, or is otherwise invalid. Every time authentication succeeds, auto-auth writes the token to any appropriately configured sink.\n\nSinks support some advanced features, including the ability for the written values to be encrypted or response-wrapped. Both mechanisms can be used concurrently; in this case, the value will be response-wrapped, then encrypted. It is important to distinguish between method-level and sink-level wrapping. When the auth method wraps tokens, auto-authentication cannot renew the token automatically because unwrapping and rewrapping would modify the creation_path. In this mode, Agent and Proxy stay daemonized since some auth methods allow for reauthentication on certain events, and it is up to the end client to renew the token. By contrast, when wrapping is performed by any of the token sinks, the token must be wrapped after it is fetched rather than by Vault as it is being returned. As a result, the creation_path will always be sys/wrapping/wrap, and validation of this field cannot be used as protection against Man-In-The-Middle attacks. However, sink-level wrapping allows auto-auth to keep the token renewed for the end client and automatically reauthenticate when it expires.\n\nToken encryption is an experimental feature that uses a Diffie-Hellman exchange to generate an ephemeral key. The client receiving the token writes a generated public key to a file, and the sink computes a shared secret key to encrypt the token via AES-GCM. The nonce, encrypted payload, and the sink's public key are written to the output file, where the client can compute the shared secret and decrypt the token value. Token encryption is not a protection against MITM attacks; its purpose is forward-secrecy and coverage against bare token values being persisted. Additional authenticated data can be provided to Agent and Proxy to add another layer of protection, and this AAD should be as fresh as possible, generated and passed on startup.\n\nThe top level auto_auth block contains two configuration entries: method, which is required, and sinks, which is an optional array of objects. A boolean option, enable_reauth_on_new_credentials, controls whether Auto-auth handles new credential events from supported auth methods and re-authenticates with the new credential. Within the method block, administrators should avoid using tokens with a limited number of uses because auto-auth does not track remaining uses and may allow the token to expire before attempting renewal. For example, when using AppRole auto-auth, token_num_uses must be set to 0, meaning unlimited.\n\nCommon method configuration values include type, mount_path, namespace, wrap_ttl, min_backoff, max_backoff, exit_on_err, and config. The wrap_ttl setting causes the written token to be response-wrapped by auto-auth, which is more secure than sink wrapping but prevents automatic renewal and reauthentication. Backoff timing begins at min_backoff and doubles with some randomness after successive failures, capped by max_backoff. The max_backoff value is the duration between retries, not the total duration before giving up. When exit_on_err is true, Vault Agent and Vault Proxy exit if errors occur during authentication for new tokens, though this does not apply to errors on valid token renewals.\n\nSink configuration values include type, wrap_ttl, dh_type, dh_path, derive_key, aad, aad_env_var, and config. Sink-level wrap_ttl is less secure than method wrapping but allows auto-auth to keep the token renewed and automatically reauthenticate when it expires. Encryption settings such as dh_type and dh_path enable Diffie-Hellman key exchange, while derive_key uses HKDF-SHA256 to derive a key from the shared secret and public keys for enhanced security. AAD can be supplied directly or read from an environment variable via aad_env_var.\n\nConfiguration objects take separate forms in HCL and JSON. HCL may define any number of sink objects with an optional wrapping sinks object, while JSON must specify a sinks array to encapsulate all sink objects. Multiple sinks are defined by appending more sink objects within the array.",
+      "entities": [
+        {
+          "name": "Vault Agent Process",
+          "entity_type": "Component",
+          "aliases": [
+            "Vault Agent daemon"
+          ],
+          "properties": {}
+        },
+        {
+          "name": "Vault Token",
+          "entity_type": "Record",
+          "aliases": [
+            "Vault client token",
+            "Vault service token"
+          ],
+          "properties": {}
+        },
+        {
+          "name": "Vault Response Wrapping",
+          "entity_type": "Record",
+          "aliases": [
+            "response-wrapped token"
+          ],
+          "properties": {}
+        }
+      ],
+      "edges": [
+        {
+          "source": "Vault Agent Process",
+          "target": "Vault Token",
+          "rel_type": "DEPENDS_ON",
+          "source_type": "Component",
+          "target_type": "Record",
+          "evidence_chunk_index": 0,
+          "weight": 1.0,
+          "properties": {}
+        },
+        {
+          "source": "Vault Response Wrapping",
+          "target": "Vault Token",
+          "rel_type": "AFFECTS",
+          "source_type": "Record",
+          "target_type": "Record",
+          "evidence_chunk_index": 1,
+          "weight": 1.0,
+          "properties": {}
+        }
+      ]
+    },
+    {
+      "document_id": "vault-proxy",
+      "doc_version": 1,
+      "title": "Vault Proxy Evaluation Corpus",
+      "source_uri": "https://developer.hashicorp.com/vault/docs/agent-and-proxy/proxy",
+      "text": "Vault Proxy is a client daemon designed to lower the barrier to Vault adoption by providing a scalable and simplified integration path for applications. It functions as an API proxy for Vault and can optionally allow or force interacting clients to use its automatically authenticated token. This capability reduces the need for individual applications to manage their own authentication handshakes with the Vault server.\n\nThe component delivers three core capabilities. First, auto-auth automatically authenticates to Vault and manages token renewal for locally retrieved dynamic secrets. Second, the API proxy exposes Vault\u2019s API through a listener and can be configured to use or mandate the auto-auth token for proxied requests. Third, client-side caching stores responses containing newly created tokens and responses containing leased secrets generated from those tokens. The agent also manages the renewals of the cached tokens and leases, ensuring that cached credentials remain valid without client intervention.\n\nVault Proxy differs from Vault Agent in scope and purpose. While Vault Agent provides a broader suite of client-side features including templating and secret injection, Vault Proxy focuses specifically on acting as an API proxy with auto-auth and caching. Operators should note that certain proxy functionality has been deprecated in favor of the broader Vault Agent framework, and new deployments should evaluate whether Vault Agent better satisfies long-term operational requirements.\n\nDeployment options vary by entitlement. Vault Enterprise customers can run Vault Proxy from Vault Client, a client-only edition of Vault Enterprise that excludes the Vault server. Vault Proxy in Vault Client supports the same features and configuration files, and is started with vault-client proxy instead of vault proxy. Standard open-source installations use the vault proxy command with a configuration file.\n\nConfiguration is organized into stanzas. The vault stanza defines the remote Vault server address and TLS settings, including CA certificates, client certificates, and namespace selection. The auto_auth stanza specifies the authentication method and sinks for writing retrieved tokens. The api_proxy stanza controls whether the auto-auth token is used or forced for proxied requests. The listener stanza defines the addresses and ports on which the proxy responds, and supports optional proxy API endpoints such as the quit endpoint, which triggers shutdown and is disabled by default. The cache stanza enables client-side caching of tokens and leases.\n\nOperational tuning is available through command-line flags and configuration file options. These include log level, log format, log file path, log rotation settings, PID file location, and telemetry reporting. The proxy can also be instructed to exit after a single successful authentication or to disable idle connections and keep-alives for auto-auth and proxying features. On SIGHUP, Vault Proxy attempts to reload listener TLS configuration and can update the log level based on the configuration file.\n\nTelemetry metrics specific to Vault Proxy include authentication successes and failures, proxied request outcomes, and cache hit and miss rates. These metrics help operators evaluate proxy performance and cache effectiveness during a proof of concept or production rollout.\n\n## Supporting source excerpts\n\n> Vault Proxy acts as an API proxy for Vault, and can optionally allow or force interacting clients to use its automatically authenticated token.\n\n> The agent also manages the renewals of the cached tokens and leases.",
+      "entities": [
+        {
+          "name": "Vault Proxy",
+          "entity_type": "Component",
+          "aliases": [
+            "Vault API proxy daemon"
+          ],
+          "properties": {}
+        },
+        {
+          "name": "Vault Token",
+          "entity_type": "Record",
+          "aliases": [
+            "Vault client token",
+            "Vault service token"
+          ],
+          "properties": {}
+        },
+        {
+          "name": "Vault Lease",
+          "entity_type": "Record",
+          "aliases": [
+            "Vault secret lease"
+          ],
+          "properties": {}
+        }
+      ],
+      "edges": [
+        {
+          "source": "Vault Proxy",
+          "target": "Vault Token",
+          "rel_type": "DEPENDS_ON",
+          "source_type": "Component",
+          "target_type": "Record",
+          "evidence_chunk_index": 5,
+          "weight": 1.0,
+          "properties": {}
+        },
+        {
+          "source": "Vault Proxy",
+          "target": "Vault Lease",
+          "rel_type": "AFFECTS",
+          "source_type": "Component",
+          "target_type": "Record",
+          "evidence_chunk_index": 5,
+          "weight": 1.0,
+          "properties": {}
+        }
+      ]
+    },
+    {
+      "document_id": "vault-audit-devices",
+      "doc_version": 1,
+      "title": "Vault Audit Device Behavior",
+      "source_uri": "https://developer.hashicorp.com/vault/docs/audit",
+      "text": "A Vault Audit Device (Component) records detailed API activity by capturing requests and responses as they pass through the Vault API. With a small set of exceptions, Vault audit devices record all API requests and responses in detail. An audit device can be a file, a syslog server, or a socket. These records form the Vault Audit Log (Record), which is distinct from server or operational logs that report on the Vault process itself, such as configuration warnings or runtime errors.\n\nAuditing is disabled when a new Vault cluster is initialized. Operators must enable audit devices using the Vault API, Vault CLI, or the Terraform Vault provider. Common and type-specific options can be set at enable time. For example, a file-type device can target a specific log path while controlling whether list responses are elided or token accessors are hashed. Audit device configurations replicate to all nodes in a cluster. Vault Enterprise extends this replication to performance and disaster recovery secondary clusters, unless the device is marked local to the cluster, in which case performance secondaries do not receive the configuration while disaster recovery secondaries still do. Before enabling a device, administrators should confirm that every node receiving the configuration can write to the target audit destination. Disaster recovery secondaries do not log to audit devices until promoted to primary. Disabling a device halts new writes immediately while preserving existing log entries. Once disabled, previously written entries cannot be re-hashed because Vault discards the associated hashing key; re-enabling the device at the same path creates a new key for future entries.\n\nVault sends every API request and response audit log entry to all enabled audit devices and guarantees that it saves to at least one of them. Consequently, if Vault cannot write to at least one enabled device, it refuses to service the corresponding API request. When all enabled audit devices are unavailable, Vault effectively becomes unavailable. HashiCorp recommends enabling at least two audit devices and analyzing combined entries across them to maintain a complete record of API activity.\n\nTo protect sensitive information, Vault applies keyed hashing to most string values by default. By default, Vault only writes a keyed hash (HMAC-SHA256) of most string values to audit logs to protect the confidentiality of potentially sensitive information. Non-string values such as integers and booleans are not hashed, so sensitive numeric data should be transmitted as quoted strings. The /sys/audit-hash endpoint can compute the keyed hash of a known value for a given audit device. Operators may also selectively exempt specific request or response attributes from hashing for individual authentication backends and secrets engines.\n\nLarge LIST responses can overwhelm audit backends. The elide_list_responses option replaces keys and key_info values in LIST response entries with a count of objects, reducing ingest, storage, and processing load while retaining information about result size. For example, an elided record may report keys as 4 instead of listing the actual key names.\n\nRequest header logging is controlled through the /sys/config/auditing endpoint. By default, Vault records User-Agent, Correlation-Id, and X-Correlation-Id headers. Header values are not hashed by default, though operators can configure hashing for headers considered sensitive.\n\nCertain API endpoints are exempted from auditing entirely, including initialization, sealing, unsealing, leader election, health checks, rekey operations, Raft storage joins, and internal UI feature flags. Additionally, sys/metrics, sys/pprof/*, and sys/in-flight-req are not audited when the listener permits unauthenticated access. A Vault Token (Record) appearing in audit output is typically represented by its HMAC-SHA256 hash rather than the plaintext token value, preserving confidentiality while allowing correlation of related API activity.\n\n## Supporting source excerpts\n\n> By default, Vault only writes a keyed hash (HMAC-SHA256) of most string values to audit logs to protect the confidentiality of potentially sensitive information.",
+      "entities": [
+        {
+          "name": "Vault Audit Device",
+          "entity_type": "Component",
+          "aliases": [
+            "Vault audit backend"
+          ],
+          "properties": {}
+        },
+        {
+          "name": "Vault Audit Log",
+          "entity_type": "Record",
+          "aliases": [
+            "Vault audit entry"
+          ],
+          "properties": {}
+        },
+        {
+          "name": "Vault Token",
+          "entity_type": "Record",
+          "aliases": [
+            "Vault client token",
+            "Vault service token"
+          ],
+          "properties": {}
+        }
+      ],
+      "edges": [
+        {
+          "source": "Vault Audit Device",
+          "target": "Vault Audit Log",
+          "rel_type": "CONTAINS",
+          "source_type": "Component",
+          "target_type": "Record",
+          "evidence_chunk_index": 0,
+          "weight": 1.0,
+          "properties": {}
+        },
+        {
+          "source": "Vault Audit Device",
+          "target": "Vault Token",
+          "rel_type": "AFFECTS",
+          "source_type": "Component",
+          "target_type": "Record",
+          "evidence_chunk_index": 7,
+          "weight": 1.0,
+          "properties": {}
+        }
+      ]
+    },
+    {
+      "document_id": "vault-audit-best-practices",
+      "doc_version": 1,
+      "title": "Vault Audit Logging Best Practices",
+      "source_uri": "https://developer.hashicorp.com/vault/docs/audit/best-practices",
+      "text": "HashiCorp Vault audit logging captures API requests and responses to provide a security trail for Vault Server operations. Because audit logging is disabled by default on new Vault clusters, administrators must enable at least one Vault Audit Device immediately after cluster initialization. This ensures that Vault audits all subsequent API requests, including those for initial cluster configuration and root token revocation. The audit device configuration must be valid for every node in the Vault cluster to maintain consistent logging across the deployment.\n\nBefore applying audit logging changes to production, test them in a non-production environment that closely mirrors production. The test environment should include performance benchmarking under production-like loads and match production in all aspects relevant to the audit logging configuration under review.\n\nEnable at least two audit devices, of different types, on each Vault cluster. Configure at least one of those devices to forward logs to a remote system for analysis and long-term storage. This redundancy matters because Vault does not respond to client requests it cannot log; multiple devices reduce the risk of Vault becoming unresponsive when the only audit device becomes partially or fully unavailable. Vault sends each audit log entry to all enabled devices and guarantees that it writes the audit log entry successfully to at least one audit device. To ensure that you have a complete record of all API requests and responses, you must analyze audit log entries across all configured devices. You may deduplicate audit log entries based on the value of `.request.id`.\n\nWhen using a file audit device, place Vault audit logs on a dedicated volume or partition to protect against other workloads consuming the disk space intended for log files. Establish a log rotation process appropriate for your organization, deployment, and policies, using a purpose-built system like logrotate. Configure your log rotation system to send Vault an HUP signal, which causes Vault to start writing audit log entries to the new log file. For Vault running on Kubernetes, a common approach is to configure a file audit device with file_path set to stdout so that a Kubernetes cluster-level log collector can process the audit logs. In that case, configure the audit device with a prefix so your log collector can separate audit logs from server logs. For a syslog audit device, deploy Vault on Unix and use the default syslog service running on the same host as the Vault Server, with a TCP listener so that Vault can record large audit log entries that may exceed the size limit of UDP listeners. For a socket audit device, configure a local service to bind a Unix socket; socket devices using TCP and UDP listeners can result in lost audit log data if the TCP connection is interrupted or the receiving UDP endpoint becomes unavailable, whereas a local socket helps protect against data loss.\n\nReview configuration options specific to each audit device type as well as options common to all audit device types. In general, set elide_list_responses = true to reduce the volume of log data produced by API list requests. Set hmac_accessor = false because a token accessor is generally not considered sensitive information: it does not grant any access to Vault, but rather serves as a unique identifier for a single Vault token. A token accessor enables you to revoke its corresponding Vault token, even when you do not know the token itself. By disabling token accessor hashing, if you identify unusual access patterns in your audit logs, you can quickly revoke the corresponding Vault token through its accessor.\n\nConfigure monitoring and alerting on the health of your audit devices through Vault telemetry and device-specific monitoring, such as available disk space, disk IOPS, and log rotation status for file type audit devices. Vault produces several audit logging telemetry metrics, and you should especially monitor the following metrics for spikes, which can indicate one or more audit devices failing: vault.audit.log_request_failure, vault.audit.log_response_failure, vault.audit.{DEVICE}.log_request, and vault.audit.{DEVICE}.log_response.\n\nEvaluate which request and response attributes need not be hashed in the audit logs for each authentication backend and secrets engine mount you configure in Vault. Leave hashing enabled for attributes that are sensitive, such as passwords and private keys, or that may be excessively large for your audit log. You can disable hashing for individual request and response attributes with the audit_non_hmac_request_keys and audit_non_hmac_response_keys attributes in the tuning endpoints /sys/auth/{path}/tune and /sys/mounts/{path}/tune.\n\nConfigure monitoring and alerting for unusual or suspicious activity in your audit logs. Examples of events to monitor include root token creation, root token usage, modifications to audit logging configuration, spikes in authentication failures, and spikes in permission denied failures.",
+      "entities": [
+        {
+          "name": "Vault Server",
+          "entity_type": "Component",
+          "aliases": [
+            "Vault cluster"
+          ],
+          "properties": {}
+        },
+        {
+          "name": "Vault Audit Device",
+          "entity_type": "Component",
+          "aliases": [
+            "Vault audit backend"
+          ],
+          "properties": {}
+        },
+        {
+          "name": "Vault Audit Log",
+          "entity_type": "Record",
+          "aliases": [
+            "Vault audit entry"
+          ],
+          "properties": {}
+        }
+      ],
+      "edges": [
+        {
+          "source": "Vault Server",
+          "target": "Vault Audit Device",
+          "rel_type": "CONTAINS",
+          "source_type": "Component",
+          "target_type": "Component",
+          "evidence_chunk_index": 1,
+          "weight": 1.0,
+          "properties": {}
+        }
+      ]
+    },
+    {
+      "document_id": "vault-audit-log-schema",
+      "doc_version": 1,
+      "title": "Vault Audit Log Entry Schema",
+      "source_uri": "https://developer.hashicorp.com/vault/docs/audit/schema",
+      "text": "HashiCorp Vault records every API interaction through the Vault Audit Device (Component), producing a Vault Audit Log (Record) composed of individual JSON objects separated by line breaks. Each line represents either an incoming API request or the corresponding response sent by Vault. Entries share a common set of top-level attributes while also carrying endpoint-specific request and response details.\n\nThe top-level schema includes several fields present on nearly every entry. The `time` field records the date and time of the API request or response in ISO 8601 format. The `type` field distinguishes whether the entry is a `request` or a `response`. The `auth` object describes the authenticated principal making the API call. The `error` field contains an error string generated by the request or returned in the response and is omitted for successful transactions. The `forwarded_from` field identifies the host and port of a performance standby node forwarding the request and is omitted when no forwarding occurred. The `request` object describes request details, while the `response` object describes response details and is omitted from request entries.\n\n\"Vault logs audit entries as individual JSON objects separated by line breaks.\"\n\nThis format matters because it allows log collectors and stream processors to ingest each audit entry as a discrete record without needing custom multiline parsing logic.\n\nRequest and response entries can be correlated using the `id` field inside the `request` object, expressed as `.request.id`. Vault includes this randomly generated identifier in both the request and response entries, enabling evaluators to match a response back to its originating request. The request object also captures the API operation (`create`, `read`, `update`, `delete`, or `list`), the API path, the original request URI, mount accessor and type, namespace identifier and path, remote client address and port, client certificate serial number for mutual TLS connections, and optional wrap TTL for response-wrapped data.\n\nThe authentication object describes the principal behind the call and may include the hashed client token, token accessor, display name, token type, issue time, TTL, remaining uses, associated policies, identity policies, token policies, and entity information. Vault omits attributes that are irrelevant to a given request; for example, `accessor` and `client_token` are omitted for unauthenticated requests, and `metadata` is omitted when the token lacks metadata. Fields such as `entity_created` and `no_default_policy` appear only when true.\n\nVault Enterprise deployments using OAuth JWT authentication can enrich the `metadata` object with JWT-specific fields when processing an OAuth JWT request token under Vault v2.1.0 or later. These include the JWT issuer, unique identifier from the `jti` or `uti` claim, transaction claim, audience claim, authorization details, and, for on-behalf-of workflows, the actor entity ID and actor entity name derived from the `act.sub` claim.\n\nResponse entries include the response payload under `data`, HTTP response headers, any warnings, redirect URLs for authentication backends, lease identifiers for leased secrets, wrap information for wrapped responses, and mount metadata such as mount class, accessor, type, and plugin version.\n\nEvaluators should treat audit logs as potentially sensitive data. Because request and response payloads may contain secrets, tokens, or other confidential values, audit destinations and retention policies must be configured with appropriate access controls and encryption. Audit entries should not be stored in locations accessible to unauthorized personnel, and log forwarding pipelines should protect the data in transit and at rest.",
+      "entities": [
+        {
+          "name": "Vault Audit Device",
+          "entity_type": "Component",
+          "aliases": [
+            "Vault audit backend"
+          ],
+          "properties": {}
+        },
+        {
+          "name": "Vault Audit Log",
+          "entity_type": "Record",
+          "aliases": [
+            "Vault audit entry"
+          ],
+          "properties": {}
+        }
+      ],
+      "edges": []
+    },
+    {
+      "document_id": "vault-configuration",
+      "doc_version": 1,
+      "title": "Vault Server Configuration Parameters",
+      "source_uri": "https://developer.hashicorp.com/vault/docs/configuration",
+      "text": "Outside of development mode, a Vault Server (Component) is configured using a configuration file written in HCL or JSON. The file defines the server\u2019s behavior, storage backend, network listeners, sealing mechanism, telemetry, and high-availability settings. Operators apply the file at startup using the -config flag with the vault server command. Because the configuration file governs access to sensitive data and cryptographic operations, its contents and filesystem permissions require careful operational control.\n\nVault can automatically verify that the user running the process owns and can access the configuration directory and all related files when VAULT_ENABLE_FILE_PERMISSIONS_CHECK is set. The check also confirms that no other group or user has write or execute permissions on the configuration directory or files. Vault does not verify file permissions by default, so operators must explicitly enable this safeguard in production environments. Plugin directories and plugin binaries can be assigned explicit ownership and permissions using plugin_file_uid and plugin_file_permissions when they differ from the Vault process user, but these settings only apply if the file permission check is enabled.\n\nThe configuration model centers on several top-level blocks. The storage parameter configures the storage backend where Vault data is stored and is required. In high-availability mode, the backend must support coordination semantics; if it does not, a separate ha_storage parameter configures an HA-supporting backend for coordination. The listener parameter configures how Vault accepts API requests and is also required. The seal parameter defines the seal type for auto-unsealing and seal wrapping, while telemetry specifies the telemetry reporting system. Additional blocks such as user_lockout, reporting, and ui_settings refine authentication failure handling, license reporting, and web UI behavior.\n\nNetwork and cluster addressing are governed by api_addr and cluster_addr. The api_addr parameter specifies the full URL advertised to other Vault servers for client redirection and should generally point to the listener address. The cluster_addr parameter specifies the address advertised for request forwarding between cluster members; Vault ignores the scheme because cluster communication always uses TLS with a private key and certificate. For multi-node clusters, loopback addresses must be replaced with valid, routable IP addresses for each Vault node. The disable_clustering parameter controls whether request forwarding is enabled, but it cannot be set to true when raft is the storage type.\n\nSeveral parameters affect performance and memory safety. The disable_mlock parameter stops Vault from executing the mlock syscall, which prevents memory from being swapped to disk. An explicit value is required when using integrated storage, and disabling mlock is not recommended unless systems use encrypted swap or no swap at all. Because mlock does not interact well with memory-mapped files used by BoltDB in Raft storage, disabling mlock is strongly recommended with integrated storage, though swap should be disabled to protect other in-memory sensitive data. When mlock is enabled, the Vault executable and each plugin executable must have the cap_ipc_lock capability, typically granted with setcap on Linux, or LimitMEMLOCK=infinity under systemd.\n\nLease and cache settings tune request handling and storage performance. default_lease_ttl and max_lease_ttl define the default and maximum lease durations for tokens and secrets, with the default unable to exceed the maximum. cache_size specifies the number of entries in the physical storage read cache, while disable_cache turns off all caches and significantly impacts performance. default_max_request_duration sets the default maximum request duration before cancellation, overridable per listener. detect_deadlocks monitors internal mutex locks for potential deadlocks but can negatively impact performance due to lock-attempt tracking.\n\nOperational visibility is controlled through log_level, log_format, log_file, and log rotation parameters. The default log level is info, with supported values of trace, debug, info, warn, and error. On SIGHUP, Vault can update the log level dynamically, overriding CLI flags and environment variables, though secrets and auth plugins are not updated this way. Response headers such as X-Vault-Hostname and X-Vault-Raft-Node-ID can be enabled to identify the servicing node, with the latter applicable only when Vault participates in a Raft cluster.\n\nSecurity-sensitive endpoints and experimental features require caution. raw_storage_endpoint enables the sys/raw endpoint for raw data encryption and decryption outside the security barrier and is highly privileged. introspection_endpoint allows root or sudo users to inspect internal subsystems. Experiments should not be used in production because associated APIs may change incompatibly between releases. allow_audit_log_prefixing permits prefixes on audit log entries for file sinks, and enable_unauthenticated_access provides backward compatibility for specific endpoint families such as rekey, generate-root, and generate-operation-token.\n\nEnterprise-only parameters include disable_sealwrap, disable_performance_standby, license_path, administrative_namespace_path, and remove_irrevocable_lease_after. The latter enables automatic deletion of irrevocable leases with a minimum window of two days, and deleting a lease may orphan external resources. Operators should review all cautions in the documentation before changing memory locking, cache, telemetry, or endpoint exposure settings in a production Vault Server (Component) deployment.",
+      "entities": [
+        {
+          "name": "Vault Server",
+          "entity_type": "Component",
+          "aliases": [
+            "Vault cluster"
+          ],
+          "properties": {}
+        }
+      ],
+      "edges": []
+    },
+    {
+      "document_id": "vault-internals-architecture",
+      "doc_version": 1,
+      "title": "Vault Internals Architecture",
+      "source_uri": "https://developer.hashicorp.com/vault/docs/internals/architecture",
+      "text": "Vault is a system composed of distinct components that work together to manage secrets and protect sensitive data. At the center of this design is the Vault Server (Component), which coordinates authentication, authorization, secret generation, and audit logging. All configuration data for audit devices, auth methods, and secrets engines is stored inside Vault itself, where changes are protected by the ACL system and tracked by audit logs.\n\nThe encryption layer, known as the barrier, encrypts and decrypts Vault data. When the Vault server starts, it writes data to its storage backend. Because the storage backend resides outside the barrier, it is considered untrusted, so Vault encrypts data before sending it to the storage backend. This ensures that if a malicious attacker gains access to the storage backend, the data cannot be compromised because it remains encrypted until Vault decrypts it. The storage backend provides a durable data persistence layer where data is secured and available across server restarts.\n\nWhen a Vault server starts, it begins in a sealed state. Before any operation can be performed, it must be unsealed by providing unseal keys. During initialization, Vault generates an encryption key used to protect all Vault data. This key is protected by a root key stored alongside all other Vault data, but encrypted by another mechanism: the unseal key. By default, Vault uses Shamir's Secret Sharing to split the unseal key into a configured number of shards, also called key shares or unseal keys. A precise number of shards is required to reconstruct the unseal key, which is then used to decrypt the Vault's root key. The number of shares and the minimum number of shards required can both be specified. Shamir's technique can be disabled, and the root key can be used directly for unsealing. Once Vault retrieves the encryption key, it decrypts the data in the storage backend and enters the unsealed state.\n\nAfter unsealing, the system initializes its operational subsystems. Once unsealed, Vault loads the configured audit devices, auth methods, and secrets engines. This matters because it shows that Vault does not expose any authentication or secret-handling capability until the barrier is opened and the root key is available.\n\nRequests may be processed from the HTTP API to the core once Vault is unsealed. The core manages the flow of requests through the system, enforces ACLs, and ensures audit logging is done. When a client first connects to Vault, the client needs to authenticate. Vault provides configurable auth methods and offers flexibility within the authentication mechanism used. Mechanisms such as username/password or GitHub may be used for operators, while applications may use public/private keys or tokens to authenticate. An authentication request that flows through the core and into an auth method determines if the request is valid and returns a list of associated policies.\n\nPolicies are just a named ACL rule. For example, the root policy is built-in and permits access to all resources. You may create any number of named policies with fine-grained control over paths. Vault operates in an allowed-access mode, meaning the action is not allowed unless access is granted via a policy explicitly. Since a user may have multiple policies associated, actions are allowed when policy permits. Policies are stored and managed by an internal policy store. This internal store is affected through the system backend, which is always mounted at sys/.\n\nOnce authentication takes place and an auth method provides a set of applicable policies, a new client token is generated and managed by the token store. This client token is used to make future requests. This token method is similar to a cookie sent by a website when a user logs in. Depending on the auth method configuration, the client token may have a lease associated with it and may need to be renewed periodically to avoid invalidation.\n\nOnce authenticated, requests are made by providing the client token. The client token is used to verify the client, ensuring they are authorized while loading the relevant policies. The policies are used to authorize the client request. The request is then routed to the secrets engine, which is processed depending on its type. When the secrets engine returns the secret, the core registers it with the expiration manager and attaches a lease ID. Clients use the lease ID to renew or revoke their secret.\n\nThe Vault Database Secrets Engine (Component) is one example of a secrets engine that can generate credentials on demand. When it returns credentials, the result is represented as a Vault Lease (Record) that carries a lease ID and a time-to-live. The credentials themselves are a Dynamic Database Credential (Record), meaning they are created at request time rather than retrieved from static storage. Clients use the lease ID to renew or revoke their secret.\n\nThe core logs requests and responses to the audit broker, distributing the requests to all configured audit devices. Each Vault Audit Device (Component) receives an independent copy of the audit stream so that access events are recorded durably. Outside of the request flow, the core performs specific background activities. Lease management is critical, allowing expired client tokens or secrets to be revoked automatically. Additionally, Vault handles specific partial-failure cases by using write-ahead logging with a rollback manager. This is managed transparently within the core and is not user-visible.\n\nThe expiration manager automatically revokes the secret if a client allows the lease to expire. This matters because it guarantees that short-lived credentials, such as dynamic database credentials, do not remain valid indefinitely if the client fails to renew or explicitly revoke them.",
+      "entities": [
+        {
+          "name": "Vault Server",
+          "entity_type": "Component",
+          "aliases": [
+            "Vault cluster"
+          ],
+          "properties": {}
+        },
+        {
+          "name": "Vault Audit Device",
+          "entity_type": "Component",
+          "aliases": [
+            "Vault audit backend"
+          ],
+          "properties": {}
+        },
+        {
+          "name": "Vault Database Secrets Engine",
+          "entity_type": "Component",
+          "aliases": [
+            "Vault database secrets mount"
+          ],
+          "properties": {}
+        },
+        {
+          "name": "Vault Lease",
+          "entity_type": "Record",
+          "aliases": [
+            "Vault secret lease"
+          ],
+          "properties": {}
+        },
+        {
+          "name": "Dynamic Database Credential",
+          "entity_type": "Record",
+          "aliases": [
+            "dynamic PostgreSQL credential"
+          ],
+          "properties": {}
+        }
+      ],
+      "edges": [
+        {
+          "source": "Vault Server",
+          "target": "Vault Database Secrets Engine",
+          "rel_type": "CONTAINS",
+          "source_type": "Component",
+          "target_type": "Component",
+          "evidence_chunk_index": 3,
+          "weight": 1.0,
+          "properties": {}
+        }
+      ]
+    },
+    {
+      "document_id": "vault-internals-token",
+      "doc_version": 1,
+      "title": "Vault Token Authentication Internals",
+      "source_uri": "https://developer.hashicorp.com/vault/docs/internals/token",
+      "text": "The `token` auth method is built into Vault and sits at the core of client authentication. While organizations may configure alternative identity providers such as LDAP, Kubernetes, or cloud-native methods, every successful authentication ultimately produces a client token managed by the `token` backend. This means the token backend is the central authority for representing authenticated sessions within Vault, regardless of the initial login path used to establish identity.\n\nEach Vault Token (Record) carries a defined set of properties established at creation time. The ID is the primary identifier and is a randomly generated value. An optional display name provides a human-readable label, while metadata supports audit logging requirements. Administrators may optionally restrict the number of uses, which Vault decrements on each request. A parent ID may reference the token that created the current child token, and an associated list of ACL policies defines the token's authorization boundaries. The source path records where the token was generated, such as `auth/github/login`. With the exception of the use count, these properties are immutable once the token exists.\n\n\"Policies - An associated list of ACL policies\"\n\nThis property is significant because it binds the token to Vault's access control model. Every Vault Policy (Policy) attached to a token determines which paths and capabilities the holder may exercise, making the policy list the primary mechanism for enforcing least privilege across authenticated sessions.\n\nThe source path enables powerful operational controls, particularly source-based revocation. If an identity provider such as GitHub is suspected of compromise, an operator can revoke every token generated through that specific login path using the `sys/revoke-prefix/` API with the corresponding prefix. This action revokes all client tokens created at that path and any dynamic secrets those tokens generated, providing a break-glass response during a potential security incident.\n\nParent-child relationships further structure token lifecycle management. Tokens produced by other auth methods do not have a parent token, but tokens created through the `auth/token/create` API are children of the token used to make the request. Vault models these relationships as token trees. Child tokens may be created with a subset of the parent's policies, allowing privilege reduction for delegated tasks. When no explicit policies are provided for a child token in the same namespace, it inherits all policies from its parent. Child tokens created in a different namespace do not automatically inherit parent namespace policies; instead, Vault assigns explicitly requested policies for the target namespace, plus `default` when applicable.\n\n\"Other auth methods may be used to authenticate a client, but they eventually result in the generation of a client token managed by the `token` backend.\"\n\nThis statement matters because it clarifies that components such as AppRole Auth Method (Component) are not standalone session stores. AppRole authenticates a workload or machine identity, but the successful result is a client token issued and governed by the token backend, subject to the same properties, revocation rules, and tree constraints.\n\nRevocation behaves recursively across token trees. Revoking a token causes Vault to revoke its entire sub-tree, allowing clients to safely generate short-lived child tokens and remove them all with a single operation. Limited use tokens complement this model. A use count of one creates a one-time token valid for a single request before automatic revocation, and this can be generalized to any finite number of uses. Limited use tokens cannot create sub-tokens, making them suitable for tightly scoped, ephemeral access scenarios.",
+      "entities": [
+        {
+          "name": "Vault Token",
+          "entity_type": "Record",
+          "aliases": [
+            "Vault client token",
+            "Vault service token"
+          ],
+          "properties": {}
+        },
+        {
+          "name": "Vault Policy",
+          "entity_type": "Policy",
+          "aliases": [
+            "Vault ACL policy"
+          ],
+          "properties": {}
+        },
+        {
+          "name": "AppRole Auth Method",
+          "entity_type": "Component",
+          "aliases": [
+            "AppRole authentication method"
+          ],
+          "properties": {}
+        }
+      ],
+      "edges": []
+    }
+  ]
+}

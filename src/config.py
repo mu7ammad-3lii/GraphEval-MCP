@@ -78,6 +78,8 @@ class Settings(BaseSettings):
     rrf_k: int = 60
     retrieval_vector_top_k: int = 10
     retrieval_graph_limit: int = 50
+    retrieval_max_paths: int = 10
+    retrieval_max_evidence_items: int = 16
     retrieval_default_hops: int = 2
     retrieval_max_hops: int = 3
     retrieval_graph_timeout_seconds: float = 2.0
@@ -173,6 +175,8 @@ class Settings(BaseSettings):
         "rrf_k",
         "retrieval_vector_top_k",
         "retrieval_graph_limit",
+        "retrieval_max_paths",
+        "retrieval_max_evidence_items",
         "retrieval_default_hops",
         "retrieval_max_hops",
         "trace_max_depth",

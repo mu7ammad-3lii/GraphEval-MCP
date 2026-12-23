@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import os
+from dataclasses import dataclass
 from pathlib import Path
 from uuid import UUID
 
@@ -10,12 +11,76 @@ from src.config import Settings
 
 EVAL_ROOT = Path(__file__).resolve().parent
 PROJECT_ROOT = EVAL_ROOT.parent
-CORPUS_PATH = EVAL_ROOT / "corpus" / "acme_cloud.json"
-GOLDEN_PATH = EVAL_ROOT / "golden_dataset.json"
-EMBEDDING_CACHE_PATH = EVAL_ROOT / "embeddings" / "openrouter-text-embedding-3-small.json.gz"
-SYNTHESIS_RECORDINGS_PATH = EVAL_ROOT / "recordings" / "synthesis.json"
-RESULTS_PATH = EVAL_ROOT / "results" / "ci.json"
-BENCHMARK_RESULTS_PATH = EVAL_ROOT / "results" / "benchmark.json"
+
+
+@dataclass(frozen=True, slots=True)
+class SuitePaths:
+    """Suite-scoped paths for fixtures, recordings, and generated reports."""
+
+    name: str
+    root: Path
+    corpus_path: Path
+    golden_path: Path
+    embedding_cache_path: Path
+    synthesis_recordings_path: Path
+    results_path: Path
+    benchmark_results_path: Path
+
+
+SUITE_PATHS: dict[str, SuitePaths] = {
+    "acme": SuitePaths(
+        name="acme",
+        root=EVAL_ROOT,
+        corpus_path=EVAL_ROOT / "corpus" / "acme_cloud.json",
+        golden_path=EVAL_ROOT / "golden_dataset.json",
+        embedding_cache_path=EVAL_ROOT / "embeddings" / "openrouter-text-embedding-3-small.json.gz",
+        synthesis_recordings_path=EVAL_ROOT / "recordings" / "synthesis.json",
+        results_path=EVAL_ROOT / "results" / "ci.json",
+        benchmark_results_path=EVAL_ROOT / "results" / "benchmark.json",
+    ),
+    "vault": SuitePaths(
+        name="vault",
+        root=EVAL_ROOT / "suites" / "vault",
+        corpus_path=EVAL_ROOT / "suites" / "vault" / "corpus.json",
+        golden_path=EVAL_ROOT / "suites" / "vault" / "golden_dataset.json",
+        embedding_cache_path=EVAL_ROOT
+        / "suites"
+        / "vault"
+        / "embeddings"
+        / "openrouter-text-embedding-3-small.json.gz",
+        synthesis_recordings_path=EVAL_ROOT / "suites" / "vault" / "recordings" / "synthesis.json",
+        results_path=EVAL_ROOT / "results" / "vault_ci.json",
+        benchmark_results_path=EVAL_ROOT / "results" / "vault_benchmark.json",
+    ),
+}
+SUPPORTED_SUITES = tuple(SUITE_PATHS)
+
+
+def current_suite() -> str:
+    """Resolve the active suite from ``EVAL_SUITE`` (defaults to acme)."""
+    configured = os.environ.get("EVAL_SUITE", "acme").strip().lower() or "acme"
+    if configured not in SUITE_PATHS:
+        supported = ", ".join(SUPPORTED_SUITES)
+        raise ValueError(f"unsupported EVAL_SUITE {configured!r}; expected one of: {supported}")
+    return configured
+
+
+def suite_paths(name: str | None = None) -> SuitePaths:
+    """Return path configuration for an explicit suite or the active env suite."""
+    selected = current_suite() if name is None else name.strip().lower()
+    if selected not in SUITE_PATHS:
+        supported = ", ".join(SUPPORTED_SUITES)
+        raise ValueError(f"unsupported suite {selected!r}; expected one of: {supported}")
+    return SUITE_PATHS[selected]
+
+
+_ACME_PATHS = SUITE_PATHS["acme"]
+CORPUS_PATH = _ACME_PATHS.corpus_path
+GOLDEN_PATH = _ACME_PATHS.golden_path
+EMBEDDING_CACHE_PATH = _ACME_PATHS.embedding_cache_path
+SYNTHESIS_RECORDINGS_PATH = _ACME_PATHS.synthesis_recordings_path
+RESULTS_PATH = _ACME_PATHS.results_path
+BENCHMARK_RESULTS_PATH = _ACME_PATHS.benchmark_results_path
 
 EVAL_TENANT = UUID("00000000-0000-0000-0000-0000000000e4")
 EVAL_OTHER_TENANT = UUID("00000000-0000-0000-0000-0000000000e5")
@@ -23,7 +88,7 @@ EVAL_OTHER_TENANT = UUID("00000000-0000-0000-0000-0000000000e5")
 EMBEDDING_MODEL = "openai/text-embedding-3-small"
 EMBEDDING_DIMS = 1536
 OPENROUTER_BASE_URL = "https://openrouter.ai/api/v1"
-DEFAULT_LLM_MODEL = "nvidia/nemotron-3-ultra-550b-a55b:free"
+DEFAULT_LLM_MODEL = "upstage/solar-mini-4-5:free"
 
 
 def _common() -> dict[str, object]:

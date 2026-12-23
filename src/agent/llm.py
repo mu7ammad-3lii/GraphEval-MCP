@@ -17,7 +17,7 @@ from typing import Any, Protocol
 from langchain_core.messages import HumanMessage, SystemMessage
 from langchain_openai import ChatOpenAI
 from openai import BadRequestError
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, field_validator
 
 from src.config import Settings
 from src.retrieval.models import EvidenceItem
@@ -26,6 +26,12 @@ logger = logging.getLogger("grapheval.llm")
 
 _DEFAULT_OPENROUTER_BASE_URL = "https://openrouter.ai/api/v1"
 _CODE_FENCE = re.compile(r"```(?:json)?\s*(.*?)```", re.DOTALL)
+_ALIAS_REF = re.compile(r"\[([Ee]\d+)\]")
+_INLINE_REF = re.compile(
+    r"\[(?:(?:chunk|edge):[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-"
+    r"[0-9a-fA-F]{4}-[0-9a-fA-F]{12}|path:[0-9a-fA-F]{24})\]"
+)
+_INVALID_ALIAS_REF = f"path:{'0' * 24}"
 
 
 class Claim(BaseModel):
@@ -34,9 +40,34 @@ class Claim(BaseModel):
 
 
 class SynthesisOutput(BaseModel):
-    answer: str = Field(min_length=1)
-    claims: list[Claim] = Field(default_factory=list)
+    claims: list[str] = Field(default_factory=list)
     confidence: float = Field(default=0.5, ge=0.0, le=1.0)
+
+    @field_validator("claims", mode="before")
+    @classmethod
+    def _coerce_claims(cls, value: object) -> object:
+        if value is None:
+            return []
+        if not isinstance(value, list):
+            return value
+        rendered: list[str] = []
+        for item in value:
+            if isinstance(item, str):
+                rendered.append(item)
+            elif isinstance(item, dict):
+                text = str(item.get("text", "")).strip()
+                refs = item.get("citation_ids", item.get("citations", []))
+                if isinstance(refs, str):
+                    refs = [refs]
+                elif not isinstance(refs, list):
+                    refs = []
+                markers = " ".join(
+                    f"[{ref}]" for ref in refs if isinstance(ref, str) and ref.strip()
+                )
+                rendered.append(f"{text} {markers}".strip())
+            else:
+                rendered.append(str(item))
+        return rendered
 
 
 @dataclass(frozen=True, slots=True)
@@ -117,9 +148,10 @@ class LangChainSynthesis:
             response = None
 
         prompt_tokens, completion_tokens = _usage(response)
+        claims = _claims_from_generated(output.claims, evidence)
         return SynthesisResult(
-            answer=output.answer,
-            claims=_normalize_claim_citations(output.claims, evidence),
+            answer=" ".join(claim.text for claim in claims),
+            claims=claims,
             confidence=output.confidence,
             model=self._settings.llm_model,
             prompt_tokens=prompt_tokens,
@@ -185,6 +217,50 @@ def extract_json(text: str) -> dict[str, Any]:
     raise ValueError("unbalanced JSON object in synthesis output")
 
 
+def _collect_claim_refs(text: str, alias_map: dict[str, str]) -> tuple[str, list[str]]:
+    refs: list[str] = []
+
+    def replace_alias(match: re.Match[str]) -> str:
+        alias = match.group(1).upper()
+        refs.append(alias_map.get(alias, _INVALID_ALIAS_REF))
+        return ""
+
+    def replace_inline_ref(match: re.Match[str]) -> str:
+        refs.append(match.group(0)[1:-1])
+        return ""
+
+    text = _ALIAS_REF.sub(replace_alias, text)
+    text = _INLINE_REF.sub(replace_inline_ref, text)
+    return text, refs
+
+
+def _claims_from_generated(claims: Sequence[str], evidence: Sequence[EvidenceItem]) -> list[Claim]:
+    """Resolve model-facing evidence aliases into canonical citation ids."""
+    alias_map = {f"E{index}": item.evidence_id for index, item in enumerate(evidence, start=1)}
+    resolved: list[Claim] = []
+    for raw in claims:
+        text, refs = _collect_claim_refs(str(raw), alias_map)
+        clean = re.sub(r"\s+", " ", text)
+        clean = re.sub(r"\s+([.,;:!?])", r"\1", clean).strip()
+        if not clean:
+            continue
+        if not refs:
+            refs.append(_INVALID_ALIAS_REF)
+        resolved.append(Claim(text=clean, citation_ids=_dedupe(refs)))
+    return _normalize_claim_citations(resolved, evidence)
+
+
+def _dedupe(values: Sequence[str]) -> list[str]:
+    seen: set[str] = set()
+    ordered: list[str] = []
+    for value in values:
+        if value in seen:
+            continue
+        seen.add(value)
+        ordered.append(value)
+    return ordered
+
+
 def _normalize_claim_citations(
     claims: Sequence[Claim], evidence: Sequence[EvidenceItem]
 ) -> list[Claim]:
@@ -208,7 +284,7 @@ def _normalize_claim_citations(
                 citation_ids.append(suffix_map[citation])
             else:
                 citation_ids.append(citation)
-        normalized.append(Claim(text=claim.text, citation_ids=citation_ids))
+        normalized.append(Claim(text=claim.text, citation_ids=_dedupe(citation_ids)))
     return normalized
 
 
@@ -222,16 +298,21 @@ def _api_key(settings: Settings) -> str:
 
 def _messages(query: str, evidence: Sequence[EvidenceItem]) -> list[Any]:
     evidence_text = "\n".join(
-        f"[{item.evidence_id}] ({item.source_type}) {item.text}" for item in evidence
+        f"[E{index}] {item.text}" for index, item in enumerate(evidence, start=1)
     )
     system = (
-        "You are a careful GraphRAG assistant. Answer only from the supplied "
-        "evidence. Every factual claim must cite one or more evidence ids copied "
-        "exactly from the brackets. Respond with a single JSON object of the form "
-        '{"answer": string, "claims": [{"text": string, "citation_ids": '
-        '[string]}], "confidence": number}. Do not invent evidence ids.'
+        "You are a grounded GraphRAG assistant. Use only the supplied evidence; "
+        "never add outside knowledge or invent evidence aliases. Graph paths are "
+        "written as Entity --RELATION--> Entity. Return a single JSON object: "
+        '{"claims": [string], "confidence": number}. Each claim must be one concise, '
+        "standalone fact that directly helps answer the question, supported by the "
+        "evidence, with its evidence alias inline, for example "
+        '"Vault issues a token [E1]." Every claim must cite at least one alias. Do not '
+        "repeat facts or add background detail. If the evidence does not answer the "
+        'question, return {"claims": [], "confidence": 0.0}.'
     )
-    human = f"Question: {query}\n\nEvidence:\n{evidence_text or '(none)'}"
+    count_label = f"E1..E{len(evidence)}" if evidence else "none"
+    human = f"Question: {query}\n\nEvidence ({count_label}):\n{evidence_text or '(none)'}"
     return [SystemMessage(content=system), HumanMessage(content=human)]
 
 

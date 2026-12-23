@@ -10,8 +10,9 @@ import pytest
 from src.agent.graph import HybridAgent
 from src.agent.llm import SynthesisProvider
 
-from evals.config import EVAL_TENANT, RESULTS_PATH
+from evals.config import EVAL_TENANT, suite_paths
 from evals.corpus import corpus_hash, load_corpus, load_golden, validate_references
+from evals.embeddings import CachedEmbeddingProvider
 from evals.harness import (
     EvalStack,
     Expectations,
@@ -31,12 +32,14 @@ from evals.synthesis import ReplaySynthesis
 
 pytestmark = [pytest.mark.integration, pytest.mark.eval]
 
+_ACME = suite_paths("acme")
+
 
 @pytest.fixture(scope="module")
 def stack() -> Iterator[EvalStack]:
-    current = build_stack()
+    current = build_stack(embedder=CachedEmbeddingProvider(_ACME.embedding_cache_path))
     reset_storage(current)
-    ingest_corpus(current, load_corpus())
+    ingest_corpus(current, load_corpus(_ACME.corpus_path))
     try:
         yield current
     finally:
@@ -46,8 +49,8 @@ def stack() -> Iterator[EvalStack]:
 
 @pytest.fixture(scope="module")
 def golden() -> Sequence[GoldenCase]:
-    dataset = load_golden()
-    validate_references(dataset)
+    dataset = load_golden(_ACME.golden_path)
+    validate_references(dataset, _ACME.corpus_path)
     return dataset.cases
 
 
@@ -58,7 +61,7 @@ def expectations(stack: EvalStack, golden: Sequence[GoldenCase]) -> dict[str, Ex
 
 @pytest.fixture(scope="module")
 def replay() -> ReplaySynthesis:
-    return ReplaySynthesis()
+    return ReplaySynthesis(_ACME.synthesis_recordings_path)
 
 
 def run_mode(
@@ -183,15 +186,15 @@ def test_report_round_trip(
     vector = summarize(replay_results["VECTOR_ONLY"], mode="VECTOR_ONLY")
 
     report = write_report(
-        path=RESULTS_PATH,
+        path=_ACME.results_path,
         results=[*replay_results["HYBRID_GRAPH"], *replay_results["VECTOR_ONLY"]],
         modes=[hybrid, vector],
         settings=stack.settings,
-        corpus_hash=corpus_hash(),
+        corpus_hash=corpus_hash(_ACME.corpus_path),
         metadata={"gate": "offline"},
     )
 
-    loaded = EvalReport.model_validate(json.loads(RESULTS_PATH.read_text(encoding="utf-8")))
+    loaded = EvalReport.model_validate(json.loads(_ACME.results_path.read_text(encoding="utf-8")))
     assert loaded == report
     assert loaded.metadata["gate"] == "offline"
     assert {mode.mode for mode in loaded.modes} == {"HYBRID_GRAPH", "VECTOR_ONLY"}

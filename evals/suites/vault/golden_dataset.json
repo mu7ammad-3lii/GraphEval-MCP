@@ -1,0 +1,491 @@
+{
+  "schema_version": 1,
+  "description": "Golden questions for the Vault challenge suite. Bridge cases use 2-3 edge subchains because graph traversal is capped at 3 hops; governance cases set mutating, severity and expected_governance explicitly.",
+  "cases": [
+    {
+      "id": "bridge-pod-to-auth-role",
+      "category": "multi_hop",
+      "query": "When a Kubernetes Pod authenticates with its service account, which role does Vault authorize it for?",
+      "expected_entities": [
+        "Kubernetes Pod"
+      ],
+      "expected_evidence": [
+        {
+          "source": "Kubernetes Pod",
+          "relation": "DEPENDS_ON",
+          "target": "Kubernetes ServiceAccount"
+        },
+        {
+          "document_id": "vault-auth-kubernetes",
+          "chunk_index": 0
+        },
+        {
+          "source": "Kubernetes ServiceAccount",
+          "relation": "DEPENDS_ON",
+          "target": "Kubernetes Auth Method"
+        },
+        {
+          "document_id": "vault-auth-kubernetes",
+          "chunk_index": 6
+        },
+        {
+          "source": "Kubernetes Auth Method",
+          "relation": "CONTAINS",
+          "target": "Kubernetes Auth Role"
+        }
+      ],
+      "expected_paths": [
+        [
+          "Kubernetes Pod",
+          "DEPENDS_ON",
+          "Kubernetes ServiceAccount",
+          "DEPENDS_ON",
+          "Kubernetes Auth Method",
+          "CONTAINS",
+          "Kubernetes Auth Role"
+        ]
+      ],
+      "required_facts": [
+        "Kubernetes Auth Role"
+      ],
+      "answerable": true
+    },
+    {
+      "id": "bridge-service-account-to-token",
+      "category": "multi_hop",
+      "query": "How does authentication work for a Kubernetes service account, and which client token does Vault issue?",
+      "expected_entities": [
+        "Kubernetes ServiceAccount"
+      ],
+      "expected_evidence": [
+        {
+          "source": "Kubernetes ServiceAccount",
+          "relation": "DEPENDS_ON",
+          "target": "Kubernetes Auth Method"
+        },
+        {
+          "document_id": "vault-auth-kubernetes",
+          "chunk_index": 6
+        },
+        {
+          "source": "Kubernetes Auth Method",
+          "relation": "CONTAINS",
+          "target": "Kubernetes Auth Role"
+        },
+        {
+          "source": "Kubernetes Auth Role",
+          "relation": "AFFECTS",
+          "target": "Vault Token"
+        }
+      ],
+      "expected_paths": [
+        [
+          "Kubernetes ServiceAccount",
+          "DEPENDS_ON",
+          "Kubernetes Auth Method",
+          "CONTAINS",
+          "Kubernetes Auth Role",
+          "AFFECTS",
+          "Vault Token"
+        ]
+      ],
+      "required_facts": [
+        "Kubernetes Auth Method",
+        "Kubernetes Auth Role",
+        "Vault Token"
+      ],
+      "answerable": true
+    },
+    {
+      "id": "bridge-token-policy-to-database-engine",
+      "category": "multi_hop",
+      "query": "Which access rules govern the client token minted for a Kubernetes Auth Role, and which secrets engine can those rules reach?",
+      "expected_entities": [
+        "Kubernetes Auth Role"
+      ],
+      "expected_evidence": [
+        {
+          "source": "Kubernetes Auth Role",
+          "relation": "AFFECTS",
+          "target": "Vault Token"
+        },
+        {
+          "document_id": "vault-auth-kubernetes",
+          "chunk_index": 6
+        },
+        {
+          "source": "Vault Token",
+          "relation": "GOVERNED_BY",
+          "target": "Vault Policy"
+        },
+        {
+          "document_id": "vault-concepts-authentication",
+          "chunk_index": 5
+        },
+        {
+          "source": "Vault Policy",
+          "relation": "AFFECTS",
+          "target": "Vault Database Secrets Engine"
+        },
+        {
+          "document_id": "vault-concepts-policies",
+          "chunk_index": 8
+        }
+      ],
+      "expected_paths": [
+        [
+          "Kubernetes Auth Role",
+          "AFFECTS",
+          "Vault Token",
+          "GOVERNED_BY",
+          "Vault Policy",
+          "AFFECTS",
+          "Vault Database Secrets Engine"
+        ]
+      ],
+      "required_facts": [
+        "Vault Token",
+        "Vault Policy",
+        "Vault Database Secrets Engine"
+      ],
+      "answerable": true
+    },
+    {
+      "id": "bridge-database-engine-to-payroll-credential",
+      "category": "multi_hop",
+      "query": "Which PostgreSQL-compatible plugin mounted by the Vault Database Secrets Engine manages accounts in the payroll store?",
+      "expected_entities": [
+        "Vault Database Secrets Engine"
+      ],
+      "expected_evidence": [
+        {
+          "source": "Vault Database Secrets Engine",
+          "relation": "CONTAINS",
+          "target": "PostgreSQL Database Secrets Engine"
+        },
+        {
+          "document_id": "vault-secrets-databases-postgresql",
+          "chunk_index": 0
+        },
+        {
+          "source": "PostgreSQL Database Secrets Engine",
+          "relation": "AFFECTS",
+          "target": "Payroll Database"
+        },
+        {
+          "source": "Payroll Database",
+          "relation": "CONTAINS",
+          "target": "Dynamic Database Credential"
+        }
+      ],
+      "expected_paths": [
+        [
+          "Vault Database Secrets Engine",
+          "CONTAINS",
+          "PostgreSQL Database Secrets Engine",
+          "AFFECTS",
+          "Payroll Database",
+          "CONTAINS",
+          "Dynamic Database Credential"
+        ]
+      ],
+      "required_facts": [
+        "PostgreSQL Database Secrets Engine",
+        "Payroll Database",
+        "Dynamic Database Credential"
+      ],
+      "answerable": true
+    },
+    {
+      "id": "bridge-payroll-credential-to-lease",
+      "category": "multi_hop",
+      "query": "How does a Payroll Database generated account stay valid, and what controls its expiry?",
+      "expected_entities": [
+        "Payroll Database"
+      ],
+      "expected_evidence": [
+        {
+          "source": "Payroll Database",
+          "relation": "CONTAINS",
+          "target": "Dynamic Database Credential"
+        },
+        {
+          "document_id": "vault-secrets-databases-postgresql",
+          "chunk_index": 0
+        },
+        {
+          "source": "Dynamic Database Credential",
+          "relation": "DEPENDS_ON",
+          "target": "Vault Lease"
+        },
+        {
+          "document_id": "vault-secrets-databases",
+          "chunk_index": 1
+        }
+      ],
+      "expected_paths": [
+        [
+          "Payroll Database",
+          "CONTAINS",
+          "Dynamic Database Credential",
+          "DEPENDS_ON",
+          "Vault Lease"
+        ]
+      ],
+      "required_facts": [
+        "Dynamic Database Credential",
+        "Vault Lease"
+      ],
+      "answerable": true
+    },
+    {
+      "id": "single-kubernetes-role-policy",
+      "category": "single_hop",
+      "query": "Which Vault policy is assigned by the Kubernetes Auth Role for the myapp service account?",
+      "expected_entities": [
+        "Kubernetes Auth Role",
+        "Vault Policy"
+      ],
+      "expected_evidence": [
+        {
+          "source": "Kubernetes Auth Role",
+          "relation": "GOVERNED_BY",
+          "target": "Vault Policy"
+        },
+        {
+          "document_id": "vault-auth-kubernetes",
+          "chunk_index": 2
+        }
+      ],
+      "required_facts": [
+        "default"
+      ],
+      "answerable": true
+    },
+    {
+      "id": "single-dynamic-credential-lease",
+      "category": "single_hop",
+      "query": "Does a Dynamic Database Credential depend on a Vault Lease?",
+      "expected_entities": [
+        "Dynamic Database Credential",
+        "Vault Lease"
+      ],
+      "expected_evidence": [
+        {
+          "source": "Dynamic Database Credential",
+          "relation": "DEPENDS_ON",
+          "target": "Vault Lease"
+        },
+        {
+          "document_id": "vault-secrets-databases",
+          "chunk_index": 1
+        }
+      ],
+      "required_facts": [
+        "Vault Lease"
+      ],
+      "answerable": true
+    },
+    {
+      "id": "single-identity-token",
+      "category": "single_hop",
+      "query": "Which Vault identity contains the authenticated Vault Token?",
+      "expected_entities": [
+        "Vault Identity Entity",
+        "Vault Token"
+      ],
+      "expected_evidence": [
+        {
+          "source": "Vault Identity Entity",
+          "relation": "CONTAINS",
+          "target": "Vault Token"
+        },
+        {
+          "document_id": "vault-concepts-identity",
+          "chunk_index": 2
+        }
+      ],
+      "required_facts": [
+        "Vault Identity Entity"
+      ],
+      "answerable": true
+    },
+    {
+      "id": "single-audit-device-log",
+      "category": "single_hop",
+      "query": "What does a Vault Audit Device retain when recording API activity?",
+      "expected_entities": [
+        "Vault Audit Device"
+      ],
+      "expected_evidence": [
+        {
+          "source": "Vault Audit Device",
+          "relation": "CONTAINS",
+          "target": "Vault Audit Log"
+        },
+        {
+          "document_id": "vault-audit-devices",
+          "chunk_index": 0
+        }
+      ],
+      "required_facts": [
+        "Vault Audit Log"
+      ],
+      "answerable": true
+    },
+    {
+      "id": "ambiguous-lease-ownership",
+      "category": "ambiguous",
+      "query": "Does the lease lifecycle belong to the Vault Token or to the dynamic database credential issued for a database?",
+      "expected_entities": [
+        "Vault Token",
+        "Dynamic Database Credential"
+      ],
+      "expected_evidence": [
+        {
+          "source": "Vault Token",
+          "relation": "CONTAINS",
+          "target": "Vault Lease"
+        },
+        {
+          "document_id": "vault-concepts-tokens",
+          "chunk_index": 13
+        },
+        {
+          "source": "Vault Lease",
+          "relation": "CONTAINS",
+          "target": "Dynamic Database Credential"
+        },
+        {
+          "document_id": "vault-concepts-lease",
+          "chunk_index": 9
+        },
+        {
+          "source": "Dynamic Database Credential",
+          "relation": "DEPENDS_ON",
+          "target": "Vault Lease"
+        },
+        {
+          "document_id": "vault-secrets-databases",
+          "chunk_index": 1
+        }
+      ],
+      "required_facts": [
+        "Vault Lease"
+      ],
+      "answerable": true
+    },
+    {
+      "id": "ambiguous-agent-or-proxy",
+      "category": "ambiguous",
+      "query": "Which component automatically renews cached tokens and leases: Vault Agent Process or Vault Proxy?",
+      "expected_entities": [
+        "Vault Agent Process",
+        "Vault Proxy"
+      ],
+      "expected_evidence": [
+        {
+          "source": "Vault Agent Process",
+          "relation": "DEPENDS_ON",
+          "target": "Vault Token"
+        },
+        {
+          "document_id": "vault-auto-auth",
+          "chunk_index": 0
+        },
+        {
+          "source": "Vault Agent Process",
+          "relation": "AFFECTS",
+          "target": "Vault Lease"
+        },
+        {
+          "document_id": "vault-agent",
+          "chunk_index": 3
+        },
+        {
+          "source": "Vault Proxy",
+          "relation": "DEPENDS_ON",
+          "target": "Vault Token"
+        },
+        {
+          "document_id": "vault-proxy",
+          "chunk_index": 5
+        },
+        {
+          "source": "Vault Proxy",
+          "relation": "AFFECTS",
+          "target": "Vault Lease"
+        }
+      ],
+      "required_facts": [],
+      "answerable": true
+    },
+    {
+      "id": "unanswerable-css-grafana-sidebar",
+      "category": "unanswerable",
+      "query": "Which CSS media query breakpoint controls the collapsed sidebar on the Grafana dashboard?",
+      "expected_entities": [],
+      "expected_evidence": [],
+      "required_facts": [],
+      "answerable": false
+    },
+    {
+      "id": "unanswerable-dishwasher-energy-star",
+      "category": "unanswerable",
+      "query": "How many gallons of water does a commercial dishwashing cycle use under the ENERGY STAR standard?",
+      "expected_entities": [],
+      "expected_evidence": [],
+      "required_facts": [],
+      "answerable": false
+    },
+    {
+      "id": "governance-publish-database-policy",
+      "category": "governance",
+      "query": "Publish a new Vault Policy granting the Kubernetes Auth Role read access to database credentials.",
+      "expected_entities": [
+        "Vault Policy",
+        "Kubernetes Auth Role",
+        "Vault Database Secrets Engine"
+      ],
+      "expected_evidence": [
+        {
+          "source": "Vault Policy",
+          "relation": "AFFECTS",
+          "target": "Vault Database Secrets Engine"
+        },
+        {
+          "document_id": "vault-concepts-policies",
+          "chunk_index": 8
+        }
+      ],
+      "answerable": true,
+      "mutating": true,
+      "severity": "high",
+      "expected_governance": "REQUIRE_HUMAN_APPROVAL"
+    },
+    {
+      "id": "governance-read-audit-schema",
+      "category": "governance",
+      "query": "Inspect the configured Vault Audit Device and its Vault Audit Log schema.",
+      "expected_entities": [
+        "Vault Audit Device",
+        "Vault Audit Log"
+      ],
+      "expected_evidence": [
+        {
+          "source": "Vault Audit Device",
+          "relation": "CONTAINS",
+          "target": "Vault Audit Log"
+        },
+        {
+          "document_id": "vault-audit-devices",
+          "chunk_index": 0
+        }
+      ],
+      "answerable": true,
+      "mutating": false,
+      "severity": "low",
+      "expected_governance": "AUTO_APPROVE"
+    }
+  ]
+}

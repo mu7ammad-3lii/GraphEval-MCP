@@ -51,18 +51,24 @@ def pack_within_budget(
     *,
     max_tokens: int,
     encoding_name: str = "cl100k_base",
+    max_items: int | None = None,
 ) -> tuple[list[RetrievalItem], int, bool]:
-    """Greedily keep the highest-ranked items that fit the token budget.
+    """Greedily keep the highest-ranked items that fit the token/item budgets.
 
     Returns ``(kept_items, token_estimate, truncated)``. Once an item does not
     fit, packing stops so provenance order is preserved.
     """
     if max_tokens <= 0:
         raise ValueError("max_tokens must be positive")
+    if max_items is not None and max_items <= 0:
+        raise ValueError("max_items must be positive")
     kept: list[RetrievalItem] = []
     used = 0
     truncated = False
     for item in items:
+        if max_items is not None and len(kept) >= max_items:
+            truncated = True
+            break
         cost = count_tokens(item.text, encoding_name=encoding_name)
         if used + cost > max_tokens:
             truncated = True
