@@ -1,0 +1,109 @@
+# GraphEval-MCP ingestion and projection architecture.
+# Dependency wiring is omitted; arrows show runtime calls and data flow.
+# Re-render with `make architecture`.
+#
+# Node modules:
+#   fastapi                 src/api/main.py
+#   eval_harness            evals/harness.py
+#   pipeline                src/ingestion/pipeline.py
+#   chunking, resolver      src/ingestion/chunking.py, resolver.py
+#   outbox                  src/ingestion/outbox.py (event helpers)
+#   embedder                src/providers/factory.py
+#   uow                     src/ingestion/uow.py (protocol)
+#   repos                   src/db/postgres.py (PostgresUnitOfWork)
+#   projector               src/ingestion/projector.py
+#   neo4j_client            src/ingestion/neo4j_client.py
+direction: down
+
+classes: {
+  entry: {
+    style: {
+      fill: "#dbeafe"
+      stroke: "#2563eb"
+      font-color: "#172554"
+    }
+  }
+  ingestion: {
+    style: {
+      fill: "#ccfbf1"
+      stroke: "#0f766e"
+      font-color: "#134e4a"
+    }
+  }
+  repository: {
+    style: {
+      fill: "#fef3c7"
+      stroke: "#d97706"
+      font-color: "#78350f"
+    }
+  }
+  state: {
+    style: {
+      fill: "#dcfce7"
+      stroke: "#16a34a"
+      font-color: "#14532d"
+    }
+  }
+}
+
+fastapi: "FastAPI /v1/ingest" {
+  class: entry
+}
+eval_harness: "Evaluation harness" {
+  class: entry
+}
+
+pipeline: "IngestionPipeline" {
+  class: ingestion
+}
+chunking: "chunk_text" {
+  class: ingestion
+}
+resolver: "EntityResolver" {
+  class: ingestion
+}
+outbox: "outbox event helpers" {
+  class: ingestion
+}
+embedder: "EmbeddingProvider" {
+  class: ingestion
+}
+
+projector: "Neo4j Projector" {
+  class: repository
+}
+neo4j_client: "Neo4j client" {
+  class: repository
+}
+uow: "UnitOfWork protocol" {
+  class: repository
+}
+repos: "PostgresUnitOfWork" {
+  class: repository
+}
+
+postgres: "PostgreSQL + pgvector\n(documents, chunks, entities,\nedges, outbox_events)" {
+  shape: cylinder
+  class: state
+}
+neo4j: "Neo4j\n(OntologyNode)" {
+  shape: cylinder
+  class: state
+}
+
+fastapi -> pipeline: "ingest"
+fastapi -> projector: "optional"
+eval_harness -> pipeline: "seed"
+eval_harness -> projector: "drain"
+pipeline -> chunking: "chunk"
+pipeline -> resolver: "resolve"
+pipeline -> outbox: "events"
+pipeline -> embedder: "embed"
+resolver -> embedder: "embed"
+pipeline -> uow: "transaction"
+resolver -> uow: "entities"
+uow -> repos: "implemented by"
+repos -> postgres: "write"
+projector -> postgres: "claim SKIP LOCKED"
+projector -> neo4j_client: "MERGE"
+neo4j_client -> neo4j

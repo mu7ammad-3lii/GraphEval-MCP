@@ -10,16 +10,17 @@ dependency, ownership, and policy relationships across interconnected records.
 
 ## Architecture
 
-```text
-         Clients (MCP / FastAPI / LangGraph)
-                        │
-           Tool Gateway (validation, guards)
-                        │
-  PostgreSQL + pgvector ──▶ outbox ──▶ Neo4j projection
-  (source of truth)                    (rebuildable)
-                        │
-            Redis (rate limits / idempotency)
-```
+**Query and tooling path**
+
+![Query and governance architecture](docs/architecture-query.svg)
+
+**Ingestion and projection path**
+
+![Ingestion and projection architecture](docs/architecture-ingestion.svg)
+
+D2 sources: [`architecture-query.d2`](docs/architecture-query.d2) and
+[`architecture-ingestion.d2`](docs/architecture-ingestion.d2); re-render with
+`make architecture`.
 
 PostgreSQL is the system of record; Neo4j is an eventually consistent
 projection fed by the transactional outbox pattern, avoiding dual writes. Every

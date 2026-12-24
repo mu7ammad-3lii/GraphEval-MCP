@@ -1,7 +1,9 @@
 .DEFAULT_GOAL := help
 PY := uv run
 
-.PHONY: help install lint format type test test-ci test-integration eval eval-challenge benchmark eval-embeddings eval-challenge-embeddings record-eval-synthesis record-challenge-synthesis up down logs migrate reset-db revision project reproject train-decision mcp api clean
+D2 ?= $(shell command -v d2 2>/dev/null || echo docker run --rm -v "$(CURDIR):/work" -w /work terrastruct/d2)
+
+.PHONY: help install lint format type test test-ci test-integration eval eval-challenge benchmark eval-embeddings eval-challenge-embeddings record-eval-synthesis record-challenge-synthesis architecture up down logs migrate reset-db revision project reproject train-decision mcp api clean
 
 help: ## Show this help
 	@grep -E '^[a-zA-Z_-]+:.*?## .*$$' $(MAKEFILE_LIST) | sort | awk 'BEGIN {FS = ":.*?## "}; {printf "\033[36m%-16s\033[0m %s\n", $$1, $$2}'
@@ -47,6 +49,10 @@ record-eval-synthesis: ## Re-record deterministic Acme synthesis fixtures from O
 
 record-challenge-synthesis: ## Re-record deterministic Vault synthesis fixtures from OpenRouter
 	EVAL_SUITE=vault $(PY) python -m scripts.record_eval_synthesis
+
+architecture: ## Re-render D2 architecture diagrams as SVG
+	$(D2) --layout tala docs/architecture-query.d2 docs/architecture-query.svg
+	$(D2) --layout tala docs/architecture-ingestion.d2 docs/architecture-ingestion.svg
 
 up: ## Start local infrastructure
 	docker compose up -d

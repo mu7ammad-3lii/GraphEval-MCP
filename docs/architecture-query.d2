@@ -1,0 +1,134 @@
+# GraphEval-MCP query and governance architecture.
+# Dependency wiring in build_services / build_tool_service is omitted; arrows
+# show runtime calls and data flow. Re-render with `make architecture`.
+#
+# Node modules:
+#   mcp_server, tools       src/mcp_server/server.py, tools.py
+#   fastapi                 src/api/main.py
+#   guards                  src/guards/idempotency.py, rate_limit.py
+#   agent                   src/agent/graph.py
+#   decision                src/agent/decision.py
+#   synthesis, grounding    src/agent/llm.py, grounding.py
+#   hybrid, linker          src/retrieval/hybrid.py, entity_linker.py
+#   vector_store            src/retrieval/vector_store.py
+#   graph_store             src/retrieval/graph_store.py
+direction: down
+
+classes: {
+  client: {
+    style: {
+      fill: "#e0f2fe"
+      stroke: "#0284c7"
+      font-color: "#0c4a6e"
+    }
+  }
+  entry: {
+    style: {
+      fill: "#dbeafe"
+      stroke: "#2563eb"
+      font-color: "#172554"
+    }
+  }
+  logic: {
+    style: {
+      fill: "#fef3c7"
+      stroke: "#d97706"
+      font-color: "#78350f"
+    }
+  }
+  retrieval: {
+    style: {
+      fill: "#ffedd5"
+      stroke: "#ea580c"
+      font-color: "#7c2d12"
+    }
+  }
+  state: {
+    style: {
+      fill: "#dcfce7"
+      stroke: "#16a34a"
+      font-color: "#14532d"
+    }
+  }
+}
+
+mcp_client: "MCP client" {
+  class: client
+}
+api_client: "API client" {
+  class: client
+}
+
+mcp_server: "MCP server" {
+  class: entry
+}
+fastapi: "FastAPI /v1" {
+  class: entry
+}
+tools: "ToolService" {
+  class: entry
+}
+
+guards: "Idempotency + rate limits" {
+  class: logic
+}
+agent: "HybridAgent" {
+  class: logic
+}
+decision: "DecisionProvider" {
+  class: logic
+}
+synthesis: "SynthesisProvider" {
+  class: logic
+}
+grounding: "Grounding checks" {
+  class: logic
+}
+
+hybrid: "HybridRetriever" {
+  class: retrieval
+}
+linker: "QueryEntityLinker" {
+  class: retrieval
+}
+vector_store: "PostgresVectorStore" {
+  class: retrieval
+}
+graph_store: "Neo4jGraphStore" {
+  class: retrieval
+}
+
+postgres: "PostgreSQL + pgvector" {
+  shape: cylinder
+  class: state
+}
+neo4j: "Neo4j" {
+  shape: cylinder
+  class: state
+}
+redis: "Redis" {
+  shape: cylinder
+  class: state
+}
+
+mcp_client -> mcp_server: "stdio"
+api_client -> fastapi: "HTTP"
+mcp_server -> tools: "3 tools"
+fastapi -> agent: "query"
+fastapi -> tools: "approval"
+tools -> guards: "check"
+guards -> redis
+tools -> decision: "governance"
+tools -> hybrid: "evidence"
+tools -> graph_store: "impact"
+tools -> postgres: "audit / alerts"
+agent -> decision: "route"
+agent -> hybrid: "retrieve"
+agent -> synthesis: "synthesize"
+agent -> grounding: "verify"
+hybrid -> linker: "link"
+hybrid -> vector_store: "chunks"
+hybrid -> graph_store: "paths"
+linker -> postgres: "lookup"
+vector_store -> postgres: "search"
+graph_store -> neo4j: "Cypher"
