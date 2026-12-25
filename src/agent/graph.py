@@ -18,7 +18,7 @@ from src.agent.decision import DecisionContext, DecisionProvider, DecisionResult
 from src.agent.grounding import grounding_gaps
 from src.agent.llm import Claim, SynthesisProvider, SynthesisResult
 from src.config import Settings
-from src.retrieval.hybrid import HybridRetriever
+from src.retrieval.hybrid import HybridRetriever, _content_tokens
 from src.retrieval.models import EvidenceItem, HybridContext, LinkResult
 from src.telemetry.otel import query_attributes, record_llm_usage, span
 from src.telemetry.pricing import estimate_cost_usd
@@ -226,13 +226,19 @@ class HybridAgent:
                         else:
                             missing_edge.add(identifier)
                     continue
-                cited_texts = _evidence_texts_for_refs(evidence, refs)
+                narrowed_refs = _narrow_claim_refs(claim, refs, evidence, query=state["query"])
+                cited_texts = _evidence_texts_for_refs(evidence, narrowed_refs)
                 gaps = grounding_gaps(claim.text, cited_texts, state["query"])
+                if gaps and narrowed_refs != refs:
+                    cited_texts = _evidence_texts_for_refs(evidence, refs)
+                    gaps = grounding_gaps(claim.text, cited_texts, state["query"])
+                    if not gaps:
+                        narrowed_refs = refs
                 if gaps:
                     dropped = True
                     grounding_rejected += 1
                     continue
-                kept.append(claim)
+                kept.append(Claim(text=claim.text, citation_ids=narrowed_refs))
 
             kept = _dedupe_claims(kept)
             if dropped and attempts < 1 and (missing_chunk or missing_edge):
@@ -357,6 +363,147 @@ def _evidence_texts_for_refs(evidence: tuple[EvidenceItem, ...], refs: list[str]
             if matches:
                 texts.append(item.text)
     return texts
+
+
+def _narrow_claim_refs(
+    claim: Claim,
+    refs: list[str],
+    evidence: tuple[EvidenceItem, ...],
+    *,
+    query: str,
+) -> list[str]:
+    """Translate broad path citations into the matching edge segment.
+
+    A path citation expands to every edge and backing chunk in the chain, which
+    over-cites unrelated relationships when the model cites a traversal that
+    contains only some of the claim entities. Keep direct chunk/edge refs,
+    narrow each path to the contiguous edge span between mentioned entities (or
+    the best-matching adjacent edge), and add each selected edge's backing
+    chunk as supporting evidence. Fall back to the original refs when the
+    narrowed set cannot satisfy deterministic grounding.
+    """
+    claim_tokens = _content_tokens(claim.text)
+    narrowed: list[str] = []
+    for ref in refs:
+        if not ref.startswith("path:"):
+            narrowed.append(ref)
+            continue
+        item = next((entry for entry in evidence if entry.evidence_id == ref), None)
+        if item is None:
+            narrowed.append(ref)
+            continue
+        selected = _narrow_path_edges(item, claim_tokens)
+        if selected:
+            narrowed.extend(_path_edge_refs(selected))
+        else:
+            narrowed.append(ref)
+    result = _dedupe(narrowed)
+    if not result:
+        return refs
+    cited_texts = _evidence_texts_for_refs(evidence, result)
+    if grounding_gaps(claim.text, cited_texts, query):
+        return refs
+    return result
+
+
+def _narrow_path_edges(item: EvidenceItem, claim_tokens: set[str]) -> list[dict[str, str | None]]:
+    edges = _path_edges(item)
+    if not edges:
+        return []
+    node_names: list[str] = []
+    first_source = edges[0].get("source")
+    if isinstance(first_source, str) and first_source:
+        node_names.append(first_source)
+    for edge in edges:
+        target = edge.get("target")
+        if isinstance(target, str) and target:
+            node_names.append(target)
+
+    mentioned = [
+        index
+        for index, name in enumerate(node_names)
+        if (node_tokens := _content_tokens(name)) and node_tokens <= claim_tokens
+    ]
+    selected_indices: list[int] = []
+    if len(mentioned) >= 2:
+        selected_indices = list(range(min(mentioned), max(mentioned)))
+    else:
+        adjacent: list[int]
+        if len(mentioned) == 1:
+            position = mentioned[0]
+            adjacent = [index for index in (position - 1, position) if 0 <= index < len(edges)]
+        else:
+            adjacent = list(range(len(edges)))
+        scored = [
+            (len(claim_tokens & _content_tokens(_path_edge_text(edges[index]))), index)
+            for index in adjacent
+        ]
+        if scored:
+            best_score, best_index = max(scored, key=lambda item: (item[0], -item[1]))
+            if best_score > 0:
+                selected_indices = [best_index]
+    if not selected_indices:
+        if len(mentioned) >= 2:
+            return []
+        score_all = [
+            (len(claim_tokens & _content_tokens(_path_edge_text(edge))), index)
+            for index, edge in enumerate(edges)
+        ]
+        best_score, best_index = max(score_all, key=lambda item: (item[0], -item[1]))
+        if best_score > 0:
+            selected_indices = [best_index]
+    return [edges[index] for index in selected_indices]
+
+
+def _path_edges(item: EvidenceItem) -> list[dict[str, str | None]]:
+    raw = item.metadata.get("edges")
+    if not isinstance(raw, list):
+        return []
+    edges: list[dict[str, str | None]] = []
+    for entry in raw:
+        if not isinstance(entry, dict):
+            continue
+        edge_id = entry.get("edge_id")
+        source = entry.get("source")
+        relation = entry.get("relation_type")
+        target = entry.get("target")
+        chunk_id = entry.get("chunk_id")
+        if not (
+            isinstance(edge_id, str)
+            and isinstance(source, str)
+            and isinstance(relation, str)
+            and isinstance(target, str)
+        ):
+            continue
+        edges.append(
+            {
+                "edge_id": edge_id,
+                "source": source,
+                "relation_type": relation,
+                "target": target,
+                "chunk_id": chunk_id if isinstance(chunk_id, str) else None,
+            }
+        )
+    return edges
+
+
+def _path_edge_text(edge: dict[str, str | None]) -> str:
+    source = edge.get("source") or ""
+    relation = edge.get("relation_type") or ""
+    target = edge.get("target") or ""
+    return f"{source} {relation} {target}"
+
+
+def _path_edge_refs(edges: list[dict[str, str | None]]) -> list[str]:
+    refs: list[str] = []
+    for edge in edges:
+        edge_id = edge.get("edge_id")
+        if isinstance(edge_id, str) and edge_id:
+            refs.append(f"edge:{edge_id}")
+        chunk_id = edge.get("chunk_id")
+        if isinstance(chunk_id, str) and chunk_id:
+            refs.append(f"chunk:{chunk_id}")
+    return _dedupe(refs)
 
 
 def _dedupe_claims(claims: list[Claim]) -> list[Claim]:

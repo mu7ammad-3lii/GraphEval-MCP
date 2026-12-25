@@ -47,6 +47,8 @@ def edge_event(edge: EdgeRecord) -> OutboxEvent:
         payload={
             "tenant_id": str(edge.tenant_id),
             "edge_id": str(edge.edge_id),
+            "document_id": edge.document_id,
+            "doc_version": edge.doc_version,
             "source_id": str(edge.source_id),
             "target_id": str(edge.target_id),
             "relation_type": edge.relation_type,

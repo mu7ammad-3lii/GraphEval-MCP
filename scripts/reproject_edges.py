@@ -30,13 +30,13 @@ def main() -> None:
         with pool.connection() as conn, conn.cursor(row_factory=dict_row) as cur:
             if args.tenant is None:
                 cur.execute(
-                    "SELECT edge_id, tenant_id, source_id, target_id, relation_type, "
-                    "evidence_chunk_id, weight, properties FROM canonical_edges"
+                    "SELECT edge_id, tenant_id, document_id, doc_version, source_id, target_id, "
+                    "relation_type, evidence_chunk_id, weight, properties FROM canonical_edges"
                 )
             else:
                 cur.execute(
-                    "SELECT edge_id, tenant_id, source_id, target_id, relation_type, "
-                    "evidence_chunk_id, weight, properties FROM canonical_edges "
+                    "SELECT edge_id, tenant_id, document_id, doc_version, source_id, target_id, "
+                    "relation_type, evidence_chunk_id, weight, properties FROM canonical_edges "
                     "WHERE tenant_id = %s",
                     (args.tenant,),
                 )
@@ -48,6 +48,8 @@ def main() -> None:
                 edge = EdgeRecord(
                     edge_id=row["edge_id"],
                     tenant_id=row["tenant_id"],
+                    document_id=row["document_id"],
+                    doc_version=int(row["doc_version"]),
                     source_id=row["source_id"],
                     target_id=row["target_id"],
                     relation_type=row["relation_type"],

@@ -116,6 +116,14 @@ class FakeUnitOfWork:
     def document_version_exists(self, tenant_id: UUID, document_id: str, doc_version: int) -> bool:
         return (tenant_id, document_id, doc_version) in self._store.documents
 
+    def latest_document_version(self, tenant_id: UUID, document_id: str) -> int:
+        versions = [
+            version
+            for (tenant, document, version) in self._store.documents
+            if tenant == tenant_id and document == document_id
+        ]
+        return max(versions, default=0)
+
     def insert_document(self, document: DocumentRecord) -> None:
         key = (document.tenant_id, document.document_id, document.doc_version)
         self._store.documents.setdefault(key, document)
@@ -138,8 +146,41 @@ class FakeUnitOfWork:
         latest = max(matches, key=lambda chunk: chunk.doc_version)
         return list(latest.embedding)
 
-    def insert_edge(self, edge: EdgeRecord) -> None:
-        self._store.edges.setdefault(edge.edge_id, edge)
+    def list_document_edges(self, tenant_id: UUID, document_id: str) -> list[EdgeRecord]:
+        return [
+            edge
+            for edge in self._store.edges.values()
+            if edge.tenant_id == tenant_id and edge.document_id == document_id
+        ]
+
+    def insert_edge(self, edge: EdgeRecord) -> bool:
+        existing = self._store.edges.get(edge.edge_id)
+        if existing is None:
+            for other in self._store.edges.values():
+                if (
+                    other.tenant_id == edge.tenant_id
+                    and other.source_id == edge.source_id
+                    and other.target_id == edge.target_id
+                    and other.relation_type == edge.relation_type
+                ):
+                    return False
+            self._store.edges[edge.edge_id] = edge
+            return True
+        if (
+            existing.tenant_id == edge.tenant_id
+            and existing.document_id == edge.document_id
+            and existing.doc_version < edge.doc_version
+        ):
+            self._store.edges[edge.edge_id] = edge
+            return True
+        return False
+
+    def delete_edge(self, tenant_id: UUID, edge_id: UUID) -> bool:
+        existing = self._store.edges.get(edge_id)
+        if existing is None or existing.tenant_id != tenant_id:
+            return False
+        del self._store.edges[edge_id]
+        return True
 
     def enqueue_event(self, event: OutboxEvent) -> None:
         self._store.events.append(event)

@@ -71,21 +71,40 @@ def test_select_paths_dedupes_subpaths_against_selected_longer_chains() -> None:
     assert selected == [first]
 
 
-def test_select_paths_caps_total_and_round_robins_entity_groups() -> None:
+def test_select_paths_caps_paths_per_starting_entity_and_total() -> None:
     alpha_one = _path(["Alpha", "Policy"], ["GOVERNED_BY"])
     alpha_two = _path(["Alpha", "Token"], ["DEPENDS_ON"])
+    alpha_three = _path(["Alpha", "Lease"], ["AFFECTS"])
     beta_one = _path(["Beta", "Policy"], ["GOVERNED_BY"])
-    beta_two = _path(["Beta", "Token"], ["DEPENDS_ON"])
 
     selected = _select_paths(
-        [alpha_one, alpha_two, beta_one, beta_two],
-        query="alpha beta",
+        [beta_one, alpha_one, alpha_two, alpha_three],
+        query="alpha",
         chunks=[],
-        max_paths=2,
+        max_paths=3,
+        max_paths_per_entity=2,
     )
 
-    assert len(selected) == 2
-    assert {path.nodes[0].canonical_name for path in selected} == {"Alpha", "Beta"}
+    assert len(selected) == 3
+    starts = [path.nodes[0].canonical_name for path in selected]
+    assert starts.count("Alpha") == 2
+    assert starts.count("Beta") == 1
+
+
+def test_select_paths_prefers_paths_anchored_at_linked_start_entities() -> None:
+    anchored = _path(["Alpha", "Gamma"], ["DEPENDS_ON"])
+    lexical_match = _path(["Gamma", "Beta"], ["DEPENDS_ON"])
+
+    selected = _select_paths(
+        [lexical_match, anchored],
+        query="beta",
+        chunks=[],
+        max_paths=1,
+        linked_ids={anchored.nodes[0].canonical_id},
+        linked_names=["Alpha"],
+    )
+
+    assert selected == [anchored]
 
 
 def test_select_paths_prefers_query_overlap_and_chunk_support() -> None:

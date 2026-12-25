@@ -24,7 +24,9 @@ from src.retrieval.models import (
 from src.retrieval.vector_store import PostgresVectorStore
 from src.telemetry.otel import query_attributes, span
 
-_TOKEN = re.compile(r"[a-z0-9]+")
+_CAMEL = re.compile(r"[A-Z]+(?=[A-Z][a-z]|\d|\b)|[A-Z]?[a-z]+|[0-9]+|[a-z0-9]+")
+_SPLIT = re.compile(r"[^a-z0-9]+")
+_FOCUS_CLAUSE = re.compile(r"\b(?:which|what|who)\b(.{0,120})")
 _STOPWORDS = frozenset(
     {
         "a",
@@ -155,7 +157,7 @@ class HybridRetriever:
                     if edge.evidence_chunk_id is not None
                 ),
                 edge_ids=tuple(edge.edge_id for edge in path.edges if edge.edge_id is not None),
-                metadata={"path_id": path.path_id},
+                metadata=_path_evidence_metadata(path),
             )
         return tuple(items.values())
 
@@ -208,11 +210,35 @@ class HybridRetriever:
                 query=query,
                 chunks=chunks,
                 max_paths=self._settings.retrieval_max_paths,
+                max_paths_per_entity=self._settings.retrieval_max_paths_per_entity,
+                linked_ids={entity.canonical_id for entity in link_result.entities},
+                linked_names=[entity.canonical_name for entity in link_result.entities],
             )
+
+        if vector_only:
+            evidence_chunks = list(chunks)
+        elif paths:
+            backing_ids: list[UUID] = []
+            seen_backing: set[UUID] = set()
+            for path in paths:
+                for edge in path.edges:
+                    chunk_id = edge.evidence_chunk_id
+                    if chunk_id is None or chunk_id in seen_backing:
+                        continue
+                    seen_backing.add(chunk_id)
+                    backing_ids.append(chunk_id)
+            by_id = {chunk.chunk_id: chunk for chunk in chunks}
+            missing_ids = [chunk_id for chunk_id in backing_ids if chunk_id not in by_id]
+            if missing_ids:
+                for fetched in self._vector_store.fetch_by_ids(tenant_id, missing_ids):
+                    by_id[fetched.chunk_id] = fetched
+            evidence_chunks = [by_id[chunk_id] for chunk_id in backing_ids if chunk_id in by_id]
+        else:
+            evidence_chunks = list(chunks[: self._settings.retrieval_fallback_chunks])
 
         items: dict[str, RetrievalItem] = {}
         evidence: dict[str, EvidenceItem] = {}
-        for chunk in chunks:
+        for chunk in evidence_chunks:
             item_id = f"chunk:{chunk.chunk_id}"
             items[item_id] = RetrievalItem(
                 item_id=item_id,
@@ -258,7 +284,7 @@ class HybridRetriever:
                     if edge.evidence_chunk_id is not None
                 ),
                 edge_ids=tuple(edge.edge_id for edge in path.edges if edge.edge_id is not None),
-                metadata={"path_id": path.path_id},
+                metadata=_path_evidence_metadata(path),
             )
 
         vector_ranking = [f"chunk:{chunk.chunk_id}" for chunk in chunks]
@@ -317,26 +343,60 @@ class HybridRetriever:
         )
 
 
-def _content_tokens(text: str) -> set[str]:
-    tokens = {_singular(token) for token in _TOKEN.findall(text.lower())}
-    return {token for token in tokens if len(token) > 1 and token not in _STOPWORDS}
-
-
-def _singular(token: str) -> str:
-    if len(token) > 3 and token.endswith("ies"):
+def _stem(token: str) -> str:
+    if len(token) > 4 and token.endswith("ies"):
         return f"{token[:-3]}y"
+    if len(token) > 5 and token.endswith("ing"):
+        return token[:-3]
+    if len(token) > 4 and token.endswith("ed"):
+        return token[:-2]
+    if len(token) > 5 and token.endswith("es"):
+        return token[:-2]
     if len(token) > 3 and token.endswith("s") and not token.endswith("ss"):
         return token[:-1]
     return token
+
+
+def _content_tokens(text: str) -> set[str]:
+    tokens: set[str] = set()
+    for chunk in _CAMEL.findall(text):
+        for piece in _SPLIT.split(chunk.lower()):
+            if not piece:
+                continue
+            token = _stem(piece)
+            if len(token) > 1 and token not in _STOPWORDS:
+                tokens.add(token)
+    return tokens
+
+
+def _focus_tokens(query: str) -> set[str]:
+    focus: set[str] = set()
+    for match in _FOCUS_CLAUSE.finditer(query.lower()):
+        clause = re.split(r"[?.!]", match.group(1))[0]
+        for piece in _SPLIT.split(clause):
+            if not piece:
+                continue
+            token = _stem(piece)
+            if len(token) > 1 and token not in _STOPWORDS:
+                focus.add(token)
+    return focus
 
 
 def _path_rank(
     path: GraphPath,
     *,
     query_tokens: set[str],
+    residual_tokens: set[str],
+    focus_tokens: set[str],
+    linked_ids: set[UUID],
     chunk_similarity: dict[UUID, float],
-) -> tuple[int, float, float, int, str]:
-    overlap = len(query_tokens & _content_tokens(path.serialize()))
+) -> tuple[float, int, str]:
+    if not path.nodes:
+        return (0.0, 0, path.path_id)
+    start = path.nodes[0]
+    end = path.nodes[-1]
+    end_tokens = _content_tokens(end.canonical_name)
+    path_tokens = _content_tokens(path.serialize())
     support = max(
         (
             chunk_similarity.get(edge.evidence_chunk_id, 0.0)
@@ -345,9 +405,26 @@ def _path_rank(
         ),
         default=0.0,
     )
-    edge_count = max(len(path.edges), 1)
-    average_weight = sum(edge.weight for edge in path.edges) / edge_count
-    return (-overlap, -round(support, 6), -average_weight, -edge_count, path.path_id)
+    score = (
+        (100.0 if start.canonical_id in linked_ids else 0.0)
+        + (
+            40.0
+            if path.edges
+            and end.canonical_id in linked_ids
+            and end.canonical_id != start.canonical_id
+            else 0.0
+        )
+        + 10.0 * sum(1 for node in path.nodes if node.canonical_id in linked_ids)
+        + 2.0 * len(end_tokens & residual_tokens)
+        + 2.0 * len(end_tokens & focus_tokens)
+        + len(end_tokens & query_tokens)
+        + len(path_tokens & residual_tokens)
+        + len(path_tokens & focus_tokens)
+        + len(path_tokens & query_tokens)
+        + 2.0 * support
+        - 2.0 * len(path.edges)
+    )
+    return (-score, -len(path.edges), path.path_id)
 
 
 def _is_subpath(candidate: GraphPath, selected: GraphPath) -> bool:
@@ -371,48 +448,75 @@ def _select_paths(
     query: str,
     chunks: Sequence[ChunkHit],
     max_paths: int,
+    max_paths_per_entity: int = 3,
+    linked_ids: set[UUID] | None = None,
+    linked_names: Sequence[str] = (),
 ) -> list[GraphPath]:
-    """Rank graph paths by query relevance and keep non-redundant chains.
+    """Rank graph paths by endpoint-anchored query relevance and cap the context.
 
-    Path score combines lexical relevance to the query, support from the
-    vector-ranked chunks backing the edges, edge weight, and path length.
-    Shorter paths already contained in a selected longer chain are dropped so
-    the context does not repeat the same relationships at several depths.
+    Paths starting at a linked query entity are preferred, then scored by
+    linked-node coverage, endpoint and path token overlap (including tokens
+    left over after removing linked entity names), parsing focus clauses, and
+    vector support for the backing chunks. Selection is global rather than
+    round-robin, limits how many paths may share a starting entity, and drops
+    shorter chains contained in an already selected longer chain.
     """
     query_tokens = _content_tokens(query)
+    linked_tokens: set[str] = set()
+    for name in linked_names:
+        linked_tokens.update(_content_tokens(name))
+    residual_tokens = query_tokens - linked_tokens
+    focus_tokens = _focus_tokens(query)
+    linked = linked_ids or set()
     chunk_similarity = {chunk.chunk_id: chunk.similarity for chunk in chunks}
+
+    usable = [path for path in paths if path.nodes]
+    anchored = [path for path in usable if path.nodes[0].canonical_id in linked]
+    pool = anchored or usable
+
     ordered = sorted(
-        paths,
+        pool,
         key=lambda path: _path_rank(
-            path, query_tokens=query_tokens, chunk_similarity=chunk_similarity
+            path,
+            query_tokens=query_tokens,
+            residual_tokens=residual_tokens,
+            focus_tokens=focus_tokens,
+            linked_ids=linked,
+            chunk_similarity=chunk_similarity,
         ),
     )
-    groups: dict[UUID, list[GraphPath]] = {}
-    for path in ordered:
-        if not path.nodes:
-            continue
-        groups.setdefault(path.nodes[0].canonical_id, []).append(path)
-
     selected: list[GraphPath] = []
-    positions = {group_id: 0 for group_id in groups}
-    while len(selected) < max_paths:
-        progressed = False
-        for group_id, group in groups.items():
-            index = positions[group_id]
-            while index < len(group):
-                candidate = group[index]
-                index += 1
-                if any(_is_subpath(candidate, existing) for existing in selected):
-                    continue
-                selected.append(candidate)
-                progressed = True
-                break
-            positions[group_id] = index
-            if len(selected) >= max_paths:
-                break
-        if not progressed:
+    per_group: dict[UUID, int] = {}
+    for candidate in ordered:
+        if len(selected) >= max_paths:
             break
+        group_id = candidate.nodes[0].canonical_id
+        if per_group.get(group_id, 0) >= max_paths_per_entity:
+            continue
+        if any(_is_subpath(candidate, existing) for existing in selected):
+            continue
+        selected.append(candidate)
+        per_group[group_id] = per_group.get(group_id, 0) + 1
     return selected
+
+
+def _path_evidence_metadata(path: GraphPath) -> dict[str, object]:
+    edges: list[dict[str, str | None]] = []
+    for index, edge in enumerate(path.edges):
+        if index + 1 >= len(path.nodes):
+            break
+        edges.append(
+            {
+                "edge_id": str(edge.edge_id) if edge.edge_id is not None else None,
+                "source": path.nodes[index].canonical_name,
+                "relation_type": edge.relation_type,
+                "target": path.nodes[index + 1].canonical_name,
+                "chunk_id": (
+                    str(edge.evidence_chunk_id) if edge.evidence_chunk_id is not None else None
+                ),
+            }
+        )
+    return {"path_id": path.path_id, "edges": edges}
 
 
 def _chunk_metadata(chunk: ChunkHit) -> dict[str, object]:

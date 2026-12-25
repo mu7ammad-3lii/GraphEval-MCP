@@ -89,6 +89,8 @@ def test_ingest_writes_document_graph_and_outbox() -> None:
     assert len(store.edges) == 1
 
     edge = next(iter(store.edges.values()))
+    assert edge.document_id == "doc-1"
+    assert edge.doc_version == 1
     assert edge.evidence_chunk_id in {chunk.chunk_id for chunk in store.chunks.values()}
     assert edge.weight == 1.0
 
@@ -97,6 +99,62 @@ def test_ingest_writes_document_graph_and_outbox() -> None:
     assert [event.aggregate_type for event in store.events] == ["ENTITY", "ENTITY", "EDGE"]
     assert all(event.operation == "UPSERT" for event in store.events)
     assert factory.units[-1].committed is True
+
+
+def test_newer_version_supersedes_changed_edge() -> None:
+    factory = FakeUnitOfWorkFactory()
+    pipeline = build_pipeline(factory)
+    tenant = uuid4()
+    pipeline.ingest(sample_document(tenant, doc_version=1))
+
+    updated = sample_document(tenant, doc_version=2)
+    updated.edges[0].weight = 2.0
+    result = pipeline.ingest(updated)
+
+    assert result.edge_count == 1
+    assert len(factory.store.edges) == 1
+    edge = next(iter(factory.store.edges.values()))
+    assert edge.doc_version == 2
+    assert edge.weight == 2.0
+    assert edge.evidence_chunk_id in {
+        chunk.chunk_id for chunk in factory.store.chunks.values() if chunk.doc_version == 2
+    }
+    assert factory.store.events[-1].operation == "UPSERT"
+    assert factory.store.events[-1].payload["doc_version"] == 2
+
+
+def test_newer_version_removes_absent_edges() -> None:
+    factory = FakeUnitOfWorkFactory()
+    pipeline = build_pipeline(factory)
+    tenant = uuid4()
+    pipeline.ingest(sample_document(tenant, doc_version=1))
+    old_edge_id = next(iter(factory.store.edges))
+
+    updated = sample_document(tenant, doc_version=2)
+    updated.edges = []
+    result = pipeline.ingest(updated)
+
+    assert result.edge_count == 0
+    assert factory.store.edges == {}
+    delete_events = [event for event in factory.store.events if event.operation == "DELETE"]
+    assert len(delete_events) == 1
+    assert delete_events[0].aggregate_id == old_edge_id
+
+
+def test_older_version_does_not_override_latest_graph_edges() -> None:
+    factory = FakeUnitOfWorkFactory()
+    pipeline = build_pipeline(factory)
+    tenant = uuid4()
+    pipeline.ingest(sample_document(tenant, doc_version=2))
+
+    older = sample_document(tenant, doc_version=1)
+    older.edges[0].weight = 9.0
+    result = pipeline.ingest(older)
+
+    assert result.edge_count == 0
+    edge = next(iter(factory.store.edges.values()))
+    assert edge.doc_version == 2
+    assert edge.weight == 1.0
 
 
 def test_reingesting_same_version_is_idempotent() -> None:
@@ -136,6 +194,46 @@ def test_version_bump_reuses_unchanged_chunk_embeddings() -> None:
     # Same entities resolve via the alias table and every chunk is unchanged, so
     # no additional embedding calls are made for the new document version.
     assert embedder.texts_embedded == first_calls
+
+
+def test_newer_version_adds_new_edges() -> None:
+    factory = FakeUnitOfWorkFactory()
+    pipeline = build_pipeline(factory)
+    tenant = uuid4()
+    original = sample_document(tenant, doc_version=1)
+    original.edges = []
+    pipeline.ingest(original)
+    assert factory.store.edges == {}
+
+    updated = sample_document(tenant, doc_version=2)
+    result = pipeline.ingest(updated)
+
+    assert result.edge_count == 1
+    assert len(factory.store.edges) == 1
+    edge = next(iter(factory.store.edges.values()))
+    assert edge.doc_version == 2
+    upserts = [
+        event
+        for event in factory.store.events
+        if event.aggregate_type == "EDGE" and event.operation == "UPSERT"
+    ]
+    assert len(upserts) == 1
+
+
+def test_out_of_order_older_version_does_not_supersede_newer_edges() -> None:
+    factory = FakeUnitOfWorkFactory()
+    pipeline = build_pipeline(factory)
+    tenant = uuid4()
+    pipeline.ingest(sample_document(tenant, doc_version=2))
+
+    older = sample_document(tenant, doc_version=1)
+    older.edges[0].weight = 3.0
+    result = pipeline.ingest(older)
+
+    assert result.edge_count == 0
+    edge = next(iter(factory.store.edges.values()))
+    assert edge.doc_version == 2
+    assert edge.weight == 1.0
 
 
 def test_tenant_isolation_creates_distinct_entities() -> None:

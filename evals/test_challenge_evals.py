@@ -122,6 +122,8 @@ def test_hybrid_graph_retrieval_and_refusal_gate(
     assert hybrid.cases == 13
     assert hybrid.evidence_recall >= 0.9
     assert hybrid.path_recall >= 0.9
+    assert hybrid.evidence_precision >= 0.5
+    assert hybrid.citation_precision >= 0.7
     assert hybrid.refusal_accuracy == pytest.approx(1.0)
     assert hybrid.false_refusal_rate == pytest.approx(0.0)
     assert hybrid.unsupported_citations == 0

@@ -79,6 +79,8 @@ class ChunkRecord:
 class EdgeRecord:
     edge_id: UUID
     tenant_id: UUID
+    document_id: str
+    doc_version: int
     source_id: UUID
     target_id: UUID
     relation_type: RelationType

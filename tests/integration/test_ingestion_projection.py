@@ -180,3 +180,90 @@ def test_tenant_isolation(settings: Settings, pool: Any, driver: Any) -> None:
             b=str(TENANT_B),
         ).single()
     assert cross is not None and cross["c"] == 0
+
+
+def test_version_bump_supersedes_projected_edge(settings: Settings, pool: Any, driver: Any) -> None:
+    pipeline = build_pipeline(settings, pool)
+    projector = Projector(pool=pool, driver=driver, settings=settings)
+    pipeline.ingest(sample_document(doc_version=1))
+    assert projector.run_once() == 3
+
+    updated = sample_document(doc_version=2)
+    updated.edges[0].weight = 2.0
+    result = pipeline.ingest(updated)
+    assert result.edge_count == 1
+
+    duplicate = pipeline.ingest(updated)
+    assert duplicate.duplicate is True
+    assert projector.run_once() == 3
+    assert projector.run_once() == 0
+
+    with pool.connection() as conn:
+        rows = conn.execute(
+            "SELECT document_id, doc_version, weight, evidence_chunk_id "
+            "FROM canonical_edges WHERE tenant_id = %s",
+            (TENANT_A,),
+        ).fetchall()
+        v2_chunks = conn.execute(
+            "SELECT chunk_id FROM document_chunks "
+            "WHERE tenant_id = %s AND document_id = %s AND doc_version = 2",
+            (TENANT_A, "doc-1"),
+        ).fetchall()
+        outbox = conn.execute("SELECT count(*) AS c FROM outbox_events").fetchone()
+    assert len(rows) == 1
+    assert rows[0]["document_id"] == "doc-1"
+    assert rows[0]["doc_version"] == 2
+    assert rows[0]["weight"] == pytest.approx(2.0)
+    assert rows[0]["evidence_chunk_id"] in {row["chunk_id"] for row in v2_chunks}
+    assert outbox is not None and outbox["c"] == 6
+
+    with driver.session(database=settings.neo4j_database) as session:
+        rels = session.run(
+            "MATCH (:OntologyNode {tenant_id: $t})-[r]->(:OntologyNode {tenant_id: $t}) "
+            "RETURN count(r) AS c, collect({document_id: r.document_id, "
+            "doc_version: r.doc_version, weight: r.weight}) AS rels",
+            t=str(TENANT_A),
+        ).single()
+    assert rels is not None
+    assert rels["c"] == 1
+    assert rels["rels"][0]["document_id"] == "doc-1"
+    assert rels["rels"][0]["doc_version"] == 2
+    assert rels["rels"][0]["weight"] == pytest.approx(2.0)
+
+
+def test_version_bump_removes_projected_edge(settings: Settings, pool: Any, driver: Any) -> None:
+    pipeline = build_pipeline(settings, pool)
+    projector = Projector(pool=pool, driver=driver, settings=settings)
+    pipeline.ingest(sample_document(doc_version=1))
+    assert projector.run_once() == 3
+
+    updated = sample_document(doc_version=2)
+    updated.edges = []
+    result = pipeline.ingest(updated)
+    assert result.edge_count == 0
+    assert projector.run_once() == 3
+    assert projector.run_once() == 0
+
+    with pool.connection() as conn:
+        edges = conn.execute(
+            "SELECT count(*) AS c FROM canonical_edges WHERE tenant_id = %s",
+            (TENANT_A,),
+        ).fetchone()
+        deletes = conn.execute(
+            "SELECT count(*) AS c FROM outbox_events WHERE operation = 'DELETE'"
+        ).fetchone()
+    assert edges is not None and edges["c"] == 0
+    assert deletes is not None and deletes["c"] == 1
+
+    with driver.session(database=settings.neo4j_database) as session:
+        rels = session.run(
+            "MATCH (:OntologyNode {tenant_id: $t})-[r]->(:OntologyNode {tenant_id: $t}) "
+            "RETURN count(r) AS c",
+            t=str(TENANT_A),
+        ).single()
+        nodes = session.run(
+            "MATCH (n:OntologyNode {tenant_id: $t}) RETURN count(n) AS c",
+            t=str(TENANT_A),
+        ).single()
+    assert rels is not None and rels["c"] == 0
+    assert nodes is not None and nodes["c"] == 2

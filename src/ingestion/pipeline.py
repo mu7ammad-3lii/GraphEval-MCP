@@ -21,7 +21,7 @@ from src.ingestion.models import (
     ResolvedEntity,
 )
 from src.ingestion.normalization import normalize_name
-from src.ingestion.outbox import edge_event, entity_event
+from src.ingestion.outbox import edge_delete_event, edge_event, entity_event
 from src.ingestion.resolver import EntityResolver
 from src.ingestion.schemas import IngestionDocument
 from src.ingestion.uow import UnitOfWorkFactory
@@ -66,6 +66,8 @@ class IngestionPipeline:
                     edge_count=0,
                     duplicate=True,
                 )
+
+            latest_version = uow.latest_document_version(tenant_id, document_id)
 
             by_name: dict[str, ResolvedEntity] = {}
             unique_entities: dict[UUID, ResolvedEntity] = {}
@@ -141,30 +143,44 @@ class IngestionPipeline:
                 raise ValueError("cannot attach edges to a document with no chunks")
 
             edge_count = 0
-            for extracted_edge in document.edges:
-                if extracted_edge.evidence_chunk_index >= len(chunk_ids):
-                    raise ValueError(
-                        f"edge evidence_chunk_index {extracted_edge.evidence_chunk_index} "
-                        f"out of range (chunks={len(chunk_ids)})"
+            if doc_version > latest_version:
+                existing_edges = uow.list_document_edges(tenant_id, document_id)
+                active_edge_ids: set[UUID] = set()
+                for extracted_edge in document.edges:
+                    if extracted_edge.evidence_chunk_index >= len(chunk_ids):
+                        raise ValueError(
+                            f"edge evidence_chunk_index {extracted_edge.evidence_chunk_index} "
+                            f"out of range (chunks={len(chunk_ids)})"
+                        )
+                    src = by_name[normalize_name(extracted_edge.source)].entity
+                    dst = by_name[normalize_name(extracted_edge.target)].entity
+                    edge = EdgeRecord(
+                        edge_id=self._mint(
+                            f"{tenant_id}|edge|{src.canonical_id}|"
+                            f"{extracted_edge.rel_type}|{dst.canonical_id}"
+                        ),
+                        tenant_id=tenant_id,
+                        document_id=document_id,
+                        doc_version=doc_version,
+                        source_id=src.canonical_id,
+                        target_id=dst.canonical_id,
+                        relation_type=extracted_edge.rel_type,
+                        evidence_chunk_id=chunk_ids[extracted_edge.evidence_chunk_index],
+                        weight=extracted_edge.weight,
+                        properties=extracted_edge.properties,
                     )
-                src = by_name[normalize_name(extracted_edge.source)].entity
-                dst = by_name[normalize_name(extracted_edge.target)].entity
-                edge = EdgeRecord(
-                    edge_id=self._mint(
-                        f"{tenant_id}|edge|{src.canonical_id}|"
-                        f"{extracted_edge.rel_type}|{dst.canonical_id}"
-                    ),
-                    tenant_id=tenant_id,
-                    source_id=src.canonical_id,
-                    target_id=dst.canonical_id,
-                    relation_type=extracted_edge.rel_type,
-                    evidence_chunk_id=chunk_ids[extracted_edge.evidence_chunk_index],
-                    weight=extracted_edge.weight,
-                    properties=extracted_edge.properties,
-                )
-                uow.insert_edge(edge)
-                uow.enqueue_event(edge_event(edge))
-                edge_count += 1
+                    if uow.insert_edge(edge):
+                        active_edge_ids.add(edge.edge_id)
+                        uow.enqueue_event(edge_event(edge))
+                        edge_count += 1
+
+                for stale in existing_edges:
+                    if stale.edge_id in active_edge_ids:
+                        continue
+                    if uow.delete_edge(tenant_id, stale.edge_id):
+                        uow.enqueue_event(
+                            edge_delete_event(tenant_id, stale.edge_id, stale.relation_type)
+                        )
 
             uow.commit()
 

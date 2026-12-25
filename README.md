@@ -27,14 +27,17 @@ projection fed by the transactional outbox pattern, avoiding dual writes. Every
 record and tool call is scoped to a tenant UUID.
 
 1. **Ingestion** versions documents, chunks and embeds them, resolves entities,
-   and commits chunks, graph edges, and outbox events in one transaction.
+   and commits chunks, graph edges, and outbox events in one transaction. Newer
+   document versions supersede stale edges and emit delete events for removed
+   relationships.
 2. **Projection** claims outbox events with `FOR UPDATE SKIP LOCKED` and applies
    idempotent Neo4j `MERGE` statements with retries and dead-letter handling.
 3. **Retrieval** links query entities and fuses `pgvector` chunks with bounded,
    cycle-free graph paths (1–3 hops) under item, path, and token budgets.
 4. **Synthesis and verification** produce cited claims only; deterministic
-   checks validate citations and grounding before rendering an answer or
-   refusing. Mutating actions route through the decision engine and audit trail.
+   checks validate citations, narrow broad path citations to matching graph
+   segments, and verify grounding before rendering an answer or refusing.
+   Mutating actions route through the decision engine and audit trail.
 
 ## Quickstart
 
@@ -65,7 +68,8 @@ complete reference. Defaults use `LLM_PROVIDER=fake` and
 | `EMBEDDING_PROVIDER` | `fake` | `openai`, `openrouter`, or `fake` |
 | `LLM_PROVIDER` / `LLM_MODEL` | `fake` / `upstage/solar-mini-4-5:free` | Synthesis provider and model |
 | `MAX_CONTEXT_TOKENS` | `4000` | Packed retrieval evidence ceiling |
-| `RETRIEVAL_MAX_PATHS` / `RETRIEVAL_MAX_EVIDENCE_ITEMS` | `10` / `16` | Context item limits |
+| `RETRIEVAL_MAX_PATHS` / `RETRIEVAL_MAX_PATHS_PER_ENTITY` | `4` / `3` | Global and per-start-entity path caps |
+| `RETRIEVAL_FALLBACK_CHUNKS` / `RETRIEVAL_MAX_EVIDENCE_ITEMS` | `2` / `16` | No-path chunk fallback and context item limit |
 | `RETRIEVAL_MAX_HOPS` | `3` | Maximum graph traversal depth |
 | `RETRIEVAL_MIN_SIMILARITY` | `0.0` | Similarity threshold; use ~`0.30` with real embeddings |
 | `API_KEY` / `MCP_CALLER_TOKEN` | empty | Required caller auth; fail closed outside local |
@@ -113,35 +117,50 @@ fixture usage.
 
 | Metric | Hybrid GraphRAG | Vector-only |
 | --- | ---: | ---: |
-| Evidence recall / precision | **1.000** / 0.329 | 0.469 / 0.325 |
+| Evidence recall / precision | **1.000** / 0.583 | 0.469 / 0.325 |
 | Path recall | **1.000** | **0.000** |
-| Citation precision / recall | 0.767 / 0.897 | 0.965 / 0.379 |
+| Citation precision / recall | 0.804 / 0.923 | 0.965 / 0.379 |
 | Required-fact coverage | **1.000** | 0.979 |
 | Refusal accuracy / false refusals | 1.000 / 0.000 | 1.000 / 0.000 |
 | Unsupported citations | **0** | **0** |
-| p50 / p95 latency | 30 / 41 ms | 16 / 21 ms |
-| Prompt / completion tokens | 11,536 / 1,758 | 8,751 / 1,041 |
+| p50 / p95 latency | 17 / 27 ms | 8 / 11 ms |
+| Prompt / completion tokens | 8,664 / 1,803 | 8,751 / 1,041 |
 
 **Vault Challenge** — 35 real HashiCorp Vault documentation pages; 13
 retrieval/refusal cases per mode plus 2 governance cases.
 
 | Metric | Hybrid GraphRAG | Vector-only |
 | --- | ---: | ---: |
-| Evidence recall / precision | **1.000** / 0.182 | 0.145 / 0.091 |
+| Evidence recall / precision | **1.000** / 0.510 | 0.145 / 0.091 |
 | Path recall | **1.000** | **0.000** |
-| Citation precision / recall | 0.382 / 0.695 | 0.261 / 0.145 |
+| Citation precision / recall | 0.721 / 0.955 | 0.261 / 0.145 |
 | Required-fact coverage | **0.970** | 0.712 |
 | Bridge-case required-fact coverage (5 `bridge-*`) | **0.933** | 0.367 |
 | Refusal accuracy / false refusals | 1.000 / 0.000 | 1.000 / 0.000 |
 | Unsupported citations | **0** | **0** |
-| p50 / p95 latency | 40 / 45 ms | 21 / 23 ms |
-| Prompt / completion tokens | 12,095 / 1,965 | 9,182 / 1,630 |
+| p50 / p95 latency | 40 / 50 ms | 23 / 29 ms |
+| Prompt / completion tokens | 4,382 / 714 | 9,182 / 1,630 |
 
 Hybrid retrieval recovers every expected evidence item and all multi-hop bridge
-paths while vector-only recovers no complete paths. Relative to the
-pre-hardening replay, hybrid prompt/completion tokens fell 41% / 93% on Acme and
-44% / 67% on Vault; Vault evidence precision rose from 0.106 to 0.182 and
-citation precision from 0.189 to 0.382.
+paths while vector-only recovers no complete paths. Tuned path ranking and
+selection raised Acme evidence precision from 0.329 to 0.583 and Vault evidence
+precision from 0.182 to 0.510; deterministic path-citation narrowing raised
+Vault citation precision from 0.382 to 0.721 while keeping unsupported
+citations at zero.
+
+## Project Site
+
+The case study is published at
+[mu7ammad-3lii.github.io/GraphEval-MCP](https://mu7ammad-3lii.github.io/GraphEval-MCP/)
+from the static files in [`docs/`](docs/) via GitHub Pages (branch `main`,
+folder `/docs`). Preview it locally with:
+
+```bash
+python3 -m http.server 8000 --directory docs
+```
+
+Then open <http://localhost:8000/>. The page uses relative assets and
+self-hosted fonts, so it also works under the `/GraphEval-MCP/` project path.
 
 ## Repository Structure
 

@@ -62,6 +62,21 @@ def row_to_entity(row: Any) -> CanonicalEntity:
     )
 
 
+def row_to_edge(row: Any) -> EdgeRecord:
+    return EdgeRecord(
+        edge_id=row["edge_id"],
+        tenant_id=row["tenant_id"],
+        document_id=row["document_id"],
+        doc_version=int(row["doc_version"]),
+        source_id=row["source_id"],
+        target_id=row["target_id"],
+        relation_type=row["relation_type"],
+        evidence_chunk_id=row["evidence_chunk_id"],
+        weight=float(row["weight"]),
+        properties=row["properties"] or {},
+    )
+
+
 class PostgresEntityRepository:
     """Entity/alias persistence backed by a single open connection."""
 
@@ -227,6 +242,16 @@ class PostgresUnitOfWork:
             )
             return cur.fetchone() is not None
 
+    def latest_document_version(self, tenant_id: UUID, document_id: str) -> int:
+        with self._require_conn().cursor() as cur:
+            cur.execute(
+                "SELECT COALESCE(MAX(doc_version), 0) AS version FROM documents "
+                "WHERE tenant_id = %s AND document_id = %s",
+                (tenant_id, document_id),
+            )
+            row = cur.fetchone()
+        return int(row["version"]) if row is not None else 0
+
     def insert_document(self, document: DocumentRecord) -> None:
         with self._require_conn().cursor() as cur:
             cur.execute(
@@ -280,17 +305,40 @@ class PostgresUnitOfWork:
         value = row["embedding"]
         return value.to_list() if hasattr(value, "to_list") else [float(item) for item in value]
 
-    def insert_edge(self, edge: EdgeRecord) -> None:
+    def list_document_edges(self, tenant_id: UUID, document_id: str) -> list[EdgeRecord]:
+        with self._require_conn().cursor() as cur:
+            cur.execute(
+                "SELECT edge_id, tenant_id, document_id, doc_version, source_id, target_id, "
+                "relation_type, evidence_chunk_id, weight, properties "
+                "FROM canonical_edges WHERE tenant_id = %s AND document_id = %s "
+                "ORDER BY edge_id",
+                (tenant_id, document_id),
+            )
+            rows = cur.fetchall()
+        return [row_to_edge(row) for row in rows]
+
+    def insert_edge(self, edge: EdgeRecord) -> bool:
         with self._require_conn().cursor() as cur:
             cur.execute(
                 "INSERT INTO canonical_edges "
-                "(edge_id, tenant_id, source_id, target_id, relation_type, "
-                "evidence_chunk_id, weight, properties) "
-                "VALUES (%s, %s, %s, %s, %s, %s, %s, %s) "
-                "ON CONFLICT (tenant_id, source_id, target_id, relation_type) DO NOTHING",
+                "(edge_id, tenant_id, document_id, doc_version, source_id, target_id, "
+                "relation_type, evidence_chunk_id, weight, properties) "
+                "VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s) "
+                "ON CONFLICT (tenant_id, source_id, target_id, relation_type) DO UPDATE SET "
+                "edge_id = EXCLUDED.edge_id, "
+                "document_id = EXCLUDED.document_id, "
+                "doc_version = EXCLUDED.doc_version, "
+                "evidence_chunk_id = EXCLUDED.evidence_chunk_id, "
+                "weight = EXCLUDED.weight, "
+                "properties = EXCLUDED.properties "
+                "WHERE canonical_edges.document_id = EXCLUDED.document_id "
+                "AND canonical_edges.doc_version < EXCLUDED.doc_version "
+                "RETURNING edge_id",
                 (
                     edge.edge_id,
                     edge.tenant_id,
+                    edge.document_id,
+                    edge.doc_version,
                     edge.source_id,
                     edge.target_id,
                     edge.relation_type,
@@ -299,6 +347,15 @@ class PostgresUnitOfWork:
                     Jsonb(edge.properties),
                 ),
             )
+            return cur.fetchone() is not None
+
+    def delete_edge(self, tenant_id: UUID, edge_id: UUID) -> bool:
+        with self._require_conn().cursor() as cur:
+            cur.execute(
+                "DELETE FROM canonical_edges WHERE tenant_id = %s AND edge_id = %s",
+                (tenant_id, edge_id),
+            )
+            return cur.rowcount > 0
 
     def enqueue_event(self, event: OutboxEvent) -> None:
         with self._require_conn().cursor() as cur:

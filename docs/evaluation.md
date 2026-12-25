@@ -102,34 +102,51 @@ credentials. The recording script resumes existing entries and retries
 rate-limited or unparseable responses.
 
 Both suites' recordings use the free `upstage/solar-mini-4-5:free` model with
-JSON mode and a 2500-token ceiling (`EVAL_LLM_MAX_TOKENS`). The Acme fixtures
-were recorded through a compatible OpenAI endpoint (the local Hermes/Nous Portal
-proxy during the hardening run); rerun `make record-eval-synthesis` against an
-available endpoint after retrieval changes. Synthesis returns concise atomic
-claims with prompt-only aliases such as `[E1]`, which the server maps to
-retrieved `chunk:<uuid>`, `edge:<uuid>`, or `path:<path-id>` IDs. Bare evidence
-UUIDs from a model are normalized to their prefixed ID. The deterministic
-verifier accepts only retrieved citations, strips claims whose numbers,
-durations, versions, identifiers, quoted terms, named entities, or content are
-not supported by the cited text, and renders the final answer solely from
-verified claims.
+JSON mode and a 2500-token ceiling (`EVAL_LLM_MAX_TOKENS`). Fixtures can be
+refreshed through any compatible OpenAI endpoint after retrieval changes.
+Synthesis returns concise atomic claims with prompt-only aliases such as
+`[E1]`, which the server maps to retrieved `chunk:<uuid>`, `edge:<uuid>`, or
+`path:<path-id>` IDs. Bare evidence UUIDs from a model are normalized to their
+prefixed ID. The deterministic verifier accepts only retrieved citations,
+strips claims whose numbers, durations, versions, identifiers, quoted terms,
+named entities, or content are not supported by the cited text, and renders the
+final answer solely from verified claims. Before grounding, it narrows each
+broad `path:` citation to the contiguous graph edge span matching the claim's
+entities (or the best adjacent edge) plus each selected edge's backing chunk,
+falling back to the original path citation if the narrowed set cannot ground
+the claim.
 
-The retrieval context is a ceiling, not a target: paths are ranked by query
-overlap, backing-chunk similarity, edge weight, and length; contained subpaths
-are deduplicated; linked-entity groups are round-robined; and
-`RETRIEVAL_MAX_PATHS` (default 10) and `RETRIEVAL_MAX_EVIDENCE_ITEMS` (default
-16) bound the evidence set before token packing. Context telemetry records
+The retrieval context is a ceiling, not a target. Paths are anchored at linked
+query entities when available and ranked by endpoint and path token overlap
+(including focus-clause and residual query tokens after removing linked entity
+names), linked-node coverage, backing-chunk similarity, and length. Contained
+subpaths are deduplicated after selection. `RETRIEVAL_MAX_PATHS` (default 4)
+and `RETRIEVAL_MAX_PATHS_PER_ENTITY` (default 3) bound the selected paths;
+hybrid mode emits those paths plus their backing chunks, falling back to the top
+`RETRIEVAL_FALLBACK_CHUNKS` (default 2) vector chunks only when no path is
+available. Vector-only mode keeps the top-k chunks. Context telemetry records
 candidate path count, selected paths, item count, and token estimate.
+
+## Graph document-version supersession
+
+`canonical_edges` records the owning `document_id` and `doc_version` for every
+edge. The ingestion pipeline ignores stale out-of-order document versions; a
+newer version updates matching triples, inserts new edges, and emits delete
+outbox events for edges absent from the new version. The projector applies
+those deletes by edge ID, so Neo4j graph retrieval always serves the active
+latest-version relationships. The `0004_edge_document_versions` migration
+backfills ownership from `document_chunks` and adds the supporting constraint
+and index.
 
 ## Metrics
 
 | Metric | Definition | Gate |
 | --- | --- | --- |
 | Evidence recall | fraction of expected chunks/edges present in retrieved evidence | Acme must be 1.0; Vault hybrid must be >=0.9 |
-| Evidence precision | expected evidence / retrieved evidence | reported |
+| Evidence precision | expected evidence / retrieved evidence | reported; Vault hybrid must be >=0.5 |
 | Entity coverage | expected query-linked entities actually linked | reported |
 | Path recall | expected multi-hop edge sequences retrieved contiguously | Acme must be 1.0; Vault hybrid must be >=0.9; Vault vector-only must be 0.0 |
-| Citation precision | expected evidence among cited evidence | reported; supported citations enforced |
+| Citation precision | expected evidence among cited evidence | reported; Vault hybrid must be >=0.7; supported citations enforced |
 | Citation recall | expected evidence cited by the answer | Acme must be >0 for answerable cases |
 | Unsupported citations | cited IDs absent from retrieved evidence | must be 0 |
 | Required-fact coverage | required answer facts present in the answer text | Acme must be >=0.75 for answerable cases; Vault bridge hybrid recovery gate |
@@ -172,9 +189,6 @@ deterministic reports as artifacts.
 - The Vault corpus is a point-in-time snapshot of official documentation, and
   the raw pages are intentionally local-only; provenance hashes and quotes allow
   auditing the committed corpus text.
-- Graph document-version supersession is deferred: vector retrieval is tested
-  against the latest document version, while `canonical_edges` has no
-  `doc_version` column.
 - Synthesis recordings are fixtures from free hosted models. They prove the
   agent/verifier/retrieval pipeline is deterministic, not that a particular
   hosted model is always available.

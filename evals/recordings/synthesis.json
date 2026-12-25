@@ -44,6 +44,40 @@
       "prompt_tokens": 377,
       "query": "What does the auth service depend on?"
     },
+    "0cb7c5004ba0f13df84e808cbe131bfcdc18be09687b917c276ea1e5253a706a": {
+      "answer": "Billing Service contains Customer Record entries for billing contacts. Billing Service contains Customer Record. The Customer Record contained by Billing Service is governed by an Access Policy. The Customer Record contained by Billing Service is governed by a Retention Policy.",
+      "claims": [
+        {
+          "citation_ids": [
+            "chunk:8ee9fc48-5e15-54d5-933e-68c1d286940e"
+          ],
+          "text": "Billing Service contains Customer Record entries for billing contacts."
+        },
+        {
+          "citation_ids": [
+            "path:c1aeb0d4b366f43865f04996"
+          ],
+          "text": "Billing Service contains Customer Record."
+        },
+        {
+          "citation_ids": [
+            "path:041a4c695fb47cdf2cc9214a"
+          ],
+          "text": "The Customer Record contained by Billing Service is governed by an Access Policy."
+        },
+        {
+          "citation_ids": [
+            "path:04716074f5ff44803c6d25d7"
+          ],
+          "text": "The Customer Record contained by Billing Service is governed by a Retention Policy."
+        }
+      ],
+      "completion_tokens": 76,
+      "confidence": 0.9,
+      "evidence_fingerprint": "1612eae647f0bb570a4083e455a7476b664761220e545f06be9fe02c1f139aad",
+      "prompt_tokens": 311,
+      "query": "What does Billing Service contain?"
+    },
     "122f5ec799aea6e34a7b8c79fb3067b1219d07c65f1e07529be04ddaac3189ac": {
       "answer": "Acme API is the public entry point for account and billing requests. Acme API depends on Acme Auth for token validation and on Acme Ledger for balances. Acme API depends on Acme Auth, which depends on Acme Ledger. Acme Auth validates sessions and stores refresh tokens in Acme Ledger, and it enforces token expiry. Acme Auth depends on Acme Ledger. Acme Ledger is governed by the Retention Policy for seven-year retention and by the Encryption Policy for AES-256 encryption at rest. Acme API depends on Acme Auth, which depends on Acme Ledger, governed by the Encryption Policy. Acme API depends on Acme Ledger, governed by the Retention Policy. Acme API depends on Acme Ledger, governed by the Encryption Policy.",
       "claims": [
@@ -192,6 +226,28 @@
       "prompt_tokens": 374,
       "query": "Trace Billing Service to both its ledger retention policy and its customer access policy."
     },
+    "1eef98a01870354c99c1bfd13b28da5d168235ae1bdc372fb26e0f201f8619f4": {
+      "answer": "Audit Log is governed by the Access Policy. Audit Log contains Customer Record snapshots and is governed by the Access Policy for audit review.",
+      "claims": [
+        {
+          "citation_ids": [
+            "path:121b72d8e37616781a04d9d0"
+          ],
+          "text": "Audit Log is governed by the Access Policy."
+        },
+        {
+          "citation_ids": [
+            "chunk:3b97f250-53ad-5eff-bc1a-789b192cbc22"
+          ],
+          "text": "Audit Log contains Customer Record snapshots and is governed by the Access Policy for audit review."
+        }
+      ],
+      "completion_tokens": 49,
+      "confidence": 0.95,
+      "evidence_fingerprint": "468404cc1f91c416bceff7e1f79b3c2946fc957f576a2c53760cb2716fb15ba7",
+      "prompt_tokens": 336,
+      "query": "Which policy governs Audit Log?"
+    },
     "244c66e2f2f2e4f087836256208d1c07e6d1fae4176d64968a3f4a04cbc198cc": {
       "answer": "Audit Log is governed by the Access Policy. Audit Log contains Customer Record snapshots, and Customer Record is governed by the Access Policy for least-privilege access.",
       "claims": [
@@ -294,6 +350,39 @@
       "prompt_tokens": 401,
       "query": "Which policies govern Acme Ledger?"
     },
+    "32e2f6afb033ecd1ee0eb561164a29fefe99361b96436f1b7f625e2ad6e3835b": {
+      "answer": "Billing Service contains a Customer Record that is governed by an Access Policy.",
+      "claims": [
+        {
+          "citation_ids": [
+            "path:041a4c695fb47cdf2cc9214a"
+          ],
+          "text": "Billing Service contains a Customer Record that is governed by an Access Policy."
+        }
+      ],
+      "completion_tokens": 31,
+      "confidence": 0.9,
+      "evidence_fingerprint": "8707fcb3b6464eae0ffeaf137eecce09cd946755eadc9f666d890d675552152c",
+      "prompt_tokens": 353,
+      "query": "Which access policy governs the customer record contained by Billing Service?"
+    },
+    "335d56a73104356f17f0e999a256e87e9a5b6ed2ceed6b8b95602c4f14c856be": {
+      "answer": "The Customer Record contained in Audit Log is governed by the Retention Policy for customer data retention.",
+      "claims": [
+        {
+          "citation_ids": [
+            "path:465491b2c6fcb81c931cd589",
+            "chunk:bb95363e-0409-5ccc-9765-b5e8b4cee8aa"
+          ],
+          "text": "The Customer Record contained in Audit Log is governed by the Retention Policy for customer data retention."
+        }
+      ],
+      "completion_tokens": 38,
+      "confidence": 0.9,
+      "evidence_fingerprint": "468404cc1f91c416bceff7e1f79b3c2946fc957f576a2c53760cb2716fb15ba7",
+      "prompt_tokens": 342,
+      "query": "Which retention policy governs the customer record contained in Audit Log?"
+    },
     "33c955b90590fb1c7fa7db346a60727576a49c353f5ef4d3bc7399f6a349abad": {
       "answer": "Acme Ledger is governed by the Retention Policy for seven-year retention.",
       "claims": [
@@ -338,6 +427,40 @@
       "prompt_tokens": 647,
       "query": "Which customer record does Acme Gateway reach through Fraud Engine?"
     },
+    "39d3b4415bc060bb398514ae57763a543481fe9b5e9b08df4e58fd4f67e6e2c7": {
+      "answer": "Customer Record is governed by the Retention Policy for customer data retention. Customer Record is governed by the Access Policy for least-privilege access. Customer Record --GOVERNED_BY--> Retention Policy. Customer Record --GOVERNED_BY--> Access Policy.",
+      "claims": [
+        {
+          "citation_ids": [
+            "chunk:bb95363e-0409-5ccc-9765-b5e8b4cee8aa"
+          ],
+          "text": "Customer Record is governed by the Retention Policy for customer data retention."
+        },
+        {
+          "citation_ids": [
+            "chunk:bb95363e-0409-5ccc-9765-b5e8b4cee8aa"
+          ],
+          "text": "Customer Record is governed by the Access Policy for least-privilege access."
+        },
+        {
+          "citation_ids": [
+            "path:a8973893cf992f12fa1121ea"
+          ],
+          "text": "Customer Record --GOVERNED_BY--> Retention Policy."
+        },
+        {
+          "citation_ids": [
+            "path:d6f986c670fb329e17a9089e"
+          ],
+          "text": "Customer Record --GOVERNED_BY--> Access Policy."
+        }
+      ],
+      "completion_tokens": 81,
+      "confidence": 0.9,
+      "evidence_fingerprint": "f8a8ec206f16d06f629378ba6a2d740b32ca0a0d493e2dfd7962fc07bfa9627d",
+      "prompt_tokens": 286,
+      "query": "Which policies govern Customer Record?"
+    },
     "3a1eb25ef88503dd785dbd302894baf625934f908d38412e9b137363a6b55e7c": {
       "answer": "Acme Gateway routes traffic to Acme API.",
       "claims": [
@@ -353,6 +476,90 @@
       "evidence_fingerprint": "2454458a92da79934ddfe6752803d479b6aaaba9066cfeae4cfa627997a697ff",
       "prompt_tokens": 378,
       "query": "What does Acme Gateway route traffic to?"
+    },
+    "3c256651752c76ac97e118ec9b62e32c67244dcd13f00db4324fe0e89407a41c": {
+      "answer": "Acme Ledger is governed by the Retention Policy. Acme Ledger is governed by the Encryption Policy. Acme Ledger --GOVERNED_BY--> Retention Policy. Acme Ledger --GOVERNED_BY--> Encryption Policy.",
+      "claims": [
+        {
+          "citation_ids": [
+            "chunk:4778cbd3-432f-55f0-89a0-20d0e8852d16"
+          ],
+          "text": "Acme Ledger is governed by the Retention Policy."
+        },
+        {
+          "citation_ids": [
+            "chunk:4778cbd3-432f-55f0-89a0-20d0e8852d16"
+          ],
+          "text": "Acme Ledger is governed by the Encryption Policy."
+        },
+        {
+          "citation_ids": [
+            "path:3257b63bf8f9eadc360cc023"
+          ],
+          "text": "Acme Ledger --GOVERNED_BY--> Retention Policy."
+        },
+        {
+          "citation_ids": [
+            "path:7b0306b5defce54f479300d3"
+          ],
+          "text": "Acme Ledger --GOVERNED_BY--> Encryption Policy."
+        }
+      ],
+      "completion_tokens": 76,
+      "confidence": 0.9,
+      "evidence_fingerprint": "908be18b2bca3e47de341bed966415001cc059cca8113a4ddaa74dfa03ff3dee",
+      "prompt_tokens": 303,
+      "query": "Which policies govern Acme Ledger?"
+    },
+    "411c8d78a81fc2924012001cc6fc0c74d87b81928d32ae0560b49275bb7279e8": {
+      "answer": "Customer Record is governed by the Access Policy for least-privilege access. Customer Record --GOVERNED_BY--> Access Policy.",
+      "claims": [
+        {
+          "citation_ids": [
+            "chunk:bb95363e-0409-5ccc-9765-b5e8b4cee8aa"
+          ],
+          "text": "Customer Record is governed by the Access Policy for least-privilege access."
+        },
+        {
+          "citation_ids": [
+            "path:d6f986c670fb329e17a9089e"
+          ],
+          "text": "Customer Record --GOVERNED_BY--> Access Policy."
+        }
+      ],
+      "completion_tokens": 47,
+      "confidence": 0.9,
+      "evidence_fingerprint": "f8a8ec206f16d06f629378ba6a2d740b32ca0a0d493e2dfd7962fc07bfa9627d",
+      "prompt_tokens": 288,
+      "query": "Which access policy applies to customer data?"
+    },
+    "46157add37eff1b26c304c8bad1a47f0ef6fd2e81f1d537790032121ca9b7eae": {
+      "answer": "The auth service depends on Acme Ledger. Acme Auth validates sessions and stores refresh tokens in Acme Ledger, and it enforces token expiry. Acme Ledger is governed by the Retention Policy for seven-year retention and by the Encryption Policy for AES-256 encryption at rest.",
+      "claims": [
+        {
+          "citation_ids": [
+            "path:f7eb2edf032c7cccf52b04e9"
+          ],
+          "text": "The auth service depends on Acme Ledger."
+        },
+        {
+          "citation_ids": [
+            "chunk:b30c4d1c-04fb-5a7e-889a-537fa5102cf6"
+          ],
+          "text": "Acme Auth validates sessions and stores refresh tokens in Acme Ledger, and it enforces token expiry."
+        },
+        {
+          "citation_ids": [
+            "chunk:4778cbd3-432f-55f0-89a0-20d0e8852d16"
+          ],
+          "text": "Acme Ledger is governed by the Retention Policy for seven-year retention and by the Encryption Policy for AES-256 encryption at rest."
+        }
+      ],
+      "completion_tokens": 84,
+      "confidence": 0.9,
+      "evidence_fingerprint": "54c20666231176e0e900f883e61c45aeffdc4f42a47897ef81dbc9707ce5a242",
+      "prompt_tokens": 367,
+      "query": "What does the auth service depend on?"
     },
     "4893b34db61621ab5e9acb60ca9fb4096d5bccc2fe2d867ffa33d7aab3af828d": {
       "answer": "Billing Service contains Customer Record entries for billing contacts.",
@@ -417,6 +624,30 @@
       "prompt_tokens": 363,
       "query": "Which policy governs the ledger?"
     },
+    "57e9a86e4b818372bf448db42475c0d6c45a10f62f73ab44c3a50271c0c111a6": {
+      "answer": "Acme Ledger is governed by the Retention Policy. Acme Ledger is governed by the Encryption Policy.",
+      "claims": [
+        {
+          "citation_ids": [
+            "chunk:4778cbd3-432f-55f0-89a0-20d0e8852d16",
+            "path:3257b63bf8f9eadc360cc023"
+          ],
+          "text": "Acme Ledger is governed by the Retention Policy."
+        },
+        {
+          "citation_ids": [
+            "chunk:4778cbd3-432f-55f0-89a0-20d0e8852d16",
+            "path:7b0306b5defce54f479300d3"
+          ],
+          "text": "Acme Ledger is governed by the Encryption Policy."
+        }
+      ],
+      "completion_tokens": 50,
+      "confidence": 0.9,
+      "evidence_fingerprint": "908be18b2bca3e47de341bed966415001cc059cca8113a4ddaa74dfa03ff3dee",
+      "prompt_tokens": 302,
+      "query": "Which policy governs the ledger?"
+    },
     "5b0bae4be00f7fe256d1337b05eeb9ede44986a2fd15f3c6b17475b3007a4c23": {
       "answer": "Billing Service contains the Customer Record, which is governed by an Access Policy.",
       "claims": [
@@ -432,6 +663,28 @@
       "evidence_fingerprint": "02e6ecdda69c612b14919e0e4aa517abd6154311aca12f72b8a1fc5f0a4273fd",
       "prompt_tokens": 465,
       "query": "Which access policy governs the customer record contained by Billing Service?"
+    },
+    "6096bb63393736d8aa8314a4177bfc541f11f73c8411f35fb12d29a199f1175c": {
+      "answer": "The ledger used by Fraud Engine is Acme Ledger. Acme Ledger is governed by the Encryption Policy for AES-256 encryption at rest.",
+      "claims": [
+        {
+          "citation_ids": [
+            "path:f23a969b637a5d6e566bbc4c"
+          ],
+          "text": "The ledger used by Fraud Engine is Acme Ledger."
+        },
+        {
+          "citation_ids": [
+            "chunk:4778cbd3-432f-55f0-89a0-20d0e8852d16"
+          ],
+          "text": "Acme Ledger is governed by the Encryption Policy for AES-256 encryption at rest."
+        }
+      ],
+      "completion_tokens": 53,
+      "confidence": 0.95,
+      "evidence_fingerprint": "1ef74eecf834bb7d884f631f8ed310c37db0c1c01164e0148759d92cdf927224",
+      "prompt_tokens": 366,
+      "query": "Which encryption policy governs the ledger used by Fraud Engine?"
     },
     "635fed3afd1f495764af7e71006779ad667608c14248bec41fabd7bbe2148828": {
       "answer": "Acme Ledger is governed by the Retention Policy for seven-year retention. Data Lake depends on Acme Ledger for daily exports used by analytics.",
@@ -541,6 +794,59 @@
       "prompt_tokens": 513,
       "query": "Trace Billing Service to both its ledger retention policy and its customer access policy."
     },
+    "809ffe43b2ee733eaa90c9858e12d142d381ba8f1e6673c1d7fb0f50a0274564": {
+      "answer": "Acme Gateway depends on Acme API, which depends on Acme Auth for token validation. Acme Auth validates sessions and stores refresh tokens in Acme Ledger, and enforces token expiry. Acme Gateway depends on Acme API, which depends on Acme Ledger. Acme Ledger stores account balances and journal entries. Acme Gateway depends on Fraud Engine, which depends on Acme Ledger. Acme Gateway routes traffic to Acme API and calls Fraud Engine for risk scoring before checkout. Acme Auth depends on Acme Ledger, which is governed by the Retention Policy.",
+      "claims": [
+        {
+          "citation_ids": [
+            "chunk:c5ecf2e1-12fd-57c2-9cf9-cce0185325f9",
+            "path:626d3c7a74435601d892692d"
+          ],
+          "text": "Acme Gateway depends on Acme API, which depends on Acme Auth for token validation."
+        },
+        {
+          "citation_ids": [
+            "chunk:b30c4d1c-04fb-5a7e-889a-537fa5102cf6"
+          ],
+          "text": "Acme Auth validates sessions and stores refresh tokens in Acme Ledger, and enforces token expiry."
+        },
+        {
+          "citation_ids": [
+            "path:374e4eebd3fa281ff0e190f7"
+          ],
+          "text": "Acme Gateway depends on Acme API, which depends on Acme Ledger."
+        },
+        {
+          "citation_ids": [
+            "chunk:4778cbd3-432f-55f0-89a0-20d0e8852d16"
+          ],
+          "text": "Acme Ledger stores account balances and journal entries."
+        },
+        {
+          "citation_ids": [
+            "path:79f0cee529b35b75b18941a7"
+          ],
+          "text": "Acme Gateway depends on Fraud Engine, which depends on Acme Ledger."
+        },
+        {
+          "citation_ids": [
+            "chunk:a60ad54d-17c4-5b46-8c52-fd52d520c465"
+          ],
+          "text": "Acme Gateway routes traffic to Acme API and calls Fraud Engine for risk scoring before checkout."
+        },
+        {
+          "citation_ids": [
+            "path:10e3d2814f3260d9e8a552a9"
+          ],
+          "text": "Acme Auth depends on Acme Ledger, which is governed by the Retention Policy."
+        }
+      ],
+      "completion_tokens": 165,
+      "confidence": 0.9,
+      "evidence_fingerprint": "90b81d893ea552b16388da0f719d470e459f03190e1b925cff71244102eec882",
+      "prompt_tokens": 474,
+      "query": "How does Acme Gateway depend on the ledger through authentication?"
+    },
     "84287a1ea9d4b642146f1989cd9cded6d1da80df5ae1ce7f24d44ec0593d45c1": {
       "answer": "Acme Auth depends on Acme Ledger. Acme Auth validates sessions and stores refresh tokens in Acme Ledger.",
       "claims": [
@@ -595,6 +901,28 @@
       "prompt_tokens": 354,
       "query": "Which policy governs Audit Log?"
     },
+    "867a1ee5e242938858a1ea599a97cf95549e63eef236cef6e26a001347a6a492": {
+      "answer": "Acme Gateway routes traffic to Acme API. Acme Gateway calls Fraud Engine for risk scoring before checkout.",
+      "claims": [
+        {
+          "citation_ids": [
+            "chunk:a60ad54d-17c4-5b46-8c52-fd52d520c465"
+          ],
+          "text": "Acme Gateway routes traffic to Acme API."
+        },
+        {
+          "citation_ids": [
+            "chunk:a60ad54d-17c4-5b46-8c52-fd52d520c465"
+          ],
+          "text": "Acme Gateway calls Fraud Engine for risk scoring before checkout."
+        }
+      ],
+      "completion_tokens": 44,
+      "confidence": 0.9,
+      "evidence_fingerprint": "2adfb4adbe410e05d3628f7819a98d59d043353851c416c20aa094cad7d7d3ef",
+      "prompt_tokens": 361,
+      "query": "What does Acme Gateway route traffic to?"
+    },
     "8bf24ac66e08b481b0fbc3438cfaacbfde58246c957a8474d6154b081641aa14": {
       "answer": "Customer Record is governed by the Access Policy for least-privilege access.",
       "claims": [
@@ -626,6 +954,110 @@
       "evidence_fingerprint": "239ddfe347ca06067c6655175078cc79df2c382bcf722b985a4ffac0c4719d01",
       "prompt_tokens": 377,
       "query": "Which encryption policy governs the ledger reached from Acme Gateway?"
+    },
+    "985938b7578b0f66ad30dcff566f4828becbad445cb3b612d36f0d3f7811bb38": {
+      "answer": "Acme API is the public entry point for account and billing requests. Acme API depends on Acme Auth for token validation and on Acme Ledger for balances. Acme API depends on Acme Auth. Acme Auth depends on Acme Ledger. Acme Auth validates sessions and stores refresh tokens in Acme Ledger. Acme Auth enforces token expiry. Acme API depends on Acme Ledger. Acme Ledger stores account balances and journal entries. Acme Ledger is governed by the Retention Policy for seven-year retention. Acme Ledger is governed by the Encryption Policy for AES-256 encryption at rest. Acme API depends on Acme Auth, which depends on Acme Ledger, which is governed by the Retention Policy. Acme Auth depends on Acme Ledger, which is governed by the Encryption Policy.",
+      "claims": [
+        {
+          "citation_ids": [
+            "chunk:c5ecf2e1-12fd-57c2-9cf9-cce0185325f9"
+          ],
+          "text": "Acme API is the public entry point for account and billing requests."
+        },
+        {
+          "citation_ids": [
+            "chunk:c5ecf2e1-12fd-57c2-9cf9-cce0185325f9"
+          ],
+          "text": "Acme API depends on Acme Auth for token validation and on Acme Ledger for balances."
+        },
+        {
+          "citation_ids": [
+            "path:e83cc477cae4407922d72b21"
+          ],
+          "text": "Acme API depends on Acme Auth."
+        },
+        {
+          "citation_ids": [
+            "path:e83cc477cae4407922d72b21"
+          ],
+          "text": "Acme Auth depends on Acme Ledger."
+        },
+        {
+          "citation_ids": [
+            "chunk:b30c4d1c-04fb-5a7e-889a-537fa5102cf6"
+          ],
+          "text": "Acme Auth validates sessions and stores refresh tokens in Acme Ledger."
+        },
+        {
+          "citation_ids": [
+            "chunk:b30c4d1c-04fb-5a7e-889a-537fa5102cf6"
+          ],
+          "text": "Acme Auth enforces token expiry."
+        },
+        {
+          "citation_ids": [
+            "path:c1444039a1d6a7551f1ded33"
+          ],
+          "text": "Acme API depends on Acme Ledger."
+        },
+        {
+          "citation_ids": [
+            "chunk:4778cbd3-432f-55f0-89a0-20d0e8852d16"
+          ],
+          "text": "Acme Ledger stores account balances and journal entries."
+        },
+        {
+          "citation_ids": [
+            "chunk:4778cbd3-432f-55f0-89a0-20d0e8852d16"
+          ],
+          "text": "Acme Ledger is governed by the Retention Policy for seven-year retention."
+        },
+        {
+          "citation_ids": [
+            "chunk:4778cbd3-432f-55f0-89a0-20d0e8852d16"
+          ],
+          "text": "Acme Ledger is governed by the Encryption Policy for AES-256 encryption at rest."
+        },
+        {
+          "citation_ids": [
+            "path:9eb0b73b04a3885074d2292d"
+          ],
+          "text": "Acme API depends on Acme Auth, which depends on Acme Ledger, which is governed by the Retention Policy."
+        },
+        {
+          "citation_ids": [
+            "path:a57591501a77ffc96efcebec"
+          ],
+          "text": "Acme Auth depends on Acme Ledger, which is governed by the Encryption Policy."
+        }
+      ],
+      "completion_tokens": 238,
+      "confidence": 0.95,
+      "evidence_fingerprint": "1c8e3fe5aec55d0d2c5ff18d562827bdb28b8cf0c06ab9af244576858936b0ff",
+      "prompt_tokens": 440,
+      "query": "Trace how Acme API reaches the ledger through authentication."
+    },
+    "a0a25ba968d0f4d2abcd8cbe8b85615bd929ffc4bffb29c1f6456c643984007f": {
+      "answer": "The Customer Record used by Fraud Engine is governed by the Retention Policy for customer data retention. Fraud Engine depends on Customer Record, which is governed by the Retention Policy.",
+      "claims": [
+        {
+          "citation_ids": [
+            "chunk:bb95363e-0409-5ccc-9765-b5e8b4cee8aa"
+          ],
+          "text": "The Customer Record used by Fraud Engine is governed by the Retention Policy for customer data retention."
+        },
+        {
+          "citation_ids": [
+            "path:2f1089df764d4547628c0caf"
+          ],
+          "text": "Fraud Engine depends on Customer Record, which is governed by the Retention Policy."
+        }
+      ],
+      "completion_tokens": 56,
+      "confidence": 0.95,
+      "evidence_fingerprint": "fb20e240e5071a2db5fcb37d7f73ef7a13b2becb1fe6e66edca41ece272f4c29",
+      "prompt_tokens": 393,
+      "query": "Which retention policy governs the customer record used by Fraud Engine?"
     },
     "a3bbf7bb6298867b239a8ea81aa5c2ad80e62b6335f1ee45f3bb6c0be49de3b0": {
       "answer": "Acme Ledger is governed by the Retention Policy for seven-year retention. Acme Gateway depends on Acme API, which depends on Acme Ledger, and Acme Ledger is governed by the Retention Policy.",
@@ -703,6 +1135,52 @@
       "evidence_fingerprint": "bbe20d164f8c11dbc4ae47df6199f4941ca31dcc9fc71e6e53afb5cafcb3c43e",
       "prompt_tokens": 463,
       "query": "Which encryption policy governs the ledger used by Fraud Engine?"
+    },
+    "aca23bde9f3a22a2d60bb30d76f92b22c2fbc7c4589562d935a2f9f5cbaba73e": {
+      "answer": "Billing Service contains Customer Record entries for billing contacts. Customer Record is governed by the Retention Policy for customer data retention. Customer Record is governed by the Access Policy for least-privilege access. Billing Service contains Customer Record, which is governed by the Retention Policy. Billing Service depends on Acme Ledger for invoices. Acme Ledger is governed by the Retention Policy for seven-year retention.",
+      "claims": [
+        {
+          "citation_ids": [
+            "chunk:8ee9fc48-5e15-54d5-933e-68c1d286940e"
+          ],
+          "text": "Billing Service contains Customer Record entries for billing contacts."
+        },
+        {
+          "citation_ids": [
+            "chunk:bb95363e-0409-5ccc-9765-b5e8b4cee8aa"
+          ],
+          "text": "Customer Record is governed by the Retention Policy for customer data retention."
+        },
+        {
+          "citation_ids": [
+            "chunk:bb95363e-0409-5ccc-9765-b5e8b4cee8aa"
+          ],
+          "text": "Customer Record is governed by the Access Policy for least-privilege access."
+        },
+        {
+          "citation_ids": [
+            "path:04716074f5ff44803c6d25d7"
+          ],
+          "text": "Billing Service contains Customer Record, which is governed by the Retention Policy."
+        },
+        {
+          "citation_ids": [
+            "chunk:8ee9fc48-5e15-54d5-933e-68c1d286940e"
+          ],
+          "text": "Billing Service depends on Acme Ledger for invoices."
+        },
+        {
+          "citation_ids": [
+            "chunk:4778cbd3-432f-55f0-89a0-20d0e8852d16"
+          ],
+          "text": "Acme Ledger is governed by the Retention Policy for seven-year retention."
+        }
+      ],
+      "completion_tokens": 117,
+      "confidence": 0.9,
+      "evidence_fingerprint": "baa87811f3eb0a0bb233aa2a8fc3dea807eb87887cae973008335606cb0162c9",
+      "prompt_tokens": 411,
+      "query": "Trace Billing Service to both its ledger retention policy and its customer access policy."
     },
     "ae4bd23a42600d1631a9713045fc3b62ab8c469e00c1e8f8b0f617656deac12d": {
       "answer": "Billing Service contains Customer Record entries for billing contacts. Customer Record contained by Billing Service is governed by an Access Policy. Customer Record contained by Billing Service is governed by a Retention Policy. Billing Service depends on Acme Ledger, which is governed by an Encryption Policy. Billing Service depends on Acme Ledger, which is governed by a Retention Policy.",
@@ -857,6 +1335,50 @@
       "prompt_tokens": 485,
       "query": "Which encryption policy governs the ledger used by Billing Service?"
     },
+    "b4ea67a3292c9cc7f52a86d5cdafe4c16d675e43b7ab9846be899ab12403550a": {
+      "answer": "Acme Ledger is governed by the Encryption Policy for AES-256 encryption at rest. Acme Gateway reaches Acme Ledger through Acme API, which is governed by the Encryption Policy. Acme Gateway also reaches Acme Ledger through Fraud Engine, which is governed by the Encryption Policy.",
+      "claims": [
+        {
+          "citation_ids": [
+            "chunk:4778cbd3-432f-55f0-89a0-20d0e8852d16"
+          ],
+          "text": "Acme Ledger is governed by the Encryption Policy for AES-256 encryption at rest."
+        },
+        {
+          "citation_ids": [
+            "path:1aee083c1aeecc20ecd3b08f"
+          ],
+          "text": "Acme Gateway reaches Acme Ledger through Acme API, which is governed by the Encryption Policy."
+        },
+        {
+          "citation_ids": [
+            "path:7a029274b32fddc592b4a940"
+          ],
+          "text": "Acme Gateway also reaches Acme Ledger through Fraud Engine, which is governed by the Encryption Policy."
+        }
+      ],
+      "completion_tokens": 87,
+      "confidence": 0.95,
+      "evidence_fingerprint": "fbf6ffec192649c798c1c3f84da6ff6526cc360e7f08fa9bef8dd0191144c66f",
+      "prompt_tokens": 480,
+      "query": "Which encryption policy governs the ledger reached from Acme Gateway?"
+    },
+    "b6d6918eea6d38e979e0dfa1837368bec699fa2ae66502d26fcf2cce2a46da98": {
+      "answer": "Acme Gateway reaches Customer Record through Fraud Engine.",
+      "claims": [
+        {
+          "citation_ids": [
+            "path:24635ae6aca22a1b015b5044"
+          ],
+          "text": "Acme Gateway reaches Customer Record through Fraud Engine."
+        }
+      ],
+      "completion_tokens": 27,
+      "confidence": 0.9,
+      "evidence_fingerprint": "8996f28c15cefbdc2e48360fb5a3a577776d4f2e1d5ffb176647f2bdd47478e7",
+      "prompt_tokens": 385,
+      "query": "Which customer record does Acme Gateway reach through Fraud Engine?"
+    },
     "bab8f9c7d896c08c6087aa8730ed5393489212b19778969b81d8105dd4baf6e0": {
       "answer": "Customer Record is governed by the Retention Policy for customer data retention.",
       "claims": [
@@ -895,6 +1417,46 @@
       "prompt_tokens": 356,
       "query": "What do the retention rules require?"
     },
+    "c05d7bef2f44cd46231d657e31c64c502428ee4d7ee81bff39fbd22dd62c09da": {
+      "answer": "Fraud Engine depends on Customer Record to score suspicious transactions. Fraud Engine depends on Acme Ledger to score suspicious transactions. Fraud Engine depends on Customer Record. Fraud Engine depends on Acme Ledger. Acme Ledger is governed by Retention Policy.",
+      "claims": [
+        {
+          "citation_ids": [
+            "chunk:79a436f4-dd4c-56f7-9667-bfa3c9d997f8"
+          ],
+          "text": "Fraud Engine depends on Customer Record to score suspicious transactions."
+        },
+        {
+          "citation_ids": [
+            "chunk:79a436f4-dd4c-56f7-9667-bfa3c9d997f8"
+          ],
+          "text": "Fraud Engine depends on Acme Ledger to score suspicious transactions."
+        },
+        {
+          "citation_ids": [
+            "path:347f07fcc5b3997826aa3867"
+          ],
+          "text": "Fraud Engine depends on Customer Record."
+        },
+        {
+          "citation_ids": [
+            "path:40fe2315f849271977d2c963"
+          ],
+          "text": "Fraud Engine depends on Acme Ledger."
+        },
+        {
+          "citation_ids": [
+            "path:060d173a88b6c59a54a48ae2"
+          ],
+          "text": "Acme Ledger is governed by Retention Policy."
+        }
+      ],
+      "completion_tokens": 84,
+      "confidence": 0.9,
+      "evidence_fingerprint": "3709daf900d20922ab04b5cab8e9f87e503dc2bb6a33398350ffd872c3422cd9",
+      "prompt_tokens": 306,
+      "query": "What does Fraud Engine depend on?"
+    },
     "c2a0c84bdec3cb1ecad3a4255119def76db628d79dcf51597f8902933287a7e8": {
       "answer": "Customer Record is governed by the Retention Policy for customer data retention. Customer Record is governed by the Access Policy for least-privilege access.",
       "claims": [
@@ -917,6 +1479,34 @@
       "prompt_tokens": 386,
       "query": "Which policies govern Customer Record?"
     },
+    "c5f869ae1f4cb2ba36b3b1f462df94a04bcd507832aaa01fcd9c0270198cf453": {
+      "answer": "Acme Ledger is governed by the Retention Policy for seven-year retention. Acme Gateway depends on Acme API, which depends on Acme Ledger, and Acme Ledger is governed by the Retention Policy. Acme Gateway depends on Fraud Engine, which depends on Acme Ledger, and Acme Ledger is governed by the Retention Policy.",
+      "claims": [
+        {
+          "citation_ids": [
+            "chunk:4778cbd3-432f-55f0-89a0-20d0e8852d16"
+          ],
+          "text": "Acme Ledger is governed by the Retention Policy for seven-year retention."
+        },
+        {
+          "citation_ids": [
+            "path:6c1bed806fccfae71e824dfb"
+          ],
+          "text": "Acme Gateway depends on Acme API, which depends on Acme Ledger, and Acme Ledger is governed by the Retention Policy."
+        },
+        {
+          "citation_ids": [
+            "path:82c17104c01de37d9483f976"
+          ],
+          "text": "Acme Gateway depends on Fraud Engine, which depends on Acme Ledger, and Acme Ledger is governed by the Retention Policy."
+        }
+      ],
+      "completion_tokens": 95,
+      "confidence": 0.95,
+      "evidence_fingerprint": "511c4350d2a95879da38baad33780de32b43fc2242e935bb7acf966bedbeb0a9",
+      "prompt_tokens": 455,
+      "query": "Which retention policy governs the ledger used by Acme Gateway?"
+    },
     "c62b5508c919a79b0d08d959c403eb26e0272ee55107513e78c5367425253968": {
       "answer": "Acme API depends on Acme Auth for token validation. Acme API depends on Acme Ledger for balances.",
       "claims": [
@@ -938,6 +1528,23 @@
       "evidence_fingerprint": "239ddfe347ca06067c6655175078cc79df2c382bcf722b985a4ffac0c4719d01",
       "prompt_tokens": 373,
       "query": "What does Acme API depend on?"
+    },
+    "c8993aea938add495be4dc6234e89871f527e8502dbfd973821f76f9b332cc24": {
+      "answer": "Billing Service depends on Acme Ledger, which is governed by the Encryption Policy for AES-256 encryption at rest.",
+      "claims": [
+        {
+          "citation_ids": [
+            "path:2fb1351567ab9d54ba74a6df",
+            "chunk:4778cbd3-432f-55f0-89a0-20d0e8852d16"
+          ],
+          "text": "Billing Service depends on Acme Ledger, which is governed by the Encryption Policy for AES-256 encryption at rest."
+        }
+      ],
+      "completion_tokens": 46,
+      "confidence": 0.95,
+      "evidence_fingerprint": "f51aa65f9b1df93bd7b84c5394134421d263bb580c6fc90d01c4d23d5b875f47",
+      "prompt_tokens": 395,
+      "query": "Which encryption policy governs the ledger used by Billing Service?"
     },
     "ca1486c8c86c64e40d22bca83672a30f7e295b4c10bd1a218b12f25b96c0d199": {
       "answer": "Acme Gateway routes traffic to Acme API. Acme Gateway calls Fraud Engine for risk scoring before checkout.",
@@ -976,6 +1583,40 @@
       "evidence_fingerprint": "d54c2d03720a1890f893db742fa472423165a9f15feecbd36682c847b3ab9545",
       "prompt_tokens": 422,
       "query": "Which retention policy governs the ledger used by Data Lake?"
+    },
+    "d9e153b8358f7795102181a5b52b85d5ebb4ccd2d8f970b1dcb9b10e948c4294": {
+      "answer": "Data Lake depends on Acme Ledger for daily exports used by analytics. Data Lake depends on Acme Ledger. Acme Ledger is governed by Retention Policy. Acme Ledger is governed by Encryption Policy.",
+      "claims": [
+        {
+          "citation_ids": [
+            "chunk:ae166412-aa01-5d60-98a9-d8a7043ca10b"
+          ],
+          "text": "Data Lake depends on Acme Ledger for daily exports used by analytics."
+        },
+        {
+          "citation_ids": [
+            "path:79dcb18e56a5a525dea1fc94"
+          ],
+          "text": "Data Lake depends on Acme Ledger."
+        },
+        {
+          "citation_ids": [
+            "path:38b80e052b51032a92cc10b9"
+          ],
+          "text": "Acme Ledger is governed by Retention Policy."
+        },
+        {
+          "citation_ids": [
+            "path:da48fa6ea7f96668b3ad0202"
+          ],
+          "text": "Acme Ledger is governed by Encryption Policy."
+        }
+      ],
+      "completion_tokens": 72,
+      "confidence": 0.9,
+      "evidence_fingerprint": "8517ffd1e1992e7e20dbe20d04d5b7d8704fd2951108240fcd70075a9ccf3888",
+      "prompt_tokens": 314,
+      "query": "What does Data Lake depend on?"
     },
     "db29db7211b44b5f8687809685bcd4b83eb86ea192f5131a267cc2a1a5687dac": {
       "answer": "Acme Ledger is governed by the Retention Policy for seven-year retention. Acme Ledger is governed by the Encryption Policy for AES-256 encryption at rest.",
@@ -1046,6 +1687,46 @@
       "evidence_fingerprint": "c6eb9976bb123e7ea619bb38f50f0fe6a7118d7bf3ad02744bedfb6e318c0759",
       "prompt_tokens": 358,
       "query": "Which access policy governs the customer record contained by Billing Service?"
+    },
+    "edcd6b0a46d96743a9917065cbe461d489ec2082eee8ad062c94dc9042113e37": {
+      "answer": "Acme API depends on Acme Auth for token validation. Acme API depends on Acme Ledger for balances. Acme API depends on Acme Ledger. Acme API depends on Acme Auth. Acme Auth depends on Acme Ledger.",
+      "claims": [
+        {
+          "citation_ids": [
+            "chunk:c5ecf2e1-12fd-57c2-9cf9-cce0185325f9"
+          ],
+          "text": "Acme API depends on Acme Auth for token validation."
+        },
+        {
+          "citation_ids": [
+            "chunk:c5ecf2e1-12fd-57c2-9cf9-cce0185325f9"
+          ],
+          "text": "Acme API depends on Acme Ledger for balances."
+        },
+        {
+          "citation_ids": [
+            "path:c1444039a1d6a7551f1ded33"
+          ],
+          "text": "Acme API depends on Acme Ledger."
+        },
+        {
+          "citation_ids": [
+            "path:d0ba0114703e70272ce8cc23"
+          ],
+          "text": "Acme API depends on Acme Auth."
+        },
+        {
+          "citation_ids": [
+            "path:e83cc477cae4407922d72b21"
+          ],
+          "text": "Acme Auth depends on Acme Ledger."
+        }
+      ],
+      "completion_tokens": 88,
+      "confidence": 0.95,
+      "evidence_fingerprint": "9c7feb3cbbf56361f9a20e3f0f2bc322f1bead2c6347696f168f83919cda9789",
+      "prompt_tokens": 354,
+      "query": "What does Acme API depend on?"
     },
     "f3867c2f0461affd28a3f356e0b3fd97a9a489aa5432874b03b6e36961658e8b": {
       "answer": "Fraud Engine depends on Customer Record to score suspicious transactions.",
@@ -1124,6 +1805,50 @@
       "evidence_fingerprint": "4bd5ebbb498e114eeacc97074832a9d5d3a183f1f974a4cc25f4a7f6c2ff04de",
       "prompt_tokens": 677,
       "query": "How does Acme Gateway depend on the ledger through authentication?"
+    },
+    "fbf5ea640484ee7c7ed618c8fd64580a0b480c3bc14ab0e918ef5bcfe7825587": {
+      "answer": "Customer Record is governed by the Retention Policy for customer data retention. Acme Ledger is governed by the Retention Policy for seven-year retention.",
+      "claims": [
+        {
+          "citation_ids": [
+            "chunk:bb95363e-0409-5ccc-9765-b5e8b4cee8aa"
+          ],
+          "text": "Customer Record is governed by the Retention Policy for customer data retention."
+        },
+        {
+          "citation_ids": [
+            "chunk:4778cbd3-432f-55f0-89a0-20d0e8852d16"
+          ],
+          "text": "Acme Ledger is governed by the Retention Policy for seven-year retention."
+        }
+      ],
+      "completion_tokens": 49,
+      "confidence": 0.9,
+      "evidence_fingerprint": "562e55786a3eb91d657541ab497b9e2de5ba024e4d6365d3f30fdf1eb214b1b3",
+      "prompt_tokens": 300,
+      "query": "What do the retention rules require?"
+    },
+    "fcdf98639a5eebab0319f508d297b015e8c8bf646dc5fb6b9ecb881f9ad8354f": {
+      "answer": "Data Lake depends on Acme Ledger for daily exports used by analytics. Acme Ledger is governed by the Retention Policy for seven-year retention.",
+      "claims": [
+        {
+          "citation_ids": [
+            "chunk:ae166412-aa01-5d60-98a9-d8a7043ca10b"
+          ],
+          "text": "Data Lake depends on Acme Ledger for daily exports used by analytics."
+        },
+        {
+          "citation_ids": [
+            "chunk:4778cbd3-432f-55f0-89a0-20d0e8852d16"
+          ],
+          "text": "Acme Ledger is governed by the Retention Policy for seven-year retention."
+        }
+      ],
+      "completion_tokens": 50,
+      "confidence": 0.9,
+      "evidence_fingerprint": "973252bd6092d456e094333d7d3b0edd1d34636b44906763a3461daa99a6a2cd",
+      "prompt_tokens": 342,
+      "query": "Which retention policy governs the ledger used by Data Lake?"
     }
   },
   "model_id": "upstage/solar-mini-4-5:free",

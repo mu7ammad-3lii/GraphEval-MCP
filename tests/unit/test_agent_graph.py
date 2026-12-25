@@ -135,6 +135,71 @@ def test_path_evidence_citation_passes_verification() -> None:
     assert response.citations[0].text == path_item.text
 
 
+def test_path_citation_narrows_to_matching_edge_segment() -> None:
+    path_id = "b" * 24
+    evidence_id = f"path:{path_id}"
+    first_edge, second_edge = uuid4(), uuid4()
+    first_chunk, second_chunk = uuid4(), uuid4()
+    path_item = EvidenceItem(
+        evidence_id=evidence_id,
+        source_type="edge",
+        text="Alpha --DEPENDS_ON--> Beta --GOVERNED_BY--> Data Policy",
+        score=0.0,
+        chunk_ids=(first_chunk, second_chunk),
+        edge_ids=(first_edge, second_edge),
+        metadata={
+            "path_id": path_id,
+            "edges": [
+                {
+                    "edge_id": str(first_edge),
+                    "source": "Alpha",
+                    "relation_type": "DEPENDS_ON",
+                    "target": "Beta",
+                    "chunk_id": str(first_chunk),
+                },
+                {
+                    "edge_id": str(second_edge),
+                    "source": "Beta",
+                    "relation_type": "GOVERNED_BY",
+                    "target": "Data Policy",
+                    "chunk_id": str(second_chunk),
+                },
+            ],
+        },
+    )
+    context = HybridContext(
+        query="q",
+        items=(path_item,),
+        linked_entities=(),
+        token_estimate=10,
+        truncated=False,
+        link_confidence=1.0,
+        retrieval_mode="HYBRID_GRAPH",
+        max_vector_similarity=1.0,
+    )
+    synthesis = StubSynthesis(
+        SynthesisResult(
+            answer=f"Alpha depends on Beta [{evidence_id}].",
+            claims=[Claim(text="Alpha depends on Beta.", citation_ids=[evidence_id])],
+        )
+    )
+    agent = HybridAgent(
+        retriever=FakeRetriever(context=context),
+        decision=StaticDecisionProvider(make_decision()),  # type: ignore[arg-type]
+        synthesis=synthesis,
+        settings=make_settings(llm_provider="fake"),
+    )
+
+    response = asyncio.run(agent.aquery(uuid4(), "what does alpha depend on?"))
+
+    assert [citation.citation_id for citation in response.citations] == [
+        f"chunk:{first_chunk}",
+        f"edge:{first_edge}",
+    ]
+    assert f"edge:{second_edge}" not in response.citations
+    assert f"chunk:{second_chunk}" not in response.citations
+
+
 def test_invalid_citations_are_stripped_after_one_retrieval() -> None:
     chunk_id = uuid4()
     bad = uuid4()

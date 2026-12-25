@@ -48,6 +48,8 @@ def test_edge_event_payload() -> None:
     edge = EdgeRecord(
         edge_id=edge_id,
         tenant_id=tenant,
+        document_id="doc-1",
+        doc_version=2,
         source_id=src,
         target_id=dst,
         relation_type="DEPENDS_ON",
@@ -61,6 +63,8 @@ def test_edge_event_payload() -> None:
     assert event.aggregate_type == EDGE
     assert event.operation == UPSERT
     assert event.aggregate_id == edge_id
+    assert event.payload["document_id"] == "doc-1"
+    assert event.payload["doc_version"] == 2
     assert event.payload["source_id"] == str(src)
     assert event.payload["target_id"] == str(dst)
     assert event.payload["relation_type"] == "DEPENDS_ON"
