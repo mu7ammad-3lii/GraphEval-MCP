@@ -49,6 +49,55 @@ def test_embedding_below_threshold_is_ignored() -> None:
     assert result == []
 
 
+def test_exact_version_query_filters_mismatched_sibling_versions() -> None:
+    tenant = uuid4()
+    matching = make_entity(tenant_id=tenant, name="npm:axios@1.18.0")
+    sibling = make_entity(tenant_id=tenant, name="npm:axios@1.19.0")
+    directory = FakeDirectory(exact=[sibling, matching])
+
+    result = build_linker().link(
+        directory,
+        tenant_id=tenant,
+        query="Which advisory affects npm:axios@1.18.0?",
+    )
+
+    assert result == [matching]
+
+
+def test_ann_version_query_rejects_mismatched_candidate() -> None:
+    tenant = uuid4()
+    matching = make_entity(tenant_id=tenant, name="npm:next@16.3.1")
+    sibling = make_entity(tenant_id=tenant, name="npm:next@16.3.0")
+    directory = FakeDirectory(
+        nearest=[make_match(sibling, 0.98), make_match(matching, 0.97)]
+    )
+
+    result = build_linker().link(
+        directory,
+        tenant_id=tenant,
+        query="Summarize the risk for npm:next@16.3.1",
+    )
+
+    assert result == [matching]
+
+
+def test_unresolved_explicit_version_links_nothing_instead_of_sibling() -> None:
+    tenant = uuid4()
+    sibling = make_entity(tenant_id=tenant, name="npm:next@16.3.1")
+    directory = FakeDirectory(
+        exact=[sibling],
+        nearest=[make_match(sibling, 0.99)],
+    )
+
+    result = build_linker().link(
+        directory,
+        tenant_id=tenant,
+        query="Summarize the risk for npm:next@16.3.0",
+    )
+
+    assert result == []
+
+
 def test_blank_query_links_nothing() -> None:
     directory = FakeDirectory(exact=[make_entity()])
 

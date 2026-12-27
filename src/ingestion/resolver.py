@@ -15,6 +15,10 @@ from typing import Protocol
 from uuid import UUID, uuid5
 
 from src.config import Settings
+from src.ingestion.identity import (
+    structured_identities_conflict,
+    version_identities_conflict,
+)
 from src.ingestion.models import (
     CanonicalEntity,
     EntityMatch,
@@ -120,8 +124,19 @@ class EntityResolver:
         embedding = self._embedder.embed([normalized])[0]
         matches = repo.nearest(tenant_id, entity_type, embedding, limit=3)
         best = matches[0] if matches else None
+        version_conflict = best is not None and version_identities_conflict(
+            name, best.entity.canonical_name
+        )
+        identifier_conflict = best is not None and structured_identities_conflict(
+            name, best.entity.canonical_name
+        )
+        hard_conflict = version_conflict or identifier_conflict
 
-        if best is not None and best.similarity >= self._merge_threshold:
+        if (
+            best is not None
+            and not hard_conflict
+            and best.similarity >= self._merge_threshold
+        ):
             self._register_aliases(
                 repo,
                 tenant_id,
@@ -138,7 +153,20 @@ class EntityResolver:
                 similarity=best.similarity,
             )
 
-        needs_review = best is not None and best.similarity >= self._review_threshold
+        needs_review = (
+            best is not None
+            and not hard_conflict
+            and best.similarity >= self._review_threshold
+        )
+        decision = (
+            "version_conflict"
+            if version_conflict
+            else "identifier_conflict"
+            if identifier_conflict
+            else "review"
+            if needs_review
+            else "new"
+        )
         entity = CanonicalEntity(
             canonical_id=candidate_id,
             tenant_id=tenant_id,
@@ -149,7 +177,7 @@ class EntityResolver:
             needs_review=needs_review,
             merge_parent_id=best.entity.canonical_id if needs_review and best else None,
             metadata={
-                "decision": "review" if needs_review else "new",
+                "decision": decision,
                 "nearest_similarity": best.similarity if best else None,
                 "nearest_ids": [str(match.entity.canonical_id) for match in matches],
             },

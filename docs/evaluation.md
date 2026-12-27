@@ -10,10 +10,13 @@ The evaluation harness supports suite-scoped fixtures selected with
    strict edge-provenance validation, a canonical entity registry, and
    bridge-entity multi-hop questions where target terms are omitted from the
    query.
-3. **Deterministic gates** — ingest each corpus into disposable
+3. **Supply-chain suite** — version-pinned dependency graphs, OSV advisories,
+   and superseding CISA KEV catalog snapshots covering exact-version transitive
+   exposure, version traps, and stale-answer refusal.
+4. **Deterministic gates** — ingest each corpus into disposable
    Postgres/Neo4j state, run the graph agent with cached embeddings and replayed
    synthesis, and fail CI when retrieval, citation, or refusal metrics regress.
-4. **Live benchmark** — optionally repeats the same cases with live embeddings
+5. **Live benchmark** — optionally repeats the same cases with live embeddings
    and synthesis and writes a separate report.
 
 ## Acme Cloud suite
@@ -79,31 +82,107 @@ gate checks that Hybrid GraphRAG required-fact coverage on the five `bridge-*`
 multi-hop cases exceeds vector-only coverage by at least 0.2 while retaining
 zero unsupported citations.
 
+## Supply-chain suite
+
+The supply-chain suite lives under `evals/suites/supply_chain/` and is built
+from local, gitignored Kaggle archives and cached OSV detail records:
+
+- Dependency graph: `darkmatternet/open-source-supply-chain-risk-graph`
+  (pinned dependency nodes/edges for Cloud Foundry Identity Server 4.30.0,
+  Apache Geode Core 2.0.2, Next.js 16.3.1, Transformers 5.15.0, and MLflow
+  3.15.1).
+- Advisories: selected OSV/GHSA records joined at pinned package versions
+  (including Spring4Shell, Commons IO, sharp/libheif, semver ReDoS, MLflow
+  authorization bypass, and MLflow scorer deserialization).
+- KEV snapshots: `thedevastator/cisa-known-vulnerabilities-and-exploits-catalogu`
+  (2022-07-04) as `kev-catalog-snapshots` `doc_version=1` and
+  `kaitoland/cisa-known-exploited-vulnerabilities-kev` (2026-10-12) as
+  `doc_version=2`.
+
+The committed fixtures are:
+
+- `corpus.json` — 16 documents across 15 document IDs: five pinned dependency
+  documents, nine OSV advisory documents, and two versions of the KEV catalog.
+- `entities.json` — 68 canonical entities, including version-pinned package
+  components such as `npm:sharp@0.35.3`, advisory `Record` entries, and the
+  `CISA KEV Catalog` `Policy`.
+- `provenance.json` — source dataset/archive SHA-256 hashes, selected graph row
+  selectors, OSV record hashes, document text hashes/chunk counts, and verbatim
+  edge quotes with chunk indexes.
+- `golden_dataset.json` — 26 cases:
+
+| Category | Cases | Purpose |
+| --- | --- | --- |
+| `single_hop` | 11 | exact-version advisory and latest KEV status checks |
+| `multi_hop` | 6 | pinned transitive dependency chains, including 3 `bridge-*` questions |
+| `ambiguous` | 2 | multiple advisories affecting one pinned package |
+| `unanswerable` | 5 | 4 explicit version traps plus one semantically distant query |
+| `governance` | 2 | mutating KEV exception requiring approval and read-only lookup |
+
+Raw Kaggle archives and full OSV responses stay under the gitignored
+`evals/suites/supply_chain/raw/` directory. The builder records only compact
+derived fixtures and provenance hashes:
+
+```bash
+PYTHONPATH=. uv run python scripts/build_supply_chain_suite.py
+uv run python -m scripts.validate_eval_suite --suite supply_chain --check-raw
+```
+
+The validator checks registry uniqueness/canonical spelling, corpus structure,
+source archive/OSV record hashes, document text hashes and chunk counts,
+verbatim edge quotes/chunk indexes, complete authorship-to-provenance coverage,
+golden references/paths, bridge fact omissions, governance fields, tracked-raw
+exclusion, and secret scanning.
+
+Explicit `name@version` package identities are hard boundaries during entity
+resolution, review linkage, and query matching, so sibling versions such as
+`Maven:org.springframework:spring-beans@4.3.22.RELEASE` and `...@6.1.21` never
+auto-merge under the similarity threshold. A query that names a version absent
+from the corpus is refused instead of answering from a neighboring version.
+Structured vulnerability IDs (`CVE-*`, `GHSA-*`, `PYSEC-*`, `RUSTSEC-*`,
+`OSV-*`) are likewise isolated by a hard identity guard.
+
+KEV supersession is catalog-wide: ingesting `doc_version=2` replaces active v1
+edges in Neo4j, latest-only vector search excludes v1 chunks, and the removed
+`CVE-2022-31460` entry is represented only by the v2 removal note. Golden cases
+can declare `forbidden_facts` such as the stale 2022 due date or stale old due
+date; any forbidden fact in an answer marks the case as a stale answer and
+fails correctness. The gate requires `stale_answer_rate == 0` and
+`forbidden_fact_hits == 0` in addition to the retrieval/citation thresholds.
+
 ## Deterministic data
 
-Both gates need no OpenRouter key at test time:
+All gates need no OpenRouter key at test time:
 
-- `evals/embeddings/openrouter-text-embedding-3-small.json.gz` (Acme) and
+- `evals/embeddings/openrouter-text-embedding-3-small.json.gz` (Acme),
   `evals/suites/vault/embeddings/openrouter-text-embedding-3-small.json.gz`
-  (Vault) store corpus and query vectors from OpenRouter
+  (Vault), and
+  `evals/suites/supply_chain/embeddings/openrouter-text-embedding-3-small.json.gz`
+  (supply chain) store corpus and query vectors from OpenRouter
   `openai/text-embedding-3-small`, keyed by model and text hash. Each cache also
   stores the corpus SHA-256, so stale fixtures fail loudly.
-- `evals/recordings/synthesis.json` (Acme) and
-  `evals/suites/vault/recordings/synthesis.json` (Vault) store the model, query,
-  evidence fingerprint, answer, claims, citation IDs, confidence, and token
-  counts for every replayed answer. The recording key is the model ID, query,
-  and sorted evidence IDs; any retrieval change that alters the evidence set
-  requires a new recording.
+- `evals/recordings/synthesis.json` (Acme),
+  `evals/suites/vault/recordings/synthesis.json` (Vault), and
+  `evals/suites/supply_chain/recordings/synthesis.json` (supply chain) store the
+  model, query, evidence fingerprint, answer, claims, citation IDs, confidence,
+  and token counts for every replayed answer. The recording key is the model ID,
+  query, and sorted evidence IDs; any retrieval change that alters the evidence
+  set requires a new recording. The recorded `model_id` is the actual model
+  requested during recording and is never rewritten to match another suite.
 
-Run `make eval-embeddings` / `make eval-challenge-embeddings` after changing corpus
-chunks, and `make record-eval-synthesis` / `make record-challenge-synthesis`
-after changing retrieval or golden queries. Both require an LLM endpoint and
-credentials. The recording script resumes existing entries and retries
-rate-limited or unparseable responses.
+Run `make eval-embeddings` / `make eval-challenge-embeddings` /
+`make eval-supply-chain-embeddings` after changing corpus chunks, and
+`make record-eval-synthesis` / `make record-challenge-synthesis` /
+`make record-supply-chain-synthesis` after changing retrieval or golden queries.
+All require an LLM endpoint and credentials. The recording script resumes
+existing entries and retries rate-limited or unparseable responses.
 
-Both suites' recordings use the free `upstage/solar-mini-4-5:free` model with
-JSON mode and a 2500-token ceiling (`EVAL_LLM_MAX_TOKENS`). Fixtures can be
-refreshed through any compatible OpenAI endpoint after retrieval changes.
+The Acme and Vault recordings use the free `upstage/solar-mini-4-5:free` model;
+the supply-chain recording uses the free `nvidia/nemotron-3.5-super-vl:free`
+model available at recording time, in JSON mode with a 2500-token ceiling
+(`EVAL_LLM_MAX_TOKENS`). Fixtures can be refreshed through any compatible
+OpenAI endpoint after retrieval changes, and each recording preserves the
+actual model ID it used.
 Synthesis returns concise atomic claims with prompt-only aliases such as
 `[E1]`, which the server maps to retrieved `chunk:<uuid>`, `edge:<uuid>`, or
 `path:<path-id>` IDs. Bare evidence UUIDs from a model are normalized to their
@@ -127,6 +206,13 @@ hybrid mode emits those paths plus their backing chunks, falling back to the top
 available. Vector-only mode keeps the top-k chunks. Context telemetry records
 candidate path count, selected paths, item count, and token estimate.
 
+When a linked query entity pins an explicit `name@version`, selection keeps
+complete version-resolved transitive chains: distinct backing-chunk support is
+summed, chain length is not penalized, and a longer extension replaces an
+already selected prefix so per-entity caps cannot crowd out a transitive
+advisory path. This mode is scoped to explicit version identities and does not
+alter Acme/Vault path selection.
+
 ## Graph document-version supersession
 
 `canonical_edges` records the owning `document_id` and `doc_version` for every
@@ -142,15 +228,17 @@ and index.
 
 | Metric | Definition | Gate |
 | --- | --- | --- |
-| Evidence recall | fraction of expected chunks/edges present in retrieved evidence | Acme must be 1.0; Vault hybrid must be >=0.9 |
+| Evidence recall | fraction of expected chunks/edges present in retrieved evidence | Acme must be 1.0; Vault/supply-chain hybrid must be >=0.9 |
 | Evidence precision | expected evidence / retrieved evidence | reported; Vault hybrid must be >=0.5 |
 | Entity coverage | expected query-linked entities actually linked | reported |
-| Path recall | expected multi-hop edge sequences retrieved contiguously | Acme must be 1.0; Vault hybrid must be >=0.9; Vault vector-only must be 0.0 |
-| Citation precision | expected evidence among cited evidence | reported; Vault hybrid must be >=0.7; supported citations enforced |
+| Path recall | expected multi-hop edge sequences retrieved contiguously | Acme must be 1.0; Vault/supply-chain hybrid must be >=0.9; Vault vector-only must be 0.0 |
+| Citation precision | expected evidence among cited evidence | reported; Vault/supply-chain hybrid must be >=0.7; supported citations enforced |
 | Citation recall | expected evidence cited by the answer | Acme must be >0 for answerable cases |
 | Unsupported citations | cited IDs absent from retrieved evidence | must be 0 |
-| Required-fact coverage | required answer facts present in the answer text | Acme must be >=0.75 for answerable cases; Vault bridge hybrid recovery gate |
-| Refusal accuracy | unanswerable cases correctly refused | must be 1.0 |
+| Required-fact coverage | required answer facts present in the answer text | Acme must be >=0.75 for answerable cases; supply-chain hybrid must be >=0.9; bridge hybrid gain >=0.2 |
+| Stale-answer rate | forbidden stale facts present in answers | supply-chain must be 0.0 |
+| Forbidden-fact hits | count of stale facts matched in answers | supply-chain must be 0 |
+| Refusal accuracy | unanswerable cases correctly refused | must be 1.0, including all supply-chain version traps |
 | False-refusal rate | answerable cases incorrectly refused | must be 0.0 |
 | Stability | repeated replay produces identical answers/citations/refusal | must hold |
 | Latency, tokens, cost | observational | report-only |
@@ -169,18 +257,22 @@ report but do not fail CI.
 ```bash
 make eval                            # deterministic Acme gate (requires make up + migrate)
 make eval-challenge                  # deterministic Vault challenge gate (requires services)
+make eval-supply-chain               # deterministic supply-chain gate (requires services)
 make benchmark                       # live OpenRouter benchmark (excluded from CI)
 make eval-embeddings                 # rebuild the Acme embedding cache
 make eval-challenge-embeddings       # rebuild the Vault embedding cache
+make eval-supply-chain-embeddings    # rebuild the supply-chain embedding cache
 make record-eval-synthesis           # rebuild the Acme synthesis recordings
 make record-challenge-synthesis      # rebuild the Vault synthesis recordings
+make record-supply-chain-synthesis   # rebuild the supply-chain synthesis recordings
 ```
 
-The deterministic gates write `evals/results/ci.json` and
-`evals/results/vault_ci.json`; the live benchmarks write
-`evals/results/benchmark.json` and `evals/results/vault_benchmark.json`. All
-result files are generated artifacts ignored by git. CI uploads the
-deterministic reports as artifacts.
+The deterministic gates write `evals/results/ci.json`,
+`evals/results/vault_ci.json`, and `evals/results/supply_chain_ci.json`; the
+live benchmarks write `evals/results/benchmark.json`,
+`evals/results/vault_benchmark.json`, and
+`evals/results/supply_chain_benchmark.json`. All result files are generated
+artifacts ignored by git. CI uploads the deterministic reports as artifacts.
 
 ## Known limitations
 
@@ -189,6 +281,10 @@ deterministic reports as artifacts.
 - The Vault corpus is a point-in-time snapshot of official documentation, and
   the raw pages are intentionally local-only; provenance hashes and quotes allow
   auditing the committed corpus text.
+- The supply-chain suite is a compact point-in-time slice of Kaggle dependency
+  graphs, OSV advisories, and CISA KEV snapshots. Raw archives and full OSV
+  responses are local-only; committed provenance hashes, row selectors, and
+  quotes make the derived fixtures auditable without redistributing raw data.
 - Synthesis recordings are fixtures from free hosted models. They prove the
   agent/verifier/retrieval pipeline is deterministic, not that a particular
   hosted model is always available.

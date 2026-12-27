@@ -341,6 +341,13 @@ def _fact_coverage(case: GoldenCase, answer: str) -> float:
     )
 
 
+def _forbidden_fact_hits(case: GoldenCase, answer: str) -> list[str]:
+    if not case.forbidden_facts:
+        return []
+    lowered = answer.lower()
+    return [fact for fact in case.forbidden_facts if fact.lower() in lowered]
+
+
 async def evaluate_case(
     *,
     agent: HybridAgent,
@@ -365,6 +372,7 @@ async def evaluate_case(
     refused = bool(response.insufficient_evidence)
     false_refusal = bool(case.answerable and refused)
     fact_coverage = _fact_coverage(case, response.answer)
+    forbidden_hits = _forbidden_fact_hits(case, response.answer)
     citation_precision = _precision(expectations.evidence_ids, cited_ids)
     citation_recall = _coverage(expectations.evidence_ids, cited_ids)
     evidence_recall = _coverage(expectations.evidence_ids, retrieved_ids)
@@ -374,7 +382,12 @@ async def evaluate_case(
     correctness = (
         refused
         if not case.answerable
-        else (not refused and fact_coverage == 1.0 and unsupported == 0)
+        else (
+            not refused
+            and fact_coverage == 1.0
+            and unsupported == 0
+            and not forbidden_hits
+        )
     )
     return CaseResult(
         case_id=case.id,
@@ -397,6 +410,9 @@ async def evaluate_case(
         citation_recall=citation_recall,
         unsupported_citations=unsupported,
         required_fact_coverage=fact_coverage,
+        expected_forbidden_facts=list(case.forbidden_facts),
+        forbidden_fact_hits=forbidden_hits,
+        stale_answer=bool(forbidden_hits),
         refused=refused,
         false_refusal=false_refusal,
         verifier_flag=response.verifier_flag,

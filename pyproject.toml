@@ -91,5 +91,6 @@ markers = [
     "integration: requires live Postgres/Neo4j/Redis services",
     "eval: deterministic offline evaluation gate",
     "challenge_eval: deterministic real-documentation challenge gate",
+    "supply_chain_eval: deterministic supply-chain version and KEV evaluation gate",
     "benchmark: live OpenRouter benchmark (not run in CI)",
 ]

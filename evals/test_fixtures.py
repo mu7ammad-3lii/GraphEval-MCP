@@ -41,6 +41,18 @@ from evals.embeddings import CachedEmbeddingProvider
                 "governance": 2,
             },
         ),
+        (
+            "supply_chain",
+            16,
+            15,
+            {
+                "single_hop": 11,
+                "multi_hop": 6,
+                "ambiguous": 2,
+                "unanswerable": 5,
+                "governance": 2,
+            },
+        ),
     ],
 )
 def test_corpus_and_golden_references_are_consistent(
@@ -62,7 +74,7 @@ def test_corpus_and_golden_references_are_consistent(
     assert all(not case.answerable for case in golden.cases if case.category == "unanswerable")
 
 
-@pytest.mark.parametrize("suite", ["acme", "vault"])
+@pytest.mark.parametrize("suite", ["acme", "vault", "supply_chain"])
 def test_embedding_cache_covers_every_corpus_text_and_query(suite: str) -> None:
     paths = suite_paths(suite)
     with gzip.open(paths.embedding_cache_path, "rt", encoding="utf-8") as handle:

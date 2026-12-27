@@ -1,0 +1,1748 @@
+{
+  "schema_version": 1,
+  "description": "Provenance for the supply-chain eval suite. Raw Kaggle archives and full OSV responses stay under gitignored raw/; fixture files record selectors and hashes.",
+  "sources": {
+    "dependency_graph": {
+      "dataset": "darkmatternet/open-source-supply-chain-risk-graph",
+      "uri": "https://www.kaggle.com/datasets/darkmatternet/open-source-supply-chain-risk-graph",
+      "archive_sha256": "37818417759c180f5114aa95a1c0b69db05cfa3c3aa383d6262632f1f2755678",
+      "generated_at_utc": "2026-08-17T05:44:17.049868+00:00",
+      "selected_files_sha256": {
+        "dependency_nodes.csv": "da0376c7083052a6406039af2c29edcc4c8189fbb07f11653fb1f38920f166f6",
+        "dependency_edges.csv": "4b75585645e491a598ad5bf3b6544b73e34478b35090db26fd16229ebcd83cb6"
+      }
+    },
+    "kev_2022": {
+      "dataset": "thedevastator/cisa-known-vulnerabilities-and-exploits-catalogu",
+      "uri": "https://www.kaggle.com/datasets/thedevastator/cisa-known-vulnerabilities-and-exploits-catalogu",
+      "archive_sha256": "14683b88331a04bd58be752faaa958f3ad71fa1603be3be5e52e8b269cd36f76",
+      "member": "2022-07-04-enriched.csv"
+    },
+    "kev_2026": {
+      "dataset": "kaitoland/cisa-known-exploited-vulnerabilities-kev",
+      "uri": "https://www.kaggle.com/datasets/kaitoland/cisa-known-exploited-vulnerabilities-kev",
+      "archive_sha256": "22ed3289a1325d143090cdef49cde49c7fd20f5312ccf30ac92d5382004bef8e",
+      "member": "kev_vulnerabilities.csv"
+    },
+    "osv": {
+      "api": "https://api.osv.dev/v1/querybatch",
+      "detail_api": "https://api.osv.dev/v1/vulns/",
+      "cached_records": 948,
+      "selected_records": [
+        "GHSA-26p8-2jq9-3vq9",
+        "GHSA-28fh-3wp4-rx6v",
+        "GHSA-36p3-wjmg-h94x",
+        "GHSA-gwrp-pvrq-jmwv",
+        "GHSA-hh26-6xwr-ggv7",
+        "GHSA-p9cj-vqc4-6qf6",
+        "GHSA-rfgr-cjwv-66j6",
+        "GHSA-rgj7-g3m4-5g8c",
+        "GHSA-wq5f-xc86-pv6w"
+      ]
+    }
+  },
+  "documents": [
+    {
+      "document_id": "deps-cloudfoundry-identity-server-4.30.0",
+      "doc_version": 1,
+      "title": "Pinned dependency graph for Maven:org.cloudfoundry.identity:cloudfoundry-identity-server@4.30.0",
+      "source_uri": "https://www.kaggle.com/datasets/darkmatternet/open-source-supply-chain-risk-graph",
+      "source_dataset": "darkmatternet/open-source-supply-chain-risk-graph",
+      "raw_archive": "raw/graph.zip",
+      "root_version_id": "MAVEN|org.cloudfoundry.identity:cloudfoundry-identity-server|4.30.0",
+      "text_sha256": "a7f7ffb3e42d276cc4a3c0f480037b70914336f86fb2efac965135fa363725a5",
+      "chunk_count": 9
+    },
+    {
+      "document_id": "deps-geode-core-2.0.2",
+      "doc_version": 1,
+      "title": "Pinned dependency graph for Maven:org.apache.geode:geode-core@2.0.2",
+      "source_uri": "https://www.kaggle.com/datasets/darkmatternet/open-source-supply-chain-risk-graph",
+      "source_dataset": "darkmatternet/open-source-supply-chain-risk-graph",
+      "raw_archive": "raw/graph.zip",
+      "root_version_id": "MAVEN|org.apache.geode:geode-core|2.0.2",
+      "text_sha256": "331562d7fc5b94de6c9de09927c1dab4f630d0fdda512f61beaaede3fcef7835",
+      "chunk_count": 2
+    },
+    {
+      "document_id": "deps-next-16.3.1",
+      "doc_version": 1,
+      "title": "Pinned dependency graph for npm:next@16.3.1",
+      "source_uri": "https://www.kaggle.com/datasets/darkmatternet/open-source-supply-chain-risk-graph",
+      "source_dataset": "darkmatternet/open-source-supply-chain-risk-graph",
+      "raw_archive": "raw/graph.zip",
+      "root_version_id": "NPM|next|16.3.1",
+      "text_sha256": "2ed82da72be2e09cd5530ff607c58d514cda65c640813795971bcd34822e3c48",
+      "chunk_count": 8
+    },
+    {
+      "document_id": "deps-transformers-5.15.0",
+      "doc_version": 1,
+      "title": "Pinned dependency graph for PyPI:transformers@5.15.0",
+      "source_uri": "https://www.kaggle.com/datasets/darkmatternet/open-source-supply-chain-risk-graph",
+      "source_dataset": "darkmatternet/open-source-supply-chain-risk-graph",
+      "raw_archive": "raw/graph.zip",
+      "root_version_id": "PYPI|transformers|5.15.0",
+      "text_sha256": "685d92242fc05b6564afa01c5a9b5936335e2e735f0baad30a778462109c9c88",
+      "chunk_count": 1
+    },
+    {
+      "document_id": "deps-mlflow-3.15.1",
+      "doc_version": 1,
+      "title": "Pinned dependency graph for PyPI:mlflow@3.15.1",
+      "source_uri": "https://www.kaggle.com/datasets/darkmatternet/open-source-supply-chain-risk-graph",
+      "source_dataset": "darkmatternet/open-source-supply-chain-risk-graph",
+      "raw_archive": "raw/graph.zip",
+      "root_version_id": "PYPI|mlflow|3.15.1",
+      "text_sha256": "2a506bc10d3a131ae727dca76917d7d1bc6cb52554a440e2e9158a6b0b72957d",
+      "chunk_count": 10
+    },
+    {
+      "document_id": "osv-ghsa-36p3-wjmg-h94x",
+      "doc_version": 1,
+      "title": "OSV advisory CVE-2022-22965 (GHSA-36p3-wjmg-h94x): Remote Code Execution in Spring Framework",
+      "source_uri": "https://osv.dev/vulnerability/GHSA-36p3-wjmg-h94x",
+      "api_uri": "https://api.osv.dev/v1/vulns/GHSA-36p3-wjmg-h94x",
+      "raw_cache": "raw/osv/all_hit_details.json",
+      "record_id": "GHSA-36p3-wjmg-h94x",
+      "aliases": [
+        "CVE-2022-22965"
+      ],
+      "modified": "2025-10-22T19:34:48.935927Z",
+      "record_sha256": "ed8c06c0a3192b2630db98daec78f41d73b1f98005bdb506b41f871b78ca20d1",
+      "text_sha256": "86a6d67eca86beec982d4261e13493d97ec0f82fadaad3d0385463636efe4200",
+      "chunk_count": 4
+    },
+    {
+      "document_id": "osv-ghsa-hh26-6xwr-ggv7",
+      "doc_version": 1,
+      "title": "OSV advisory CVE-2022-22970 (GHSA-hh26-6xwr-ggv7): Denial of service in Spring Framework",
+      "source_uri": "https://osv.dev/vulnerability/GHSA-hh26-6xwr-ggv7",
+      "api_uri": "https://api.osv.dev/v1/vulns/GHSA-hh26-6xwr-ggv7",
+      "raw_cache": "raw/osv/all_hit_details.json",
+      "record_id": "GHSA-hh26-6xwr-ggv7",
+      "aliases": [
+        "CVE-2022-22970"
+      ],
+      "modified": "2024-03-14T21:14:57.079098Z",
+      "record_sha256": "0ecc04d2bb20cdd7b1888a1bf0fbc5a259f8e7b604ad446dc39f463b3785a90a",
+      "text_sha256": "621aaad6c8b53f74920f2de9ae5ff79bea7468a7474ec9b20cb6a9af517ef005",
+      "chunk_count": 3
+    },
+    {
+      "document_id": "osv-ghsa-gwrp-pvrq-jmwv",
+      "doc_version": 1,
+      "title": "OSV advisory CVE-2021-29425 (GHSA-gwrp-pvrq-jmwv): Path Traversal and Improper Input Validation in Apache Commons IO",
+      "source_uri": "https://osv.dev/vulnerability/GHSA-gwrp-pvrq-jmwv",
+      "api_uri": "https://api.osv.dev/v1/vulns/GHSA-gwrp-pvrq-jmwv",
+      "raw_cache": "raw/osv/all_hit_details.json",
+      "record_id": "GHSA-gwrp-pvrq-jmwv",
+      "aliases": [
+        "CVE-2021-29425"
+      ],
+      "modified": "2024-02-14T20:25:59Z",
+      "record_sha256": "55ed8905f4980c8af40158f56dbe03ede9ed9bff31a7780a1f65fa00dcb5022d",
+      "text_sha256": "04dbf576ad9ab2b82d9d71948261f45be9d1391894469a5e0a81430beb202ab6",
+      "chunk_count": 3
+    },
+    {
+      "document_id": "osv-ghsa-rgj7-g3m4-5g8c",
+      "doc_version": 1,
+      "title": "OSV advisory CVE-2026-114112 (GHSA-rgj7-g3m4-5g8c): sharp: Vulnerabilities in libheif: GHSA-g89c-p67h-r497 and GHSA-2jg2-4ch7-h545",
+      "source_uri": "https://osv.dev/vulnerability/GHSA-rgj7-g3m4-5g8c",
+      "api_uri": "https://api.osv.dev/v1/vulns/GHSA-rgj7-g3m4-5g8c",
+      "raw_cache": "raw/osv/all_hit_details.json",
+      "record_id": "GHSA-rgj7-g3m4-5g8c",
+      "aliases": [
+        "CVE-2026-114112"
+      ],
+      "modified": "2026-10-21T10:57:29.264848152Z",
+      "record_sha256": "34c9ad86a16c11be89679de1f121346a3a6efabfe3e6fda57c9f64825447ba4e",
+      "text_sha256": "d123b327007b02e83a34674fdeeb150801f491d8b4b453e9be5ee3cb9e125d5e",
+      "chunk_count": 3
+    },
+    {
+      "document_id": "osv-ghsa-wq5f-xc86-pv6w",
+      "doc_version": 1,
+      "title": "OSV advisory CVE-2026-114111 (GHSA-wq5f-xc86-pv6w): sharp : Vulnerability in librsvg dependency CVE-2026-96889",
+      "source_uri": "https://osv.dev/vulnerability/GHSA-wq5f-xc86-pv6w",
+      "api_uri": "https://api.osv.dev/v1/vulns/GHSA-wq5f-xc86-pv6w",
+      "raw_cache": "raw/osv/all_hit_details.json",
+      "record_id": "GHSA-wq5f-xc86-pv6w",
+      "aliases": [
+        "CVE-2026-114111"
+      ],
+      "modified": "2026-10-21T10:57:27.441638733Z",
+      "record_sha256": "012bb818c13a1646b1768c9f5cb46d11c0d685e5e88a3a9e63deee5ef32fb50a",
+      "text_sha256": "e3df72b2b76b40e0315de8ecdfa0f390c57b9cc4851411e58a67421e9b0c17be",
+      "chunk_count": 3
+    },
+    {
+      "document_id": "osv-ghsa-rfgr-cjwv-66j6",
+      "doc_version": 1,
+      "title": "OSV advisory CVE-2026-137201 (GHSA-rfgr-cjwv-66j6): node-semver has Regular Expression Denial of Service (ReDoS) in range parsing",
+      "source_uri": "https://osv.dev/vulnerability/GHSA-rfgr-cjwv-66j6",
+      "api_uri": "https://api.osv.dev/v1/vulns/GHSA-rfgr-cjwv-66j6",
+      "raw_cache": "raw/osv/all_hit_details.json",
+      "record_id": "GHSA-rfgr-cjwv-66j6",
+      "aliases": [
+        "CVE-2026-137201"
+      ],
+      "modified": "2026-12-15T21:30:07.545424294Z",
+      "record_sha256": "b8b83dfd1fd08cb9574b1f6e59ae8506bbc6f3c554f95c28e568b26428e8c7df",
+      "text_sha256": "7ac1f03c63d96e3999ae5e757f0a61ad01ce945a4aab1bd72ef50cf232e0a06b",
+      "chunk_count": 3
+    },
+    {
+      "document_id": "osv-ghsa-p9cj-vqc4-6qf6",
+      "doc_version": 1,
+      "title": "OSV advisory CVE-2026-145808 (GHSA-p9cj-vqc4-6qf6): Transformers: serve model-pin bypass allows arbitrary model loading and conditional code execution",
+      "source_uri": "https://osv.dev/vulnerability/GHSA-p9cj-vqc4-6qf6",
+      "api_uri": "https://api.osv.dev/v1/vulns/GHSA-p9cj-vqc4-6qf6",
+      "raw_cache": "raw/osv/all_hit_details.json",
+      "record_id": "GHSA-p9cj-vqc4-6qf6",
+      "aliases": [
+        "CVE-2026-145808"
+      ],
+      "modified": "2026-12-22T00:30:07.196618590Z",
+      "record_sha256": "457cb37d5832d8c23d27944737f86460241f23facf3881ed292f8c1c1a3d65c8",
+      "text_sha256": "834239eaa636be8d1fe1c1c11750fb0391efd0973360b9403e71b670b727f553",
+      "chunk_count": 3
+    },
+    {
+      "document_id": "osv-ghsa-28fh-3wp4-rx6v",
+      "doc_version": 1,
+      "title": "OSV advisory CVE-2026-150441 (GHSA-28fh-3wp4-rx6v): MLflow has authorization bypass through writable mlflow.artifactLocation trace tag",
+      "source_uri": "https://osv.dev/vulnerability/GHSA-28fh-3wp4-rx6v",
+      "api_uri": "https://api.osv.dev/v1/vulns/GHSA-28fh-3wp4-rx6v",
+      "raw_cache": "raw/osv/all_hit_details.json",
+      "record_id": "GHSA-28fh-3wp4-rx6v",
+      "aliases": [
+        "BIT-mlflow-2026-150441",
+        "CVE-2026-150441"
+      ],
+      "modified": "2026-12-22T00:41:01.422040425Z",
+      "record_sha256": "cf3b1e9c74dde77b54996655cca7496a656e7ef29e6a3da62f489dc60ddf048d",
+      "text_sha256": "869301569b5ea244654f7aecc4a7fbf68b4326f73e4c8dde2351f9947ae6b6e5",
+      "chunk_count": 4
+    },
+    {
+      "document_id": "osv-ghsa-26p8-2jq9-3vq9",
+      "doc_version": 1,
+      "title": "OSV advisory CVE-2026-116692 (GHSA-26p8-2jq9-3vq9): MLflow vulnerable to remote code execution on unauthenticated servers via third-party scorer deserialization importing caller-placed artifact modules",
+      "source_uri": "https://osv.dev/vulnerability/GHSA-26p8-2jq9-3vq9",
+      "api_uri": "https://api.osv.dev/v1/vulns/GHSA-26p8-2jq9-3vq9",
+      "raw_cache": "raw/osv/all_hit_details.json",
+      "record_id": "GHSA-26p8-2jq9-3vq9",
+      "aliases": [
+        "BIT-mlflow-2026-116692",
+        "CVE-2026-116692"
+      ],
+      "modified": "2026-11-17T13:40:46.029574044Z",
+      "record_sha256": "73bbeda9ccb4f901d742d01437d10a518f01f5db51819123efa34034beb86a21",
+      "text_sha256": "8fd74dedcb0448006e0e459215116026132d00bae994dacc94e9df097cfc52d9",
+      "chunk_count": 3
+    },
+    {
+      "document_id": "kev-catalog-snapshots",
+      "doc_version": 1,
+      "title": "CISA KEV catalog snapshot 2022-07-04 (selected entries)",
+      "source_uri": "https://www.kaggle.com/datasets/thedevastator/cisa-known-vulnerabilities-and-exploits-catalogu",
+      "raw_archive": "raw/kev2022.zip",
+      "raw_member": "2022-07-04-enriched.csv",
+      "snapshot": "2022-07-04",
+      "text_sha256": "44df9236fb71fa1093e6aab38b271e4d2275e6950e79771af61d1e9856a80bd6",
+      "chunk_count": 5
+    },
+    {
+      "document_id": "kev-catalog-snapshots",
+      "doc_version": 2,
+      "title": "CISA KEV catalog snapshot 2026-10-12 (selected entries)",
+      "source_uri": "https://www.kaggle.com/datasets/kaitoland/cisa-known-exploited-vulnerabilities-kev",
+      "raw_archive": "raw/kev2026.zip",
+      "raw_member": "kev_vulnerabilities.csv",
+      "snapshot": "2026-10-12",
+      "text_sha256": "43ae404429b8cdcd2953a177bb5a21791418adcf384854b2d8514bde3d3942e4",
+      "chunk_count": 7
+    }
+  ],
+  "edges": [
+    {
+      "document_id": "deps-cloudfoundry-identity-server-4.30.0",
+      "doc_version": 1,
+      "source": "Maven:org.cloudfoundry.identity:cloudfoundry-identity-server@4.30.0",
+      "relation": "DEPENDS_ON",
+      "target": "Maven:com.google.guava:guava@24.1.1-jre",
+      "quote": "Maven:org.cloudfoundry.identity:cloudfoundry-identity-server@4.30.0 DEPENDS_ON Maven:com.google.guava:guava@24.1.1-jre",
+      "chunk_index": 1,
+      "source_uri": "https://www.kaggle.com/datasets/darkmatternet/open-source-supply-chain-risk-graph",
+      "source_record": {
+        "root_version_id": "MAVEN|org.cloudfoundry.identity:cloudfoundry-identity-server|4.30.0",
+        "from_node_index": "0",
+        "to_node_index": "11",
+        "requirement": "24.1.1-jre",
+        "from_version_id": "MAVEN|org.cloudfoundry.identity:cloudfoundry-identity-server|4.30.0",
+        "to_version_id": "MAVEN|com.google.guava:guava|24.1.1-jre",
+        "nodes_csv_row": 0,
+        "edges_csv_row": 1963
+      }
+    },
+    {
+      "document_id": "deps-cloudfoundry-identity-server-4.30.0",
+      "doc_version": 1,
+      "source": "Maven:org.cloudfoundry.identity:cloudfoundry-identity-server@4.30.0",
+      "relation": "DEPENDS_ON",
+      "target": "Maven:commons-io:commons-io@2.6",
+      "quote": "Maven:org.cloudfoundry.identity:cloudfoundry-identity-server@4.30.0 DEPENDS_ON Maven:commons-io:commons-io@2.6",
+      "chunk_index": 2,
+      "source_uri": "https://www.kaggle.com/datasets/darkmatternet/open-source-supply-chain-risk-graph",
+      "source_record": {
+        "root_version_id": "MAVEN|org.cloudfoundry.identity:cloudfoundry-identity-server|4.30.0",
+        "from_node_index": "0",
+        "to_node_index": "27",
+        "requirement": "2.6",
+        "from_version_id": "MAVEN|org.cloudfoundry.identity:cloudfoundry-identity-server|4.30.0",
+        "to_version_id": "MAVEN|commons-io:commons-io|2.6",
+        "nodes_csv_row": 0,
+        "edges_csv_row": 1969
+      }
+    },
+    {
+      "document_id": "deps-cloudfoundry-identity-server-4.30.0",
+      "doc_version": 1,
+      "source": "Maven:org.cloudfoundry.identity:cloudfoundry-identity-server@4.30.0",
+      "relation": "DEPENDS_ON",
+      "target": "Maven:org.apache.httpcomponents:httpclient@4.5.3",
+      "quote": "Maven:org.cloudfoundry.identity:cloudfoundry-identity-server@4.30.0 DEPENDS_ON Maven:org.apache.httpcomponents:httpclient@4.5.3",
+      "chunk_index": 2,
+      "source_uri": "https://www.kaggle.com/datasets/darkmatternet/open-source-supply-chain-risk-graph",
+      "source_record": {
+        "root_version_id": "MAVEN|org.cloudfoundry.identity:cloudfoundry-identity-server|4.30.0",
+        "from_node_index": "0",
+        "to_node_index": "50",
+        "requirement": "4.5.3",
+        "from_version_id": "MAVEN|org.cloudfoundry.identity:cloudfoundry-identity-server|4.30.0",
+        "to_version_id": "MAVEN|org.apache.httpcomponents:httpclient|4.5.3",
+        "nodes_csv_row": 0,
+        "edges_csv_row": 1975
+      }
+    },
+    {
+      "document_id": "deps-cloudfoundry-identity-server-4.30.0",
+      "doc_version": 1,
+      "source": "Maven:org.cloudfoundry.identity:cloudfoundry-identity-server@4.30.0",
+      "relation": "DEPENDS_ON",
+      "target": "Maven:org.cloudfoundry.identity:cloudfoundry-identity-model@4.30.0",
+      "quote": "Maven:org.cloudfoundry.identity:cloudfoundry-identity-server@4.30.0 DEPENDS_ON Maven:org.cloudfoundry.identity:cloudfoundry-identity-model@4.30.0",
+      "chunk_index": 3,
+      "source_uri": "https://www.kaggle.com/datasets/darkmatternet/open-source-supply-chain-risk-graph",
+      "source_record": {
+        "root_version_id": "MAVEN|org.cloudfoundry.identity:cloudfoundry-identity-server|4.30.0",
+        "from_node_index": "0",
+        "to_node_index": "70",
+        "requirement": "4.30.0",
+        "from_version_id": "MAVEN|org.cloudfoundry.identity:cloudfoundry-identity-server|4.30.0",
+        "to_version_id": "MAVEN|org.cloudfoundry.identity:cloudfoundry-identity-model|4.30.0",
+        "nodes_csv_row": 0,
+        "edges_csv_row": 1982
+      }
+    },
+    {
+      "document_id": "deps-cloudfoundry-identity-server-4.30.0",
+      "doc_version": 1,
+      "source": "Maven:org.cloudfoundry.identity:cloudfoundry-identity-server@4.30.0",
+      "relation": "DEPENDS_ON",
+      "target": "Maven:org.springframework.security:spring-security-web@4.2.11.RELEASE",
+      "quote": "Maven:org.cloudfoundry.identity:cloudfoundry-identity-server@4.30.0 DEPENDS_ON Maven:org.springframework.security:spring-security-web@4.2.11.RELEASE",
+      "chunk_index": 4,
+      "source_uri": "https://www.kaggle.com/datasets/darkmatternet/open-source-supply-chain-risk-graph",
+      "source_record": {
+        "root_version_id": "MAVEN|org.cloudfoundry.identity:cloudfoundry-identity-server|4.30.0",
+        "from_node_index": "0",
+        "to_node_index": "109",
+        "requirement": "4.2.11.RELEASE",
+        "from_version_id": "MAVEN|org.cloudfoundry.identity:cloudfoundry-identity-server|4.30.0",
+        "to_version_id": "MAVEN|org.springframework.security:spring-security-web|4.2.11.RELEASE",
+        "nodes_csv_row": 0,
+        "edges_csv_row": 1998
+      }
+    },
+    {
+      "document_id": "deps-cloudfoundry-identity-server-4.30.0",
+      "doc_version": 1,
+      "source": "Maven:org.cloudfoundry.identity:cloudfoundry-identity-server@4.30.0",
+      "relation": "DEPENDS_ON",
+      "target": "Maven:org.springframework:spring-context@4.3.22.RELEASE",
+      "quote": "Maven:org.cloudfoundry.identity:cloudfoundry-identity-server@4.30.0 DEPENDS_ON Maven:org.springframework:spring-context@4.3.22.RELEASE",
+      "chunk_index": 5,
+      "source_uri": "https://www.kaggle.com/datasets/darkmatternet/open-source-supply-chain-risk-graph",
+      "source_record": {
+        "root_version_id": "MAVEN|org.cloudfoundry.identity:cloudfoundry-identity-server|4.30.0",
+        "from_node_index": "0",
+        "to_node_index": "112",
+        "requirement": "4.3.22.RELEASE",
+        "from_version_id": "MAVEN|org.cloudfoundry.identity:cloudfoundry-identity-server|4.30.0",
+        "to_version_id": "MAVEN|org.springframework:spring-context|4.3.22.RELEASE",
+        "nodes_csv_row": 0,
+        "edges_csv_row": 2000
+      }
+    },
+    {
+      "document_id": "deps-cloudfoundry-identity-server-4.30.0",
+      "doc_version": 1,
+      "source": "Maven:org.cloudfoundry.identity:cloudfoundry-identity-server@4.30.0",
+      "relation": "DEPENDS_ON",
+      "target": "Maven:org.springframework:spring-jdbc@4.3.22.RELEASE",
+      "quote": "Maven:org.cloudfoundry.identity:cloudfoundry-identity-server@4.30.0 DEPENDS_ON Maven:org.springframework:spring-jdbc@4.3.22.RELEASE",
+      "chunk_index": 6,
+      "source_uri": "https://www.kaggle.com/datasets/darkmatternet/open-source-supply-chain-risk-graph",
+      "source_record": {
+        "root_version_id": "MAVEN|org.cloudfoundry.identity:cloudfoundry-identity-server|4.30.0",
+        "from_node_index": "0",
+        "to_node_index": "116",
+        "requirement": "4.3.22.RELEASE",
+        "from_version_id": "MAVEN|org.cloudfoundry.identity:cloudfoundry-identity-server|4.30.0",
+        "to_version_id": "MAVEN|org.springframework:spring-jdbc|4.3.22.RELEASE",
+        "nodes_csv_row": 0,
+        "edges_csv_row": 2002
+      }
+    },
+    {
+      "document_id": "deps-cloudfoundry-identity-server-4.30.0",
+      "doc_version": 1,
+      "source": "Maven:org.cloudfoundry.identity:cloudfoundry-identity-server@4.30.0",
+      "relation": "DEPENDS_ON",
+      "target": "Maven:org.yaml:snakeyaml@1.18",
+      "quote": "Maven:org.cloudfoundry.identity:cloudfoundry-identity-server@4.30.0 DEPENDS_ON Maven:org.yaml:snakeyaml@1.18",
+      "chunk_index": 7,
+      "source_uri": "https://www.kaggle.com/datasets/darkmatternet/open-source-supply-chain-risk-graph",
+      "source_record": {
+        "root_version_id": "MAVEN|org.cloudfoundry.identity:cloudfoundry-identity-server|4.30.0",
+        "from_node_index": "0",
+        "to_node_index": "124",
+        "requirement": "1.18",
+        "from_version_id": "MAVEN|org.cloudfoundry.identity:cloudfoundry-identity-server|4.30.0",
+        "to_version_id": "MAVEN|org.yaml:snakeyaml|1.18",
+        "nodes_csv_row": 0,
+        "edges_csv_row": 2007
+      }
+    },
+    {
+      "document_id": "deps-cloudfoundry-identity-server-4.30.0",
+      "doc_version": 1,
+      "source": "Maven:org.cloudfoundry.identity:cloudfoundry-identity-model@4.30.0",
+      "relation": "DEPENDS_ON",
+      "target": "Maven:org.springframework:spring-webmvc@4.3.22.RELEASE",
+      "quote": "Maven:org.cloudfoundry.identity:cloudfoundry-identity-model@4.30.0 DEPENDS_ON Maven:org.springframework:spring-webmvc@4.3.22.RELEASE",
+      "chunk_index": 8,
+      "source_uri": "https://www.kaggle.com/datasets/darkmatternet/open-source-supply-chain-risk-graph",
+      "source_record": {
+        "root_version_id": "MAVEN|org.cloudfoundry.identity:cloudfoundry-identity-server|4.30.0",
+        "from_node_index": "70",
+        "to_node_index": "119",
+        "requirement": "4.3.22.RELEASE",
+        "from_version_id": "MAVEN|org.cloudfoundry.identity:cloudfoundry-identity-model|4.30.0",
+        "to_version_id": "MAVEN|org.springframework:spring-webmvc|4.3.22.RELEASE",
+        "nodes_csv_row": 70,
+        "edges_csv_row": 2081
+      }
+    },
+    {
+      "document_id": "deps-geode-core-2.0.2",
+      "doc_version": 1,
+      "source": "Maven:org.apache.geode:geode-core@2.0.2",
+      "relation": "DEPENDS_ON",
+      "target": "Maven:org.springframework:spring-aop@6.1.21",
+      "quote": "Maven:org.apache.geode:geode-core@2.0.2 DEPENDS_ON Maven:org.springframework:spring-aop@6.1.21",
+      "chunk_index": 0,
+      "source_uri": "https://www.kaggle.com/datasets/darkmatternet/open-source-supply-chain-risk-graph",
+      "source_record": {
+        "root_version_id": "MAVEN|org.apache.geode:geode-core|2.0.2",
+        "from_node_index": "0",
+        "to_node_index": "95",
+        "requirement": "6.1.21",
+        "from_version_id": "MAVEN|org.apache.geode:geode-core|2.0.2",
+        "to_version_id": "MAVEN|org.springframework:spring-aop|6.1.21",
+        "nodes_csv_row": 0,
+        "edges_csv_row": 1396
+      }
+    },
+    {
+      "document_id": "deps-geode-core-2.0.2",
+      "doc_version": 1,
+      "source": "Maven:org.springframework:spring-aop@6.1.21",
+      "relation": "DEPENDS_ON",
+      "target": "Maven:org.springframework:spring-beans@6.1.21",
+      "quote": "Maven:org.springframework:spring-aop@6.1.21 DEPENDS_ON Maven:org.springframework:spring-beans@6.1.21",
+      "chunk_index": 1,
+      "source_uri": "https://www.kaggle.com/datasets/darkmatternet/open-source-supply-chain-risk-graph",
+      "source_record": {
+        "root_version_id": "MAVEN|org.apache.geode:geode-core|2.0.2",
+        "from_node_index": "95",
+        "to_node_index": "96",
+        "requirement": "6.1.21",
+        "from_version_id": "MAVEN|org.springframework:spring-aop|6.1.21",
+        "to_version_id": "MAVEN|org.springframework:spring-beans|6.1.21",
+        "nodes_csv_row": 95,
+        "edges_csv_row": 1574
+      }
+    },
+    {
+      "document_id": "deps-next-16.3.1",
+      "doc_version": 1,
+      "source": "npm:next@16.3.1",
+      "relation": "DEPENDS_ON",
+      "target": "npm:@next/env@16.3.1",
+      "quote": "npm:next@16.3.1 DEPENDS_ON npm:@next/env@16.3.1",
+      "chunk_index": 0,
+      "source_uri": "https://www.kaggle.com/datasets/darkmatternet/open-source-supply-chain-risk-graph",
+      "source_record": {
+        "root_version_id": "NPM|next|16.3.1",
+        "from_node_index": "0",
+        "to_node_index": "29",
+        "requirement": "16.3.1",
+        "from_version_id": "NPM|next|16.3.1",
+        "to_version_id": "NPM|@next/env|16.3.1",
+        "nodes_csv_row": 0,
+        "edges_csv_row": 31292
+      }
+    },
+    {
+      "document_id": "deps-next-16.3.1",
+      "doc_version": 1,
+      "source": "npm:next@16.3.1",
+      "relation": "DEPENDS_ON",
+      "target": "npm:@next/swc-darwin-arm64@16.3.1",
+      "quote": "npm:next@16.3.1 DEPENDS_ON npm:@next/swc-darwin-arm64@16.3.1",
+      "chunk_index": 0,
+      "source_uri": "https://www.kaggle.com/datasets/darkmatternet/open-source-supply-chain-risk-graph",
+      "source_record": {
+        "root_version_id": "NPM|next|16.3.1",
+        "from_node_index": "0",
+        "to_node_index": "30",
+        "requirement": "16.3.1",
+        "from_version_id": "NPM|next|16.3.1",
+        "to_version_id": "NPM|@next/swc-darwin-arm64|16.3.1",
+        "nodes_csv_row": 0,
+        "edges_csv_row": 31293
+      }
+    },
+    {
+      "document_id": "deps-next-16.3.1",
+      "doc_version": 1,
+      "source": "npm:next@16.3.1",
+      "relation": "DEPENDS_ON",
+      "target": "npm:@next/swc-darwin-x64@16.3.1",
+      "quote": "npm:next@16.3.1 DEPENDS_ON npm:@next/swc-darwin-x64@16.3.1",
+      "chunk_index": 1,
+      "source_uri": "https://www.kaggle.com/datasets/darkmatternet/open-source-supply-chain-risk-graph",
+      "source_record": {
+        "root_version_id": "NPM|next|16.3.1",
+        "from_node_index": "0",
+        "to_node_index": "31",
+        "requirement": "16.3.1",
+        "from_version_id": "NPM|next|16.3.1",
+        "to_version_id": "NPM|@next/swc-darwin-x64|16.3.1",
+        "nodes_csv_row": 0,
+        "edges_csv_row": 31294
+      }
+    },
+    {
+      "document_id": "deps-next-16.3.1",
+      "doc_version": 1,
+      "source": "npm:next@16.3.1",
+      "relation": "DEPENDS_ON",
+      "target": "npm:@next/swc-linux-arm64-gnu@16.3.1",
+      "quote": "npm:next@16.3.1 DEPENDS_ON npm:@next/swc-linux-arm64-gnu@16.3.1",
+      "chunk_index": 1,
+      "source_uri": "https://www.kaggle.com/datasets/darkmatternet/open-source-supply-chain-risk-graph",
+      "source_record": {
+        "root_version_id": "NPM|next|16.3.1",
+        "from_node_index": "0",
+        "to_node_index": "32",
+        "requirement": "16.3.1",
+        "from_version_id": "NPM|next|16.3.1",
+        "to_version_id": "NPM|@next/swc-linux-arm64-gnu|16.3.1",
+        "nodes_csv_row": 0,
+        "edges_csv_row": 31295
+      }
+    },
+    {
+      "document_id": "deps-next-16.3.1",
+      "doc_version": 1,
+      "source": "npm:next@16.3.1",
+      "relation": "DEPENDS_ON",
+      "target": "npm:@next/swc-linux-arm64-musl@16.3.1",
+      "quote": "npm:next@16.3.1 DEPENDS_ON npm:@next/swc-linux-arm64-musl@16.3.1",
+      "chunk_index": 2,
+      "source_uri": "https://www.kaggle.com/datasets/darkmatternet/open-source-supply-chain-risk-graph",
+      "source_record": {
+        "root_version_id": "NPM|next|16.3.1",
+        "from_node_index": "0",
+        "to_node_index": "33",
+        "requirement": "16.3.1",
+        "from_version_id": "NPM|next|16.3.1",
+        "to_version_id": "NPM|@next/swc-linux-arm64-musl|16.3.1",
+        "nodes_csv_row": 0,
+        "edges_csv_row": 31296
+      }
+    },
+    {
+      "document_id": "deps-next-16.3.1",
+      "doc_version": 1,
+      "source": "npm:next@16.3.1",
+      "relation": "DEPENDS_ON",
+      "target": "npm:@next/swc-linux-x64-gnu@16.3.1",
+      "quote": "npm:next@16.3.1 DEPENDS_ON npm:@next/swc-linux-x64-gnu@16.3.1",
+      "chunk_index": 2,
+      "source_uri": "https://www.kaggle.com/datasets/darkmatternet/open-source-supply-chain-risk-graph",
+      "source_record": {
+        "root_version_id": "NPM|next|16.3.1",
+        "from_node_index": "0",
+        "to_node_index": "34",
+        "requirement": "16.3.1",
+        "from_version_id": "NPM|next|16.3.1",
+        "to_version_id": "NPM|@next/swc-linux-x64-gnu|16.3.1",
+        "nodes_csv_row": 0,
+        "edges_csv_row": 31297
+      }
+    },
+    {
+      "document_id": "deps-next-16.3.1",
+      "doc_version": 1,
+      "source": "npm:next@16.3.1",
+      "relation": "DEPENDS_ON",
+      "target": "npm:@next/swc-linux-x64-musl@16.3.1",
+      "quote": "npm:next@16.3.1 DEPENDS_ON npm:@next/swc-linux-x64-musl@16.3.1",
+      "chunk_index": 3,
+      "source_uri": "https://www.kaggle.com/datasets/darkmatternet/open-source-supply-chain-risk-graph",
+      "source_record": {
+        "root_version_id": "NPM|next|16.3.1",
+        "from_node_index": "0",
+        "to_node_index": "35",
+        "requirement": "16.3.1",
+        "from_version_id": "NPM|next|16.3.1",
+        "to_version_id": "NPM|@next/swc-linux-x64-musl|16.3.1",
+        "nodes_csv_row": 0,
+        "edges_csv_row": 31298
+      }
+    },
+    {
+      "document_id": "deps-next-16.3.1",
+      "doc_version": 1,
+      "source": "npm:next@16.3.1",
+      "relation": "DEPENDS_ON",
+      "target": "npm:@next/swc-win32-arm64-msvc@16.3.1",
+      "quote": "npm:next@16.3.1 DEPENDS_ON npm:@next/swc-win32-arm64-msvc@16.3.1",
+      "chunk_index": 3,
+      "source_uri": "https://www.kaggle.com/datasets/darkmatternet/open-source-supply-chain-risk-graph",
+      "source_record": {
+        "root_version_id": "NPM|next|16.3.1",
+        "from_node_index": "0",
+        "to_node_index": "36",
+        "requirement": "16.3.1",
+        "from_version_id": "NPM|next|16.3.1",
+        "to_version_id": "NPM|@next/swc-win32-arm64-msvc|16.3.1",
+        "nodes_csv_row": 0,
+        "edges_csv_row": 31299
+      }
+    },
+    {
+      "document_id": "deps-next-16.3.1",
+      "doc_version": 1,
+      "source": "npm:next@16.3.1",
+      "relation": "DEPENDS_ON",
+      "target": "npm:@next/swc-win32-x64-msvc@16.3.1",
+      "quote": "npm:next@16.3.1 DEPENDS_ON npm:@next/swc-win32-x64-msvc@16.3.1",
+      "chunk_index": 4,
+      "source_uri": "https://www.kaggle.com/datasets/darkmatternet/open-source-supply-chain-risk-graph",
+      "source_record": {
+        "root_version_id": "NPM|next|16.3.1",
+        "from_node_index": "0",
+        "to_node_index": "37",
+        "requirement": "16.3.1",
+        "from_version_id": "NPM|next|16.3.1",
+        "to_version_id": "NPM|@next/swc-win32-x64-msvc|16.3.1",
+        "nodes_csv_row": 0,
+        "edges_csv_row": 31300
+      }
+    },
+    {
+      "document_id": "deps-next-16.3.1",
+      "doc_version": 1,
+      "source": "npm:next@16.3.1",
+      "relation": "DEPENDS_ON",
+      "target": "npm:@swc/helpers@0.5.23",
+      "quote": "npm:next@16.3.1 DEPENDS_ON npm:@swc/helpers@0.5.23",
+      "chunk_index": 4,
+      "source_uri": "https://www.kaggle.com/datasets/darkmatternet/open-source-supply-chain-risk-graph",
+      "source_record": {
+        "root_version_id": "NPM|next|16.3.1",
+        "from_node_index": "0",
+        "to_node_index": "38",
+        "requirement": "0.5.23",
+        "from_version_id": "NPM|next|16.3.1",
+        "to_version_id": "NPM|@swc/helpers|0.5.23",
+        "nodes_csv_row": 0,
+        "edges_csv_row": 31301
+      }
+    },
+    {
+      "document_id": "deps-next-16.3.1",
+      "doc_version": 1,
+      "source": "npm:next@16.3.1",
+      "relation": "DEPENDS_ON",
+      "target": "npm:baseline-browser-mapping@2.11.14",
+      "quote": "npm:next@16.3.1 DEPENDS_ON npm:baseline-browser-mapping@2.11.14",
+      "chunk_index": 5,
+      "source_uri": "https://www.kaggle.com/datasets/darkmatternet/open-source-supply-chain-risk-graph",
+      "source_record": {
+        "root_version_id": "NPM|next|16.3.1",
+        "from_node_index": "0",
+        "to_node_index": "39",
+        "requirement": "^2.9.19",
+        "from_version_id": "NPM|next|16.3.1",
+        "to_version_id": "NPM|baseline-browser-mapping|2.11.14",
+        "nodes_csv_row": 0,
+        "edges_csv_row": 31302
+      }
+    },
+    {
+      "document_id": "deps-next-16.3.1",
+      "doc_version": 1,
+      "source": "npm:next@16.3.1",
+      "relation": "DEPENDS_ON",
+      "target": "npm:caniuse-lite@1.0.30001809",
+      "quote": "npm:next@16.3.1 DEPENDS_ON npm:caniuse-lite@1.0.30001809",
+      "chunk_index": 5,
+      "source_uri": "https://www.kaggle.com/datasets/darkmatternet/open-source-supply-chain-risk-graph",
+      "source_record": {
+        "root_version_id": "NPM|next|16.3.1",
+        "from_node_index": "0",
+        "to_node_index": "40",
+        "requirement": "^1.0.30001579",
+        "from_version_id": "NPM|next|16.3.1",
+        "to_version_id": "NPM|caniuse-lite|1.0.30001809",
+        "nodes_csv_row": 0,
+        "edges_csv_row": 31303
+      }
+    },
+    {
+      "document_id": "deps-next-16.3.1",
+      "doc_version": 1,
+      "source": "npm:next@16.3.1",
+      "relation": "DEPENDS_ON",
+      "target": "npm:postcss@8.5.23",
+      "quote": "npm:next@16.3.1 DEPENDS_ON npm:postcss@8.5.23",
+      "chunk_index": 6,
+      "source_uri": "https://www.kaggle.com/datasets/darkmatternet/open-source-supply-chain-risk-graph",
+      "source_record": {
+        "root_version_id": "NPM|next|16.3.1",
+        "from_node_index": "0",
+        "to_node_index": "45",
+        "requirement": "8.5.23",
+        "from_version_id": "NPM|next|16.3.1",
+        "to_version_id": "NPM|postcss|8.5.23",
+        "nodes_csv_row": 0,
+        "edges_csv_row": 31304
+      }
+    },
+    {
+      "document_id": "deps-next-16.3.1",
+      "doc_version": 1,
+      "source": "npm:next@16.3.1",
+      "relation": "DEPENDS_ON",
+      "target": "npm:sharp@0.35.3",
+      "quote": "npm:next@16.3.1 DEPENDS_ON npm:sharp@0.35.3",
+      "chunk_index": 6,
+      "source_uri": "https://www.kaggle.com/datasets/darkmatternet/open-source-supply-chain-risk-graph",
+      "source_record": {
+        "root_version_id": "NPM|next|16.3.1",
+        "from_node_index": "0",
+        "to_node_index": "47",
+        "requirement": "^0.35.3",
+        "from_version_id": "NPM|next|16.3.1",
+        "to_version_id": "NPM|sharp|0.35.3",
+        "nodes_csv_row": 0,
+        "edges_csv_row": 31305
+      }
+    },
+    {
+      "document_id": "deps-next-16.3.1",
+      "doc_version": 1,
+      "source": "npm:next@16.3.1",
+      "relation": "DEPENDS_ON",
+      "target": "npm:styled-jsx@5.1.6",
+      "quote": "npm:next@16.3.1 DEPENDS_ON npm:styled-jsx@5.1.6",
+      "chunk_index": 6,
+      "source_uri": "https://www.kaggle.com/datasets/darkmatternet/open-source-supply-chain-risk-graph",
+      "source_record": {
+        "root_version_id": "NPM|next|16.3.1",
+        "from_node_index": "0",
+        "to_node_index": "49",
+        "requirement": "5.1.6",
+        "from_version_id": "NPM|next|16.3.1",
+        "to_version_id": "NPM|styled-jsx|5.1.6",
+        "nodes_csv_row": 0,
+        "edges_csv_row": 31306
+      }
+    },
+    {
+      "document_id": "deps-next-16.3.1",
+      "doc_version": 1,
+      "source": "npm:sharp@0.35.3",
+      "relation": "DEPENDS_ON",
+      "target": "npm:semver@7.8.5",
+      "quote": "npm:sharp@0.35.3 DEPENDS_ON npm:semver@7.8.5",
+      "chunk_index": 7,
+      "source_uri": "https://www.kaggle.com/datasets/darkmatternet/open-source-supply-chain-risk-graph",
+      "source_record": {
+        "root_version_id": "NPM|next|16.3.1",
+        "from_node_index": "47",
+        "to_node_index": "46",
+        "requirement": "^7.8.5",
+        "from_version_id": "NPM|sharp|0.35.3",
+        "to_version_id": "NPM|semver|7.8.5",
+        "nodes_csv_row": 47,
+        "edges_csv_row": 31352
+      }
+    },
+    {
+      "document_id": "deps-mlflow-3.15.1",
+      "doc_version": 1,
+      "source": "PyPI:mlflow@3.15.1",
+      "relation": "DEPENDS_ON",
+      "target": "PyPI:aiohttp@3.14.3",
+      "quote": "PyPI:mlflow@3.15.1 DEPENDS_ON PyPI:aiohttp@3.14.3",
+      "chunk_index": 0,
+      "source_uri": "https://www.kaggle.com/datasets/darkmatternet/open-source-supply-chain-risk-graph",
+      "source_record": {
+        "root_version_id": "PYPI|mlflow|3.15.1",
+        "from_node_index": "0",
+        "to_node_index": "2",
+        "requirement": "<4,>=3.7.0",
+        "from_version_id": "PYPI|mlflow|3.15.1",
+        "to_version_id": "PYPI|aiohttp|3.14.3",
+        "nodes_csv_row": 0,
+        "edges_csv_row": 38078
+      }
+    },
+    {
+      "document_id": "deps-mlflow-3.15.1",
+      "doc_version": 1,
+      "source": "PyPI:mlflow@3.15.1",
+      "relation": "DEPENDS_ON",
+      "target": "PyPI:alembic@1.19.1",
+      "quote": "PyPI:mlflow@3.15.1 DEPENDS_ON PyPI:alembic@1.19.1",
+      "chunk_index": 1,
+      "source_uri": "https://www.kaggle.com/datasets/darkmatternet/open-source-supply-chain-risk-graph",
+      "source_record": {
+        "root_version_id": "PYPI|mlflow|3.15.1",
+        "from_node_index": "0",
+        "to_node_index": "4",
+        "requirement": "!=1.10.0,<2",
+        "from_version_id": "PYPI|mlflow|3.15.1",
+        "to_version_id": "PYPI|alembic|1.19.1",
+        "nodes_csv_row": 0,
+        "edges_csv_row": 38079
+      }
+    },
+    {
+      "document_id": "deps-mlflow-3.15.1",
+      "doc_version": 1,
+      "source": "PyPI:mlflow@3.15.1",
+      "relation": "DEPENDS_ON",
+      "target": "PyPI:cryptography@49.0.0",
+      "quote": "PyPI:mlflow@3.15.1 DEPENDS_ON PyPI:cryptography@49.0.0",
+      "chunk_index": 1,
+      "source_uri": "https://www.kaggle.com/datasets/darkmatternet/open-source-supply-chain-risk-graph",
+      "source_record": {
+        "root_version_id": "PYPI|mlflow|3.15.1",
+        "from_node_index": "0",
+        "to_node_index": "17",
+        "requirement": "<50,>=43.0.0",
+        "from_version_id": "PYPI|mlflow|3.15.1",
+        "to_version_id": "PYPI|cryptography|49.0.0",
+        "nodes_csv_row": 0,
+        "edges_csv_row": 38080
+      }
+    },
+    {
+      "document_id": "deps-mlflow-3.15.1",
+      "doc_version": 1,
+      "source": "PyPI:mlflow@3.15.1",
+      "relation": "DEPENDS_ON",
+      "target": "PyPI:docker@7.2.0",
+      "quote": "PyPI:mlflow@3.15.1 DEPENDS_ON PyPI:docker@7.2.0",
+      "chunk_index": 2,
+      "source_uri": "https://www.kaggle.com/datasets/darkmatternet/open-source-supply-chain-risk-graph",
+      "source_record": {
+        "root_version_id": "PYPI|mlflow|3.15.1",
+        "from_node_index": "0",
+        "to_node_index": "20",
+        "requirement": "<8,>=4.0.0",
+        "from_version_id": "PYPI|mlflow|3.15.1",
+        "to_version_id": "PYPI|docker|7.2.0",
+        "nodes_csv_row": 0,
+        "edges_csv_row": 38081
+      }
+    },
+    {
+      "document_id": "deps-mlflow-3.15.1",
+      "doc_version": 1,
+      "source": "PyPI:mlflow@3.15.1",
+      "relation": "DEPENDS_ON",
+      "target": "PyPI:flask@3.1.3",
+      "quote": "PyPI:mlflow@3.15.1 DEPENDS_ON PyPI:flask@3.1.3",
+      "chunk_index": 2,
+      "source_uri": "https://www.kaggle.com/datasets/darkmatternet/open-source-supply-chain-risk-graph",
+      "source_record": {
+        "root_version_id": "PYPI|mlflow|3.15.1",
+        "from_node_index": "0",
+        "to_node_index": "22",
+        "requirement": "<4",
+        "from_version_id": "PYPI|mlflow|3.15.1",
+        "to_version_id": "PYPI|flask|3.1.3",
+        "nodes_csv_row": 0,
+        "edges_csv_row": 38082
+      }
+    },
+    {
+      "document_id": "deps-mlflow-3.15.1",
+      "doc_version": 1,
+      "source": "PyPI:mlflow@3.15.1",
+      "relation": "DEPENDS_ON",
+      "target": "PyPI:flask-cors@6.0.5",
+      "quote": "PyPI:mlflow@3.15.1 DEPENDS_ON PyPI:flask-cors@6.0.5",
+      "chunk_index": 3,
+      "source_uri": "https://www.kaggle.com/datasets/darkmatternet/open-source-supply-chain-risk-graph",
+      "source_record": {
+        "root_version_id": "PYPI|mlflow|3.15.1",
+        "from_node_index": "0",
+        "to_node_index": "23",
+        "requirement": "<7",
+        "from_version_id": "PYPI|mlflow|3.15.1",
+        "to_version_id": "PYPI|flask-cors|6.0.5",
+        "nodes_csv_row": 0,
+        "edges_csv_row": 38083
+      }
+    },
+    {
+      "document_id": "deps-mlflow-3.15.1",
+      "doc_version": 1,
+      "source": "PyPI:mlflow@3.15.1",
+      "relation": "DEPENDS_ON",
+      "target": "PyPI:graphene@3.4.3",
+      "quote": "PyPI:mlflow@3.15.1 DEPENDS_ON PyPI:graphene@3.4.3",
+      "chunk_index": 3,
+      "source_uri": "https://www.kaggle.com/datasets/darkmatternet/open-source-supply-chain-risk-graph",
+      "source_record": {
+        "root_version_id": "PYPI|mlflow|3.15.1",
+        "from_node_index": "0",
+        "to_node_index": "29",
+        "requirement": "<4",
+        "from_version_id": "PYPI|mlflow|3.15.1",
+        "to_version_id": "PYPI|graphene|3.4.3",
+        "nodes_csv_row": 0,
+        "edges_csv_row": 38084
+      }
+    },
+    {
+      "document_id": "deps-mlflow-3.15.1",
+      "doc_version": 1,
+      "source": "PyPI:mlflow@3.15.1",
+      "relation": "DEPENDS_ON",
+      "target": "PyPI:gunicorn@26.0.0",
+      "quote": "PyPI:mlflow@3.15.1 DEPENDS_ON PyPI:gunicorn@26.0.0",
+      "chunk_index": 3,
+      "source_uri": "https://www.kaggle.com/datasets/darkmatternet/open-source-supply-chain-risk-graph",
+      "source_record": {
+        "root_version_id": "PYPI|mlflow|3.15.1",
+        "from_node_index": "0",
+        "to_node_index": "33",
+        "requirement": "<27",
+        "from_version_id": "PYPI|mlflow|3.15.1",
+        "to_version_id": "PYPI|gunicorn|26.0.0",
+        "nodes_csv_row": 0,
+        "edges_csv_row": 38085
+      }
+    },
+    {
+      "document_id": "deps-mlflow-3.15.1",
+      "doc_version": 1,
+      "source": "PyPI:mlflow@3.15.1",
+      "relation": "DEPENDS_ON",
+      "target": "PyPI:huey@3.3.4",
+      "quote": "PyPI:mlflow@3.15.1 DEPENDS_ON PyPI:huey@3.3.4",
+      "chunk_index": 4,
+      "source_uri": "https://www.kaggle.com/datasets/darkmatternet/open-source-supply-chain-risk-graph",
+      "source_record": {
+        "root_version_id": "PYPI|mlflow|3.15.1",
+        "from_node_index": "0",
+        "to_node_index": "35",
+        "requirement": "<4,>=2.5.4",
+        "from_version_id": "PYPI|mlflow|3.15.1",
+        "to_version_id": "PYPI|huey|3.3.4",
+        "nodes_csv_row": 0,
+        "edges_csv_row": 38086
+      }
+    },
+    {
+      "document_id": "deps-mlflow-3.15.1",
+      "doc_version": 1,
+      "source": "PyPI:mlflow@3.15.1",
+      "relation": "DEPENDS_ON",
+      "target": "PyPI:matplotlib@3.11.1",
+      "quote": "PyPI:mlflow@3.15.1 DEPENDS_ON PyPI:matplotlib@3.11.1",
+      "chunk_index": 4,
+      "source_uri": "https://www.kaggle.com/datasets/darkmatternet/open-source-supply-chain-risk-graph",
+      "source_record": {
+        "root_version_id": "PYPI|mlflow|3.15.1",
+        "from_node_index": "0",
+        "to_node_index": "44",
+        "requirement": "<4",
+        "from_version_id": "PYPI|mlflow|3.15.1",
+        "to_version_id": "PYPI|matplotlib|3.11.1",
+        "nodes_csv_row": 0,
+        "edges_csv_row": 38087
+      }
+    },
+    {
+      "document_id": "deps-mlflow-3.15.1",
+      "doc_version": 1,
+      "source": "PyPI:mlflow@3.15.1",
+      "relation": "DEPENDS_ON",
+      "target": "PyPI:mlflow-skinny@3.15.1",
+      "quote": "PyPI:mlflow@3.15.1 DEPENDS_ON PyPI:mlflow-skinny@3.15.1",
+      "chunk_index": 5,
+      "source_uri": "https://www.kaggle.com/datasets/darkmatternet/open-source-supply-chain-risk-graph",
+      "source_record": {
+        "root_version_id": "PYPI|mlflow|3.15.1",
+        "from_node_index": "0",
+        "to_node_index": "45",
+        "requirement": "==3.15.1",
+        "from_version_id": "PYPI|mlflow|3.15.1",
+        "to_version_id": "PYPI|mlflow-skinny|3.15.1",
+        "nodes_csv_row": 0,
+        "edges_csv_row": 38088
+      }
+    },
+    {
+      "document_id": "deps-mlflow-3.15.1",
+      "doc_version": 1,
+      "source": "PyPI:mlflow@3.15.1",
+      "relation": "DEPENDS_ON",
+      "target": "PyPI:mlflow-tracing@3.15.1",
+      "quote": "PyPI:mlflow@3.15.1 DEPENDS_ON PyPI:mlflow-tracing@3.15.1",
+      "chunk_index": 5,
+      "source_uri": "https://www.kaggle.com/datasets/darkmatternet/open-source-supply-chain-risk-graph",
+      "source_record": {
+        "root_version_id": "PYPI|mlflow|3.15.1",
+        "from_node_index": "0",
+        "to_node_index": "46",
+        "requirement": "==3.15.1",
+        "from_version_id": "PYPI|mlflow|3.15.1",
+        "to_version_id": "PYPI|mlflow-tracing|3.15.1",
+        "nodes_csv_row": 0,
+        "edges_csv_row": 38089
+      }
+    },
+    {
+      "document_id": "deps-mlflow-3.15.1",
+      "doc_version": 1,
+      "source": "PyPI:mlflow@3.15.1",
+      "relation": "DEPENDS_ON",
+      "target": "PyPI:numpy@2.5.2",
+      "quote": "PyPI:mlflow@3.15.1 DEPENDS_ON PyPI:numpy@2.5.2",
+      "chunk_index": 6,
+      "source_uri": "https://www.kaggle.com/datasets/darkmatternet/open-source-supply-chain-risk-graph",
+      "source_record": {
+        "root_version_id": "PYPI|mlflow|3.15.1",
+        "from_node_index": "0",
+        "to_node_index": "49",
+        "requirement": "<3",
+        "from_version_id": "PYPI|mlflow|3.15.1",
+        "to_version_id": "PYPI|numpy|2.5.2",
+        "nodes_csv_row": 0,
+        "edges_csv_row": 38090
+      }
+    },
+    {
+      "document_id": "deps-mlflow-3.15.1",
+      "doc_version": 1,
+      "source": "PyPI:mlflow@3.15.1",
+      "relation": "DEPENDS_ON",
+      "target": "PyPI:pandas@3.0.0rc2",
+      "quote": "PyPI:mlflow@3.15.1 DEPENDS_ON PyPI:pandas@3.0.0rc2",
+      "chunk_index": 6,
+      "source_uri": "https://www.kaggle.com/datasets/darkmatternet/open-source-supply-chain-risk-graph",
+      "source_record": {
+        "root_version_id": "PYPI|mlflow|3.15.1",
+        "from_node_index": "0",
+        "to_node_index": "55",
+        "requirement": "<3",
+        "from_version_id": "PYPI|mlflow|3.15.1",
+        "to_version_id": "PYPI|pandas|3.0.0rc2",
+        "nodes_csv_row": 0,
+        "edges_csv_row": 38091
+      }
+    },
+    {
+      "document_id": "deps-mlflow-3.15.1",
+      "doc_version": 1,
+      "source": "PyPI:mlflow@3.15.1",
+      "relation": "DEPENDS_ON",
+      "target": "PyPI:pyarrow@25.0.1",
+      "quote": "PyPI:mlflow@3.15.1 DEPENDS_ON PyPI:pyarrow@25.0.1",
+      "chunk_index": 7,
+      "source_uri": "https://www.kaggle.com/datasets/darkmatternet/open-source-supply-chain-risk-graph",
+      "source_record": {
+        "root_version_id": "PYPI|mlflow|3.15.1",
+        "from_node_index": "0",
+        "to_node_index": "60",
+        "requirement": "<26,>=4.0.0",
+        "from_version_id": "PYPI|mlflow|3.15.1",
+        "to_version_id": "PYPI|pyarrow|25.0.1",
+        "nodes_csv_row": 0,
+        "edges_csv_row": 38092
+      }
+    },
+    {
+      "document_id": "deps-mlflow-3.15.1",
+      "doc_version": 1,
+      "source": "PyPI:mlflow@3.15.1",
+      "relation": "DEPENDS_ON",
+      "target": "PyPI:scikit-learn@1.9.0",
+      "quote": "PyPI:mlflow@3.15.1 DEPENDS_ON PyPI:scikit-learn@1.9.0",
+      "chunk_index": 7,
+      "source_uri": "https://www.kaggle.com/datasets/darkmatternet/open-source-supply-chain-risk-graph",
+      "source_record": {
+        "root_version_id": "PYPI|mlflow|3.15.1",
+        "from_node_index": "0",
+        "to_node_index": "71",
+        "requirement": "<2",
+        "from_version_id": "PYPI|mlflow|3.15.1",
+        "to_version_id": "PYPI|scikit-learn|1.9.0",
+        "nodes_csv_row": 0,
+        "edges_csv_row": 38093
+      }
+    },
+    {
+      "document_id": "deps-mlflow-3.15.1",
+      "doc_version": 1,
+      "source": "PyPI:mlflow@3.15.1",
+      "relation": "DEPENDS_ON",
+      "target": "PyPI:scipy@1.18.0",
+      "quote": "PyPI:mlflow@3.15.1 DEPENDS_ON PyPI:scipy@1.18.0",
+      "chunk_index": 8,
+      "source_uri": "https://www.kaggle.com/datasets/darkmatternet/open-source-supply-chain-risk-graph",
+      "source_record": {
+        "root_version_id": "PYPI|mlflow|3.15.1",
+        "from_node_index": "0",
+        "to_node_index": "72",
+        "requirement": "<2",
+        "from_version_id": "PYPI|mlflow|3.15.1",
+        "to_version_id": "PYPI|scipy|1.18.0",
+        "nodes_csv_row": 0,
+        "edges_csv_row": 38094
+      }
+    },
+    {
+      "document_id": "deps-mlflow-3.15.1",
+      "doc_version": 1,
+      "source": "PyPI:mlflow@3.15.1",
+      "relation": "DEPENDS_ON",
+      "target": "PyPI:skops@0.14.0",
+      "quote": "PyPI:mlflow@3.15.1 DEPENDS_ON PyPI:skops@0.14.0",
+      "chunk_index": 8,
+      "source_uri": "https://www.kaggle.com/datasets/darkmatternet/open-source-supply-chain-risk-graph",
+      "source_record": {
+        "root_version_id": "PYPI|mlflow|3.15.1",
+        "from_node_index": "0",
+        "to_node_index": "74",
+        "requirement": "<1",
+        "from_version_id": "PYPI|mlflow|3.15.1",
+        "to_version_id": "PYPI|skops|0.14.0",
+        "nodes_csv_row": 0,
+        "edges_csv_row": 38095
+      }
+    },
+    {
+      "document_id": "deps-mlflow-3.15.1",
+      "doc_version": 1,
+      "source": "PyPI:mlflow@3.15.1",
+      "relation": "DEPENDS_ON",
+      "target": "PyPI:sqlalchemy@2.0.52",
+      "quote": "PyPI:mlflow@3.15.1 DEPENDS_ON PyPI:sqlalchemy@2.0.52",
+      "chunk_index": 9,
+      "source_uri": "https://www.kaggle.com/datasets/darkmatternet/open-source-supply-chain-risk-graph",
+      "source_record": {
+        "root_version_id": "PYPI|mlflow|3.15.1",
+        "from_node_index": "0",
+        "to_node_index": "76",
+        "requirement": "<3,>=1.4.0",
+        "from_version_id": "PYPI|mlflow|3.15.1",
+        "to_version_id": "PYPI|sqlalchemy|2.0.52",
+        "nodes_csv_row": 0,
+        "edges_csv_row": 38096
+      }
+    },
+    {
+      "document_id": "osv-ghsa-36p3-wjmg-h94x",
+      "doc_version": 1,
+      "source": "Maven:org.springframework:spring-beans@4.3.22.RELEASE",
+      "relation": "AFFECTS",
+      "target": "CVE-2022-22965",
+      "quote": "Maven:org.springframework:spring-beans@4.3.22.RELEASE is affected by CVE-2022-22965 (GHSA-36p3-wjmg-h94x)",
+      "chunk_index": 2,
+      "source_uri": "https://osv.dev/vulnerability/GHSA-36p3-wjmg-h94x",
+      "source_record": {
+        "ghsa_id": "GHSA-36p3-wjmg-h94x",
+        "aliases": [
+          "CVE-2022-22965"
+        ],
+        "modified": "2025-10-22T19:34:48.935927Z",
+        "package": "Maven:org.springframework:spring-beans@4.3.22.RELEASE",
+        "osv_package": {
+          "name": "org.springframework:spring-beans",
+          "ecosystem": "Maven",
+          "purl": "pkg:maven/org.springframework/spring-beans"
+        },
+        "ranges": [
+          {
+            "type": "ECOSYSTEM",
+            "events": [
+              {
+                "introduced": "0"
+              },
+              {
+                "fixed": "5.2.20.RELEASE"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "document_id": "osv-ghsa-36p3-wjmg-h94x",
+      "doc_version": 1,
+      "source": "Maven:org.springframework:spring-webmvc@4.3.22.RELEASE",
+      "relation": "AFFECTS",
+      "target": "CVE-2022-22965",
+      "quote": "Maven:org.springframework:spring-webmvc@4.3.22.RELEASE is affected by CVE-2022-22965 (GHSA-36p3-wjmg-h94x)",
+      "chunk_index": 3,
+      "source_uri": "https://osv.dev/vulnerability/GHSA-36p3-wjmg-h94x",
+      "source_record": {
+        "ghsa_id": "GHSA-36p3-wjmg-h94x",
+        "aliases": [
+          "CVE-2022-22965"
+        ],
+        "modified": "2025-10-22T19:34:48.935927Z",
+        "package": "Maven:org.springframework:spring-webmvc@4.3.22.RELEASE",
+        "osv_package": {
+          "name": "org.springframework:spring-webmvc",
+          "ecosystem": "Maven",
+          "purl": "pkg:maven/org.springframework/spring-webmvc"
+        },
+        "ranges": [
+          {
+            "type": "ECOSYSTEM",
+            "events": [
+              {
+                "introduced": "0"
+              },
+              {
+                "fixed": "5.2.20.RELEASE"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "document_id": "osv-ghsa-hh26-6xwr-ggv7",
+      "doc_version": 1,
+      "source": "Maven:org.springframework:spring-beans@4.3.22.RELEASE",
+      "relation": "AFFECTS",
+      "target": "CVE-2022-22970",
+      "quote": "Maven:org.springframework:spring-beans@4.3.22.RELEASE is affected by CVE-2022-22970 (GHSA-hh26-6xwr-ggv7)",
+      "chunk_index": 2,
+      "source_uri": "https://osv.dev/vulnerability/GHSA-hh26-6xwr-ggv7",
+      "source_record": {
+        "ghsa_id": "GHSA-hh26-6xwr-ggv7",
+        "aliases": [
+          "CVE-2022-22970"
+        ],
+        "modified": "2024-03-14T21:14:57.079098Z",
+        "package": "Maven:org.springframework:spring-beans@4.3.22.RELEASE",
+        "osv_package": {
+          "name": "org.springframework:spring-beans",
+          "ecosystem": "Maven",
+          "purl": "pkg:maven/org.springframework/spring-beans"
+        },
+        "ranges": [
+          {
+            "type": "ECOSYSTEM",
+            "events": [
+              {
+                "introduced": "0"
+              },
+              {
+                "fixed": "5.2.22.RELEASE"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "document_id": "osv-ghsa-gwrp-pvrq-jmwv",
+      "doc_version": 1,
+      "source": "Maven:commons-io:commons-io@2.6",
+      "relation": "AFFECTS",
+      "target": "CVE-2021-29425",
+      "quote": "Maven:commons-io:commons-io@2.6 is affected by CVE-2021-29425 (GHSA-gwrp-pvrq-jmwv)",
+      "chunk_index": 2,
+      "source_uri": "https://osv.dev/vulnerability/GHSA-gwrp-pvrq-jmwv",
+      "source_record": {
+        "ghsa_id": "GHSA-gwrp-pvrq-jmwv",
+        "aliases": [
+          "CVE-2021-29425"
+        ],
+        "modified": "2024-02-14T20:25:59Z",
+        "package": "Maven:commons-io:commons-io@2.6",
+        "osv_package": {
+          "name": "commons-io:commons-io",
+          "ecosystem": "Maven",
+          "purl": "pkg:maven/commons-io/commons-io"
+        },
+        "ranges": [
+          {
+            "type": "ECOSYSTEM",
+            "events": [
+              {
+                "introduced": "0"
+              },
+              {
+                "fixed": "2.7"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "document_id": "osv-ghsa-rgj7-g3m4-5g8c",
+      "doc_version": 1,
+      "source": "npm:sharp@0.35.3",
+      "relation": "AFFECTS",
+      "target": "CVE-2026-114112",
+      "quote": "npm:sharp@0.35.3 is affected by CVE-2026-114112 (GHSA-rgj7-g3m4-5g8c)",
+      "chunk_index": 2,
+      "source_uri": "https://osv.dev/vulnerability/GHSA-rgj7-g3m4-5g8c",
+      "source_record": {
+        "ghsa_id": "GHSA-rgj7-g3m4-5g8c",
+        "aliases": [
+          "CVE-2026-114112"
+        ],
+        "modified": "2026-10-21T10:57:29.264848152Z",
+        "package": "npm:sharp@0.35.3",
+        "osv_package": {
+          "name": "sharp",
+          "ecosystem": "npm",
+          "purl": "pkg:npm/sharp"
+        },
+        "ranges": [
+          {
+            "type": "SEMVER",
+            "events": [
+              {
+                "introduced": "0"
+              },
+              {
+                "fixed": "0.35.4"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "document_id": "osv-ghsa-wq5f-xc86-pv6w",
+      "doc_version": 1,
+      "source": "npm:sharp@0.35.3",
+      "relation": "AFFECTS",
+      "target": "CVE-2026-114111",
+      "quote": "npm:sharp@0.35.3 is affected by CVE-2026-114111 (GHSA-wq5f-xc86-pv6w)",
+      "chunk_index": 2,
+      "source_uri": "https://osv.dev/vulnerability/GHSA-wq5f-xc86-pv6w",
+      "source_record": {
+        "ghsa_id": "GHSA-wq5f-xc86-pv6w",
+        "aliases": [
+          "CVE-2026-114111"
+        ],
+        "modified": "2026-10-21T10:57:27.441638733Z",
+        "package": "npm:sharp@0.35.3",
+        "osv_package": {
+          "name": "sharp",
+          "ecosystem": "npm",
+          "purl": "pkg:npm/sharp"
+        },
+        "ranges": [
+          {
+            "type": "SEMVER",
+            "events": [
+              {
+                "introduced": "0"
+              },
+              {
+                "fixed": "0.35.5"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "document_id": "osv-ghsa-rfgr-cjwv-66j6",
+      "doc_version": 1,
+      "source": "npm:semver@7.8.5",
+      "relation": "AFFECTS",
+      "target": "CVE-2026-137201",
+      "quote": "npm:semver@7.8.5 is affected by CVE-2026-137201 (GHSA-rfgr-cjwv-66j6)",
+      "chunk_index": 2,
+      "source_uri": "https://osv.dev/vulnerability/GHSA-rfgr-cjwv-66j6",
+      "source_record": {
+        "ghsa_id": "GHSA-rfgr-cjwv-66j6",
+        "aliases": [
+          "CVE-2026-137201"
+        ],
+        "modified": "2026-12-15T21:30:07.545424294Z",
+        "package": "npm:semver@7.8.5",
+        "osv_package": {
+          "name": "semver",
+          "ecosystem": "npm",
+          "purl": "pkg:npm/semver"
+        },
+        "ranges": [
+          {
+            "type": "SEMVER",
+            "events": [
+              {
+                "introduced": "0"
+              },
+              {
+                "fixed": "5.7.3"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "document_id": "osv-ghsa-p9cj-vqc4-6qf6",
+      "doc_version": 1,
+      "source": "PyPI:transformers@5.15.0",
+      "relation": "AFFECTS",
+      "target": "CVE-2026-145808",
+      "quote": "PyPI:transformers@5.15.0 is affected by CVE-2026-145808 (GHSA-p9cj-vqc4-6qf6)",
+      "chunk_index": 2,
+      "source_uri": "https://osv.dev/vulnerability/GHSA-p9cj-vqc4-6qf6",
+      "source_record": {
+        "ghsa_id": "GHSA-p9cj-vqc4-6qf6",
+        "aliases": [
+          "CVE-2026-145808"
+        ],
+        "modified": "2026-12-22T00:30:07.196618590Z",
+        "package": "PyPI:transformers@5.15.0",
+        "osv_package": {
+          "name": "transformers",
+          "ecosystem": "PyPI",
+          "purl": "pkg:pypi/transformers"
+        },
+        "ranges": [
+          {
+            "type": "ECOSYSTEM",
+            "events": [
+              {
+                "introduced": "0"
+              },
+              {
+                "fixed": "5.25.0"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "document_id": "osv-ghsa-28fh-3wp4-rx6v",
+      "doc_version": 1,
+      "source": "PyPI:mlflow@3.15.1",
+      "relation": "AFFECTS",
+      "target": "CVE-2026-150441",
+      "quote": "PyPI:mlflow@3.15.1 is affected by CVE-2026-150441 (GHSA-28fh-3wp4-rx6v)",
+      "chunk_index": 2,
+      "source_uri": "https://osv.dev/vulnerability/GHSA-28fh-3wp4-rx6v",
+      "source_record": {
+        "ghsa_id": "GHSA-28fh-3wp4-rx6v",
+        "aliases": [
+          "BIT-mlflow-2026-150441",
+          "CVE-2026-150441"
+        ],
+        "modified": "2026-12-22T00:41:01.422040425Z",
+        "package": "PyPI:mlflow@3.15.1",
+        "osv_package": {
+          "name": "mlflow",
+          "ecosystem": "PyPI",
+          "purl": "pkg:pypi/mlflow"
+        },
+        "ranges": [
+          {
+            "type": "ECOSYSTEM",
+            "events": [
+              {
+                "introduced": "3.7.0"
+              },
+              {
+                "fixed": "3.18.0"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "document_id": "osv-ghsa-28fh-3wp4-rx6v",
+      "doc_version": 1,
+      "source": "PyPI:mlflow-skinny@3.15.1",
+      "relation": "AFFECTS",
+      "target": "CVE-2026-150441",
+      "quote": "PyPI:mlflow-skinny@3.15.1 is affected by CVE-2026-150441 (GHSA-28fh-3wp4-rx6v)",
+      "chunk_index": 3,
+      "source_uri": "https://osv.dev/vulnerability/GHSA-28fh-3wp4-rx6v",
+      "source_record": {
+        "ghsa_id": "GHSA-28fh-3wp4-rx6v",
+        "aliases": [
+          "BIT-mlflow-2026-150441",
+          "CVE-2026-150441"
+        ],
+        "modified": "2026-12-22T00:41:01.422040425Z",
+        "package": "PyPI:mlflow-skinny@3.15.1",
+        "osv_package": {
+          "name": "mlflow-skinny",
+          "ecosystem": "PyPI",
+          "purl": "pkg:pypi/mlflow-skinny"
+        },
+        "ranges": [
+          {
+            "type": "ECOSYSTEM",
+            "events": [
+              {
+                "introduced": "3.7.0"
+              },
+              {
+                "fixed": "3.18.0"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "document_id": "osv-ghsa-26p8-2jq9-3vq9",
+      "doc_version": 1,
+      "source": "PyPI:mlflow@3.15.1",
+      "relation": "AFFECTS",
+      "target": "CVE-2026-116692",
+      "quote": "PyPI:mlflow@3.15.1 is affected by CVE-2026-116692 (GHSA-26p8-2jq9-3vq9)",
+      "chunk_index": 2,
+      "source_uri": "https://osv.dev/vulnerability/GHSA-26p8-2jq9-3vq9",
+      "source_record": {
+        "ghsa_id": "GHSA-26p8-2jq9-3vq9",
+        "aliases": [
+          "BIT-mlflow-2026-116692",
+          "CVE-2026-116692"
+        ],
+        "modified": "2026-11-17T13:40:46.029574044Z",
+        "package": "PyPI:mlflow@3.15.1",
+        "osv_package": {
+          "name": "mlflow",
+          "ecosystem": "PyPI",
+          "purl": "pkg:pypi/mlflow"
+        },
+        "ranges": [
+          {
+            "type": "ECOSYSTEM",
+            "events": [
+              {
+                "introduced": "3.12.0rc0"
+              },
+              {
+                "fixed": "3.17.0"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "document_id": "kev-catalog-snapshots",
+      "doc_version": 1,
+      "source": "CVE-2021-26855",
+      "relation": "GOVERNED_BY",
+      "target": "CISA KEV Catalog",
+      "quote": "CVE-2021-26855 is listed in the CISA KEV catalog",
+      "chunk_index": 1,
+      "source_uri": "https://www.kaggle.com/datasets/thedevastator/cisa-known-vulnerabilities-and-exploits-catalogu",
+      "source_record": {
+        "cve_id": "CVE-2021-26855",
+        "member": "2022-07-04-enriched.csv",
+        "date_added": "2021-11-03",
+        "due_date": "2021-04-16",
+        "severity": "CRITICAL"
+      }
+    },
+    {
+      "document_id": "kev-catalog-snapshots",
+      "doc_version": 1,
+      "source": "CVE-2021-44228",
+      "relation": "GOVERNED_BY",
+      "target": "CISA KEV Catalog",
+      "quote": "CVE-2021-44228 is listed in the CISA KEV catalog",
+      "chunk_index": 2,
+      "source_uri": "https://www.kaggle.com/datasets/thedevastator/cisa-known-vulnerabilities-and-exploits-catalogu",
+      "source_record": {
+        "cve_id": "CVE-2021-44228",
+        "member": "2022-07-04-enriched.csv",
+        "date_added": "2021-12-10",
+        "due_date": "2021-12-24",
+        "severity": "CRITICAL"
+      }
+    },
+    {
+      "document_id": "kev-catalog-snapshots",
+      "doc_version": 1,
+      "source": "CVE-2022-22965",
+      "relation": "GOVERNED_BY",
+      "target": "CISA KEV Catalog",
+      "quote": "CVE-2022-22965 is listed in the CISA KEV catalog",
+      "chunk_index": 3,
+      "source_uri": "https://www.kaggle.com/datasets/thedevastator/cisa-known-vulnerabilities-and-exploits-catalogu",
+      "source_record": {
+        "cve_id": "CVE-2022-22965",
+        "member": "2022-07-04-enriched.csv",
+        "date_added": "2022-04-04",
+        "due_date": "2022-04-25",
+        "severity": "CRITICAL"
+      }
+    },
+    {
+      "document_id": "kev-catalog-snapshots",
+      "doc_version": 1,
+      "source": "CVE-2022-31460",
+      "relation": "GOVERNED_BY",
+      "target": "CISA KEV Catalog",
+      "quote": "CVE-2022-31460 is listed in the CISA KEV catalog",
+      "chunk_index": 4,
+      "source_uri": "https://www.kaggle.com/datasets/thedevastator/cisa-known-vulnerabilities-and-exploits-catalogu",
+      "source_record": {
+        "cve_id": "CVE-2022-31460",
+        "member": "2022-07-04-enriched.csv",
+        "date_added": "2022-06-08",
+        "due_date": "2022-06-22",
+        "severity": "HIGH"
+      }
+    },
+    {
+      "document_id": "kev-catalog-snapshots",
+      "doc_version": 2,
+      "source": "CVE-2021-26855",
+      "relation": "GOVERNED_BY",
+      "target": "CISA KEV Catalog",
+      "quote": "CVE-2021-26855 is listed in the CISA KEV catalog",
+      "chunk_index": 1,
+      "source_uri": "https://www.kaggle.com/datasets/kaitoland/cisa-known-exploited-vulnerabilities-kev",
+      "source_record": {
+        "cve_id": "CVE-2021-26855",
+        "member": "kev_vulnerabilities.csv",
+        "date_added": "2021-11-03",
+        "due_date": "2022-05-03",
+        "ransomware_use": "Known",
+        "snapshot_date": "2026-10-12"
+      }
+    },
+    {
+      "document_id": "kev-catalog-snapshots",
+      "doc_version": 2,
+      "source": "CVE-2021-44228",
+      "relation": "GOVERNED_BY",
+      "target": "CISA KEV Catalog",
+      "quote": "CVE-2021-44228 is listed in the CISA KEV catalog",
+      "chunk_index": 2,
+      "source_uri": "https://www.kaggle.com/datasets/kaitoland/cisa-known-exploited-vulnerabilities-kev",
+      "source_record": {
+        "cve_id": "CVE-2021-44228",
+        "member": "kev_vulnerabilities.csv",
+        "date_added": "2021-12-10",
+        "due_date": "2021-12-24",
+        "ransomware_use": "Known",
+        "snapshot_date": "2026-10-12"
+      }
+    },
+    {
+      "document_id": "kev-catalog-snapshots",
+      "doc_version": 2,
+      "source": "CVE-2022-22965",
+      "relation": "GOVERNED_BY",
+      "target": "CISA KEV Catalog",
+      "quote": "CVE-2022-22965 is listed in the CISA KEV catalog",
+      "chunk_index": 3,
+      "source_uri": "https://www.kaggle.com/datasets/kaitoland/cisa-known-exploited-vulnerabilities-kev",
+      "source_record": {
+        "cve_id": "CVE-2022-22965",
+        "member": "kev_vulnerabilities.csv",
+        "date_added": "2022-04-04",
+        "due_date": "2022-04-25",
+        "ransomware_use": "Unknown",
+        "snapshot_date": "2026-10-12"
+      }
+    },
+    {
+      "document_id": "kev-catalog-snapshots",
+      "doc_version": 2,
+      "source": "CVE-2024-3400",
+      "relation": "GOVERNED_BY",
+      "target": "CISA KEV Catalog",
+      "quote": "CVE-2024-3400 is listed in the CISA KEV catalog",
+      "chunk_index": 4,
+      "source_uri": "https://www.kaggle.com/datasets/kaitoland/cisa-known-exploited-vulnerabilities-kev",
+      "source_record": {
+        "cve_id": "CVE-2024-3400",
+        "member": "kev_vulnerabilities.csv",
+        "date_added": "2024-04-12",
+        "due_date": "2024-04-19",
+        "ransomware_use": "Known",
+        "snapshot_date": "2026-10-12"
+      }
+    },
+    {
+      "document_id": "kev-catalog-snapshots",
+      "doc_version": 2,
+      "source": "CVE-2023-34362",
+      "relation": "GOVERNED_BY",
+      "target": "CISA KEV Catalog",
+      "quote": "CVE-2023-34362 is listed in the CISA KEV catalog",
+      "chunk_index": 5,
+      "source_uri": "https://www.kaggle.com/datasets/kaitoland/cisa-known-exploited-vulnerabilities-kev",
+      "source_record": {
+        "cve_id": "CVE-2023-34362",
+        "member": "kev_vulnerabilities.csv",
+        "date_added": "2023-06-02",
+        "due_date": "2023-06-23",
+        "ransomware_use": "Known",
+        "snapshot_date": "2026-10-12"
+      }
+    }
+  ]
+}

@@ -8,8 +8,8 @@ import pytest
 from evals.config import EVAL_ROOT, SUPPORTED_SUITES, current_suite, suite_paths
 
 
-def test_supported_suites_include_acme_and_vault() -> None:
-    assert SUPPORTED_SUITES == ("acme", "vault")
+def test_supported_suites_include_acme_vault_and_supply_chain() -> None:
+    assert SUPPORTED_SUITES == ("acme", "vault", "supply_chain")
 
 
 def test_suite_paths_keep_acme_layout() -> None:
@@ -42,6 +42,28 @@ def test_suite_paths_are_scoped_for_vault() -> None:
     assert paths.benchmark_results_path == EVAL_ROOT / "results" / "vault_benchmark.json"
 
 
+def test_suite_paths_are_scoped_for_supply_chain() -> None:
+    paths = suite_paths("supply_chain")
+
+    assert paths.root == EVAL_ROOT / "suites" / "supply_chain"
+    assert paths.corpus_path == EVAL_ROOT / "suites" / "supply_chain" / "corpus.json"
+    assert paths.golden_path == EVAL_ROOT / "suites" / "supply_chain" / "golden_dataset.json"
+    assert paths.embedding_cache_path == (
+        EVAL_ROOT
+        / "suites"
+        / "supply_chain"
+        / "embeddings"
+        / "openrouter-text-embedding-3-small.json.gz"
+    )
+    assert paths.synthesis_recordings_path == (
+        EVAL_ROOT / "suites" / "supply_chain" / "recordings" / "synthesis.json"
+    )
+    assert paths.results_path == EVAL_ROOT / "results" / "supply_chain_ci.json"
+    assert paths.benchmark_results_path == (
+        EVAL_ROOT / "results" / "supply_chain_benchmark.json"
+    )
+
+
 def test_current_suite_defaults_to_acme(monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.delenv("EVAL_SUITE", raising=False)
 
@@ -66,7 +88,11 @@ def test_invalid_suite_fails_clearly(monkeypatch: pytest.MonkeyPatch) -> None:
 
 
 def test_paths_are_pathlib_instances() -> None:
-    for paths in (suite_paths("acme"), suite_paths("vault")):
+    for paths in (
+        suite_paths("acme"),
+        suite_paths("vault"),
+        suite_paths("supply_chain"),
+    ):
         assert all(
             isinstance(value, Path)
             for value in (

@@ -18,6 +18,7 @@ from src.agent.decision import DecisionContext, DecisionProvider, DecisionResult
 from src.agent.grounding import grounding_gaps
 from src.agent.llm import Claim, SynthesisProvider, SynthesisResult
 from src.config import Settings
+from src.ingestion.identity import unresolved_query_version_identities
 from src.retrieval.hybrid import HybridRetriever, _content_tokens
 from src.retrieval.models import EvidenceItem, HybridContext, LinkResult
 from src.telemetry.otel import query_attributes, record_llm_usage, span
@@ -306,6 +307,12 @@ class HybridAgent:
     def _after_retrieve(self, state: AgentState) -> str:
         context = state.get("context")
         if context is None or not context.items:
+            return "refuse"
+        linked = state.get("linked")
+        linked_names = (
+            [entity.canonical_name for entity in linked.entities] if linked is not None else []
+        )
+        if unresolved_query_version_identities(state["query"], linked_names):
             return "refuse"
         if context.max_vector_similarity >= self._settings.retrieval_min_similarity:
             return "synthesize"

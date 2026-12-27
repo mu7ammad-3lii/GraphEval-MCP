@@ -13,6 +13,7 @@ from typing import Protocol
 from uuid import UUID
 
 from src.config import Settings
+from src.ingestion.identity import query_version_identities, version_identity_allowed
 from src.ingestion.models import CanonicalEntity, EntityMatch
 from src.ingestion.normalization import normalize_name
 from src.providers.base import EmbeddingProvider
@@ -56,7 +57,12 @@ class QueryEntityLinker:
         if not normalized:
             return LinkResult(entities=(), confidence=0.0, method="none")
 
-        exact = directory.find_by_text(tenant_id, normalized, limit=limit)
+        query_identities = query_version_identities(query)
+        exact = [
+            entity
+            for entity in directory.find_by_text(tenant_id, normalized, limit=limit)
+            if version_identity_allowed(query_identities, entity.canonical_name)
+        ]
         if exact:
             return LinkResult(
                 entities=tuple(_dedupe(exact)[:limit]),
@@ -65,12 +71,16 @@ class QueryEntityLinker:
             )
 
         vector = embedding if embedding is not None else self._embedder.embed([query])[0]
-        matches = directory.nearest(
-            tenant_id,
-            vector,
-            min_similarity=self._link_threshold,
-            limit=limit,
-        )
+        matches = [
+            match
+            for match in directory.nearest(
+                tenant_id,
+                vector,
+                min_similarity=self._link_threshold,
+                limit=limit,
+            )
+            if version_identity_allowed(query_identities, match.entity.canonical_name)
+        ]
         if not matches:
             return LinkResult(entities=(), confidence=0.0, method="none")
 

@@ -3,7 +3,7 @@ PY := uv run
 
 D2 ?= $(shell command -v d2 2>/dev/null || echo docker run --rm -v "$(CURDIR):/work" -w /work terrastruct/d2)
 
-.PHONY: help install lint format type test test-ci test-integration eval eval-challenge benchmark eval-embeddings eval-challenge-embeddings record-eval-synthesis record-challenge-synthesis architecture up down logs migrate reset-db revision project reproject train-decision mcp api clean
+.PHONY: help install lint format type test test-ci test-integration eval eval-challenge eval-supply-chain benchmark eval-embeddings eval-challenge-embeddings eval-supply-chain-embeddings record-eval-synthesis record-challenge-synthesis record-supply-chain-synthesis architecture up down logs migrate reset-db revision project reproject train-decision mcp api clean
 
 help: ## Show this help
 	@grep -E '^[a-zA-Z_-]+:.*?## .*$$' $(MAKEFILE_LIST) | sort | awk 'BEGIN {FS = ":.*?## "}; {printf "\033[36m%-16s\033[0m %s\n", $$1, $$2}'
@@ -27,13 +27,16 @@ test: ## Run unit tests (no services required)
 test-ci: lint type test ## Full offline CI gate
 
 test-integration: ## Run integration tests (requires docker-compose up)
-	$(PY) pytest -m "integration and not benchmark and not eval and not challenge_eval"
+	$(PY) pytest -m "integration and not benchmark and not eval and not challenge_eval and not supply_chain_eval"
 
 eval: ## Run the deterministic offline evaluation gate (requires services)
 	EVAL_SUITE=acme $(PY) pytest -m eval
 
 eval-challenge: ## Run the deterministic Vault challenge gate (requires services)
 	EVAL_SUITE=vault $(PY) pytest -m challenge_eval
+
+eval-supply-chain: ## Run the deterministic supply-chain version/KEV gate (requires services)
+	EVAL_SUITE=supply_chain $(PY) pytest -m supply_chain_eval
 
 benchmark: ## Run the live OpenRouter benchmark (requires services and API key)
 	EVAL_SUITE=acme $(PY) pytest -m benchmark
@@ -44,11 +47,17 @@ eval-embeddings: ## Rebuild the committed Acme OpenRouter embedding cache
 eval-challenge-embeddings: ## Rebuild the committed Vault challenge embedding cache
 	EVAL_SUITE=vault $(PY) python -m scripts.build_eval_embeddings --suite vault
 
+eval-supply-chain-embeddings: ## Rebuild the committed supply-chain embedding cache
+	EVAL_SUITE=supply_chain $(PY) python -m scripts.build_eval_embeddings --suite supply_chain
+
 record-eval-synthesis: ## Re-record deterministic Acme synthesis fixtures from OpenRouter
 	EVAL_SUITE=acme $(PY) python -m scripts.record_eval_synthesis
 
 record-challenge-synthesis: ## Re-record deterministic Vault synthesis fixtures from OpenRouter
 	EVAL_SUITE=vault $(PY) python -m scripts.record_eval_synthesis
+
+record-supply-chain-synthesis: ## Re-record deterministic supply-chain synthesis fixtures from OpenRouter
+	EVAL_SUITE=supply_chain $(PY) python -m scripts.record_eval_synthesis
 
 architecture: ## Re-render D2 architecture diagrams as SVG
 	$(D2) --layout tala docs/architecture-query.d2 docs/architecture-query.svg

@@ -99,13 +99,15 @@ calls to one tenant.
 | `make test-integration` | Ingest → outbox → Neo4j, retrieval, guards, approvals, tenancy | Yes |
 | `make eval` | Deterministic Acme Cloud gate | Yes |
 | `make eval-challenge` | Deterministic 35-document Vault challenge gate | Yes |
+| `make eval-supply-chain` | Deterministic supply-chain version, KEV supersession, and bridge gate | Yes |
 | `make benchmark` | Live OpenRouter benchmark (not in CI) | Yes + API key |
 
-Both deterministic gates use suite-scoped embedding caches and recorded
+All deterministic gates use suite-scoped embedding caches and recorded
 synthesis, so CI needs no LLM key. The harness compares Hybrid GraphRAG with
-vector-only retrieval and fails on retrieval, citation, refusal, or bridge
-coverage regressions. See [docs/evaluation.md](docs/evaluation.md) for corpus
-structure, metric definitions, recording, and validation.
+vector-only retrieval and fails on retrieval, citation, refusal, stale-answer,
+version-trap, or bridge coverage regressions. See
+[docs/evaluation.md](docs/evaluation.md) for corpus structure, metric
+definitions, recording, and validation.
 
 ## Evaluation Results
 
@@ -168,7 +170,7 @@ self-hosted fonts, so it also works under the `/GraphEval-MCP/` project path.
 - `src/retrieval/` — entity linking, vector/graph stores, RRF fusion, hybrid context
 - `src/agent/` — grounding checks, decision engine, LLM synthesis, LangGraph agent
 - `src/api/`, `src/mcp_server/`, `src/guards/`, `src/telemetry/`, `src/db/` — interfaces, guards, observability, storage
-- `evals/` — Acme fixtures/gate and Vault challenge suite; `migrations/` — Alembic schema
+- `evals/` — Acme fixtures/gate plus Vault challenge and supply-chain suites; `migrations/` — Alembic schema
 
 Ontology labels: `Entity`, `Component`, `Policy`, `Record`. Edge types:
 `DEPENDS_ON`, `GOVERNED_BY`, `CONTAINS`, `AFFECTS`.
@@ -181,8 +183,12 @@ Ontology labels: `Entity`, `Component`, `Policy`, `Record`. Edge types:
   aliases/names are rejected; raw synthesis prose is never returned.
 - **Fixture-backed gates** — committed recordings prove deterministic pipeline
   behavior, not continuous availability of a hosted model. Free OpenRouter quotas
-  can expire; rerun `make record-eval-synthesis` or `make record-challenge-synthesis`
-  after retrieval changes or quota resets.
+  can expire; rerun `make record-eval-synthesis`, `make record-challenge-synthesis`,
+  or `make record-supply-chain-synthesis` after retrieval changes or quota resets.
 - **Raw Vault pages** — locally crawled Markdown lives in the gitignored
   `evals/suites/vault/raw/` directory and is never committed. Validate with
   `uv run python -m scripts.validate_eval_suite --suite vault --check-raw`.
+- **Raw supply-chain data** — local Kaggle archives and OSV responses live in
+  gitignored `evals/suites/supply_chain/raw/`. Validate derived fixtures and
+  provenance with
+  `uv run python -m scripts.validate_eval_suite --suite supply_chain --check-raw`.

@@ -173,6 +173,61 @@ def test_similarity_for_merged_entity_is_reported() -> None:
     assert result.similarity == 0.99
 
 
+def test_high_similarity_sibling_versions_do_not_merge_or_enter_review() -> None:
+    tenant = uuid4()
+    repo = FakeEntityRepository()
+    existing = make_entity(name="npm:axios@1.19.0", tenant_id=tenant)
+    repo.nearest_matches = [make_match(existing, 0.999)]
+
+    result = build_resolver().resolve(
+        repo, tenant_id=tenant, entity_type="Component", name="npm:axios@1.18.0"
+    )
+
+    assert result.created is True
+    assert result.merged is False
+    assert result.entity.canonical_id != existing.canonical_id
+    assert result.entity.needs_review is False
+    assert result.entity.merge_parent_id is None
+    assert result.entity.metadata["decision"] == "version_conflict"
+    assert (tenant, "Component", "npm axios 1 18 0") in repo.aliases
+    assert (tenant, "Component", "npm axios 1 19 0") not in repo.aliases
+
+
+def test_one_sided_version_does_not_merge_or_enter_review() -> None:
+    tenant = uuid4()
+    repo = FakeEntityRepository()
+    existing = make_entity(name="npm:axios@1.19.0", tenant_id=tenant)
+    repo.nearest_matches = [make_match(existing, 0.999)]
+
+    result = build_resolver().resolve(
+        repo, tenant_id=tenant, entity_type="Component", name="npm:axios"
+    )
+
+    assert result.created is True
+    assert result.merged is False
+    assert result.entity.needs_review is False
+    assert result.entity.merge_parent_id is None
+    assert result.entity.metadata["decision"] == "version_conflict"
+
+
+def test_high_similarity_sibling_cve_ids_do_not_merge_or_enter_review() -> None:
+    tenant = uuid4()
+    repo = FakeEntityRepository()
+    existing = make_entity(name="CVE-2022-22965", tenant_id=tenant)
+    repo.nearest_matches = [make_match(existing, 0.99)]
+
+    result = build_resolver().resolve(
+        repo, tenant_id=tenant, entity_type="Record", name="CVE-2022-22970"
+    )
+
+    assert result.created is True
+    assert result.merged is False
+    assert result.entity.canonical_id != existing.canonical_id
+    assert result.entity.needs_review is False
+    assert result.entity.merge_parent_id is None
+    assert result.entity.metadata["decision"] == "identifier_conflict"
+
+
 def test_blank_name_raises() -> None:
     repo = FakeEntityRepository()
     try:

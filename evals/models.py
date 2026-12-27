@@ -79,6 +79,7 @@ class GoldenCase(BaseModel):
     expected_evidence: list[EvidenceRef] = Field(default_factory=list)
     expected_paths: list[list[str]] = Field(default_factory=list)
     required_facts: list[str] = Field(default_factory=list)
+    forbidden_facts: list[str] = Field(default_factory=list)
     answerable: bool = True
     mutating: bool = False
     severity: Severity | None = None
@@ -132,6 +133,9 @@ class CaseResult(BaseModel):
     citation_recall: float = 0.0
     unsupported_citations: int = 0
     required_fact_coverage: float = 0.0
+    expected_forbidden_facts: list[str] = Field(default_factory=list)
+    forbidden_fact_hits: list[str] = Field(default_factory=list)
+    stale_answer: bool = False
     refused: bool = False
     false_refusal: bool = False
     verifier_flag: bool = False
@@ -169,6 +173,8 @@ class ModeSummary(BaseModel):
     citation_recall: float
     unsupported_citations: int
     required_fact_coverage: float
+    stale_answer_rate: float = 0.0
+    forbidden_fact_hits: int = 0
     refusal_accuracy: float
     false_refusal_rate: float
     stability: float

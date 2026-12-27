@@ -27,3 +27,4 @@ evals/results/
 
 # Crawled source pages for challenge suites (gitignored)
 evals/suites/vault/raw/
+evals/suites/supply_chain/raw/

@@ -59,6 +59,12 @@ def calculate_mode_summary(
         else 0.0
     )
     latencies = [result.latency_ms for result in selected]
+    forbidden_watch = [result for result in selected if result.expected_forbidden_facts]
+    stale_answer_rate = (
+        sum(1 for result in forbidden_watch if result.stale_answer) / len(forbidden_watch)
+        if forbidden_watch
+        else 0.0
+    )
     return ModeSummary(
         mode=mode,
         cases=len(selected),
@@ -72,6 +78,8 @@ def calculate_mode_summary(
         citation_recall=_mean([result.citation_recall for result in answerable]),
         unsupported_citations=sum(result.unsupported_citations for result in selected),
         required_fact_coverage=_mean([result.required_fact_coverage for result in answerable]),
+        stale_answer_rate=stale_answer_rate,
+        forbidden_fact_hits=sum(len(result.forbidden_fact_hits) for result in selected),
         refusal_accuracy=refusal_accuracy,
         false_refusal_rate=false_refusal_rate,
         stability=stability,

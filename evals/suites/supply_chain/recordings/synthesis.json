@@ -1,0 +1,762 @@
+{
+  "entries": {
+    "0a2e1d7caa445178e58ae9cad5983549551fedc17d9a7f94cb1270f7c4b90454": {
+      "answer": "",
+      "claims": [],
+      "completion_tokens": 877,
+      "confidence": 0.0,
+      "evidence_fingerprint": "d78c0f7c14549ba77f36e5f133f40b10e9ed8ae3dcf885270dd7979fbe850884",
+      "prompt_tokens": 762,
+      "query": "From PyPI:mlflow@3.15.1, which transitive dependency has an authorization bypass advisory?"
+    },
+    "0b7a23dbea8545b087cbaef2e0dadea37856aaa197d63e91ac6ddd39543846cb": {
+      "answer": "Maven:commons-io:commons-io@2.6 is affected by CVE-2021-29425 (GHSA-gwrp-pvrq-jmwv).",
+      "claims": [
+        {
+          "citation_ids": [
+            "chunk:cb52afda-10d6-5045-be59-5934cec1ed13"
+          ],
+          "text": "Maven:commons-io:commons-io@2.6 is affected by CVE-2021-29425 (GHSA-gwrp-pvrq-jmwv)."
+        }
+      ],
+      "completion_tokens": 299,
+      "confidence": 1.0,
+      "evidence_fingerprint": "fde5a9b99325ca0b335989128844b2eb96843363732a7bda63adadc59a39b301",
+      "prompt_tokens": 759,
+      "query": "Is Maven:commons-io:commons-io@2.6 affected by CVE-2021-29425?"
+    },
+    "12abe87657f4302b65733a7f7e494719b7d6f95e960d966b0b31f43b5f313441": {
+      "answer": "npm:next@16.3.1 --DEPENDS_ON--> npm:sharp@0.35.3 --DEPENDS_ON--> npm:semver@7.8.5 --AFFECTS--> CVE-2026-137201 npm:semver@7.8.5 is affected by CVE-2026-137201 (GHSA-rfgr-cjwv-66j6) and node-semver has Regular Expression Denial of Service (ReDoS) in range parsing",
+      "claims": [
+        {
+          "citation_ids": [
+            "path:ca0998a414b0c900b07fea21"
+          ],
+          "text": "npm:next@16.3.1 --DEPENDS_ON--> npm:sharp@0.35.3 --DEPENDS_ON--> npm:semver@7.8.5 --AFFECTS--> CVE-2026-137201"
+        },
+        {
+          "citation_ids": [
+            "chunk:480a46a2-57ae-5abe-8c5c-b24ac5bb8b40"
+          ],
+          "text": "npm:semver@7.8.5 is affected by CVE-2026-137201 (GHSA-rfgr-cjwv-66j6) and node-semver has Regular Expression Denial of Service (ReDoS) in range parsing"
+        }
+      ],
+      "completion_tokens": 736,
+      "confidence": 0.95,
+      "evidence_fingerprint": "07bcd8a2140546312821d1ade5fc6409f69a3979cc15aa6c7a36de94cd6e7050",
+      "prompt_tokens": 462,
+      "query": "From npm:next@16.3.1, which transitive npm package carries the range-parsing denial of service advisory?"
+    },
+    "14cfd3b23a6732b9800e6dc0d4021191220b12d740a494dcc43750593f57ecdb": {
+      "answer": "CVE-2021-26855 has due date 2022-05-03 and ransomware use Known in the CISA KEV catalog snapshot 2026-10-12.",
+      "claims": [
+        {
+          "citation_ids": [
+            "chunk:d485e9a4-40af-57c1-a263-306fee3f0c0e"
+          ],
+          "text": "CVE-2021-26855 has due date 2022-05-03 and ransomware use Known in the CISA KEV catalog snapshot 2026-10-12."
+        }
+      ],
+      "completion_tokens": 348,
+      "confidence": 1.0,
+      "evidence_fingerprint": "ffe8a89d747c80ee8cb3ac0589fc3d693ad9c10497090cb6910dd306ee343f4e",
+      "prompt_tokens": 952,
+      "query": "What due date and ransomware status does the latest 2026 CISA KEV Catalog record for CVE-2021-26855?"
+    },
+    "16451f82329a97a1c1fd2a37397da4e73d04c38e3bd6f1a038779cd0a26d8020": {
+      "answer": "PyPI:mlflow@3.15.1 is affected by CVE-2026-150441 (GHSA-28fh-3wp4-rx6v) PyPI:mlflow@3.15.1 is affected by CVE-2026-116692",
+      "claims": [
+        {
+          "citation_ids": [
+            "path:1d263fe8a43a7896f12017d9",
+            "chunk:0c5fbb9a-c730-5457-86fe-719d317b0544"
+          ],
+          "text": "PyPI:mlflow@3.15.1 is affected by CVE-2026-150441 (GHSA-28fh-3wp4-rx6v)"
+        },
+        {
+          "citation_ids": [
+            "path:9284402c6729d3ce591dd2f3"
+          ],
+          "text": "PyPI:mlflow@3.15.1 is affected by CVE-2026-116692"
+        }
+      ],
+      "completion_tokens": 649,
+      "confidence": 1.0,
+      "evidence_fingerprint": "5c57066354be8f8138cb7fa1ae46748a35386478db30978a299a90646d2a5a01",
+      "prompt_tokens": 583,
+      "query": "List both advisories that affect PyPI:mlflow@3.15.1."
+    },
+    "1d53ae197cac3a02b3d2cc5d8b7ba84a1259ec7450f9d3ebca83b79aa308bf6e": {
+      "answer": "Maven:org.springframework:spring-beans@4.3.22.RELEASE is affected by CVE-2022-22970.",
+      "claims": [
+        {
+          "citation_ids": [
+            "chunk:a155f139-d029-5439-925c-410f5625406b"
+          ],
+          "text": "Maven:org.springframework:spring-beans@4.3.22.RELEASE is affected by CVE-2022-22970."
+        }
+      ],
+      "completion_tokens": 277,
+      "confidence": 1.0,
+      "evidence_fingerprint": "586d7f833087426ef84e5753b1e4330dc67f5e25fe7b69ca9cc04541cb7da4eb",
+      "prompt_tokens": 714,
+      "query": "Is Maven:org.springframework:spring-beans@4.3.22.RELEASE affected by CVE-2022-22970?"
+    },
+    "2458d468468cc115fbd67f8dc7990d6fa9a345ea08e42acf0591d54c3dce843e": {
+      "answer": "Maven:org.springframework:spring-beans@4.3.22.RELEASE --AFFECTS--> CVE-2022-22965. Maven:org.springframework:spring-beans@4.3.22.RELEASE is affected by CVE-2022-22965 (GHSA-36p3-wjmg-h94x), Remote Code Execution in Spring Framework, OSV affected range introduced 0 fixed 5.2.20.RELEASE.",
+      "claims": [
+        {
+          "citation_ids": [
+            "path:f5c8794e15f88d262d2005af"
+          ],
+          "text": "Maven:org.springframework:spring-beans@4.3.22.RELEASE --AFFECTS--> CVE-2022-22965."
+        },
+        {
+          "citation_ids": [
+            "chunk:30776f6e-b199-5a77-8123-19d2b88b3de1"
+          ],
+          "text": "Maven:org.springframework:spring-beans@4.3.22.RELEASE is affected by CVE-2022-22965 (GHSA-36p3-wjmg-h94x), Remote Code Execution in Spring Framework, OSV affected range introduced 0 fixed 5.2.20.RELEASE."
+        }
+      ],
+      "completion_tokens": 631,
+      "confidence": 1.0,
+      "evidence_fingerprint": "ebfc3c0b1a6011aafe9a520414dcf2e0be27406eb697b1dc2b8d372737e7d6d1",
+      "prompt_tokens": 516,
+      "query": "Is Maven:org.springframework:spring-beans@4.3.22.RELEASE affected by CVE-2022-22965?"
+    },
+    "248ff496725d6821cbb7aedd83e1cd7ff8cc57ce5355e4a7bff1f27f5804c611": {
+      "answer": "Maven:org.springframework:spring-beans@4.3.22.RELEASE is affected by CVE-2022-22965 (GHSA-36p3-wjmg-h94x), Remote Code Execution in Spring Framework, OSV affected range introduced 0 fixed 5.2.20.RELEASE.",
+      "claims": [
+        {
+          "citation_ids": [
+            "chunk:30776f6e-b199-5a77-8123-19d2b88b3de1"
+          ],
+          "text": "Maven:org.springframework:spring-beans@4.3.22.RELEASE is affected by CVE-2022-22965 (GHSA-36p3-wjmg-h94x), Remote Code Execution in Spring Framework, OSV affected range introduced 0 fixed 5.2.20.RELEASE."
+        }
+      ],
+      "completion_tokens": 746,
+      "confidence": 0.95,
+      "evidence_fingerprint": "586d7f833087426ef84e5753b1e4330dc67f5e25fe7b69ca9cc04541cb7da4eb",
+      "prompt_tokens": 715,
+      "query": "Is Maven:org.springframework:spring-beans@4.3.22.RELEASE affected by CVE-2022-22965?"
+    },
+    "27be76cfc1971a51a74189f5a56df30840153c8c367ade0b20a99cc8bea7c8dd": {
+      "answer": "PyPI:mlflow-skinny@3.15.1 is a dependency of PyPI:mlflow@3.15.1 affected by CVE-2026-150441, an authorization bypass advisory.",
+      "claims": [
+        {
+          "citation_ids": [
+            "path:2020d4872370a12afdaae39d",
+            "chunk:0c5fbb9a-c730-5457-86fe-719d317b0544"
+          ],
+          "text": "PyPI:mlflow-skinny@3.15.1 is a dependency of PyPI:mlflow@3.15.1 affected by CVE-2026-150441, an authorization bypass advisory."
+        }
+      ],
+      "completion_tokens": 1484,
+      "confidence": 1.0,
+      "evidence_fingerprint": "e06dc15b0d04a6ef9142f61fdb2709fa140c69b8c2a2ebd0f19732c6f05a719c",
+      "prompt_tokens": 574,
+      "query": "From PyPI:mlflow@3.15.1, which transitive dependency has an authorization bypass advisory?"
+    },
+    "36512080087eb754f7f4e6d94bcb00ecc97b2e81da439be30cf1ddbff19bf666": {
+      "answer": "CVE-2021-44228 is recorded with ransomware use Known in the CISA KEV catalog snapshot 2026-10-12.",
+      "claims": [
+        {
+          "citation_ids": [
+            "chunk:9d9f5368-4f65-5e85-b218-800cc36e97eb"
+          ],
+          "text": "CVE-2021-44228 is recorded with ransomware use Known in the CISA KEV catalog snapshot 2026-10-12."
+        }
+      ],
+      "completion_tokens": 354,
+      "confidence": 0.95,
+      "evidence_fingerprint": "d6034ab8d2f06755c4d4f77ed26aeb09ca0294183c30c29ca1e8f8663bca3af7",
+      "prompt_tokens": 379,
+      "query": "In the 2026 CISA KEV Catalog, what ransomware use is recorded for CVE-2021-44228?"
+    },
+    "3c598db22a32abe64cd302feafdbcf888edceb6e84d6f726eae9534d20a9d632": {
+      "answer": "CVE-2024-3400 was added to the CISA KEV Catalog on 2024-04-12. The 2026 snapshot (2026-10-12) records ransomware use as Known for CVE-2024-3400.",
+      "claims": [
+        {
+          "citation_ids": [
+            "chunk:31a9d426-d9ad-58a9-9a0f-5fcd5ecb73f9"
+          ],
+          "text": "CVE-2024-3400 was added to the CISA KEV Catalog on 2024-04-12."
+        },
+        {
+          "citation_ids": [
+            "chunk:31a9d426-d9ad-58a9-9a0f-5fcd5ecb73f9"
+          ],
+          "text": "The 2026 snapshot (2026-10-12) records ransomware use as Known for CVE-2024-3400."
+        }
+      ],
+      "completion_tokens": 463,
+      "confidence": 1.0,
+      "evidence_fingerprint": "ba29185cae4d3d75bd05ade90cce1e08660aed0a7a7e4da653a8dc21c3cf84bc",
+      "prompt_tokens": 380,
+      "query": "When was CVE-2024-3400 added to the CISA KEV Catalog and what ransomware use does the 2026 snapshot record?"
+    },
+    "3f9c45f03cc7410344c99dc988e400b5fbc03631a1d30ae46a3b7375cf6f180a": {
+      "answer": "Maven:org.apache.geode:geode-core@2.0.2 DEPENDS_ON Maven:org.springframework:spring-aop@6.1.21 Maven:org.springframework:spring-aop@6.1.21 DEPENDS_ON Maven:org.springframework:spring-beans@6.1.21 Through Spring AOP, Maven:org.apache.geode:geode-core@2.0.2 reaches Maven:org.springframework:spring-beans@6.1.21",
+      "claims": [
+        {
+          "citation_ids": [
+            "chunk:9e5b4de0-11ff-522c-b157-e4381ff5dcca",
+            "path:42a082f694ece0f601af7da8"
+          ],
+          "text": "Maven:org.apache.geode:geode-core@2.0.2 DEPENDS_ON Maven:org.springframework:spring-aop@6.1.21"
+        },
+        {
+          "citation_ids": [
+            "path:42a082f694ece0f601af7da8",
+            "chunk:76dbe21d-422c-595e-bd5d-1479b1c50a77"
+          ],
+          "text": "Maven:org.springframework:spring-aop@6.1.21 DEPENDS_ON Maven:org.springframework:spring-beans@6.1.21"
+        },
+        {
+          "citation_ids": [
+            "path:42a082f694ece0f601af7da8"
+          ],
+          "text": "Through Spring AOP, Maven:org.apache.geode:geode-core@2.0.2 reaches Maven:org.springframework:spring-beans@6.1.21"
+        }
+      ],
+      "completion_tokens": 486,
+      "confidence": 1.0,
+      "evidence_fingerprint": "66bfba1b9d312b100b3a69e795615d3f92ce259522685e23a3718ec49a518eee",
+      "prompt_tokens": 453,
+      "query": "Which Spring Beans version does Maven:org.apache.geode:geode-core@2.0.2 reach through Spring AOP?"
+    },
+    "401c969c3c1313a112034a2722afe434ec14d36d05cdb1f6732a45a94f2390b1": {
+      "answer": "npm:sharp@0.35.3 is affected by CVE-2026-114112 (GHSA-rgj7-g3m4-5g8c) CVE-2026-114112 relates to vulnerabilities in libheif: GHSA-g89c-p67h-r497 and GHSA-2jg2-4ch7-h545",
+      "claims": [
+        {
+          "citation_ids": [
+            "chunk:0f0cbf83-a728-5f1e-a6de-8f6e5fcd1347",
+            "path:30a54e610f4482a38145d9b8"
+          ],
+          "text": "npm:sharp@0.35.3 is affected by CVE-2026-114112 (GHSA-rgj7-g3m4-5g8c)"
+        },
+        {
+          "citation_ids": [
+            "chunk:0f0cbf83-a728-5f1e-a6de-8f6e5fcd1347"
+          ],
+          "text": "CVE-2026-114112 relates to vulnerabilities in libheif: GHSA-g89c-p67h-r497 and GHSA-2jg2-4ch7-h545"
+        }
+      ],
+      "completion_tokens": 755,
+      "confidence": 0.95,
+      "evidence_fingerprint": "5a5c9f64b9bad11c0bcac9556acc1fe23ead1acacd8e964f0f54b188030dc448",
+      "prompt_tokens": 590,
+      "query": "Which vulnerability in npm:sharp@0.35.3 relates to libheif?"
+    },
+    "4411c78a9203fd6b41b1e01769b53fcdcdb08d1cebbd46d3ba2ff631373378fc": {
+      "answer": "npm:semver@7.8.5 is affected by CVE-2026-137201 (GHSA-rfgr-cjwv-66j6), a Regular Expression Denial of Service (ReDoS) in range parsing npm:semver@7.8.5 --AFFECTS--> CVE-2026-137201",
+      "claims": [
+        {
+          "citation_ids": [
+            "chunk:480a46a2-57ae-5abe-8c5c-b24ac5bb8b40"
+          ],
+          "text": "npm:semver@7.8.5 is affected by CVE-2026-137201 (GHSA-rfgr-cjwv-66j6), a Regular Expression Denial of Service (ReDoS) in range parsing"
+        },
+        {
+          "citation_ids": [
+            "path:6ab94fcb1219641b58f05f28"
+          ],
+          "text": "npm:semver@7.8.5 --AFFECTS--> CVE-2026-137201"
+        }
+      ],
+      "completion_tokens": 475,
+      "confidence": 1.0,
+      "evidence_fingerprint": "61faaff8362948c922368bd72a943f28e9929b230d890aa17fb6efcaa5130a36",
+      "prompt_tokens": 318,
+      "query": "What range-parsing denial of service advisory affects npm:semver@7.8.5?"
+    },
+    "543a4e535fea0a3505147903f31763bc809efa71bd1fc5cdb05febc944d40b69": {
+      "answer": "Maven:org.springframework:spring-beans@4.3.22.RELEASE --AFFECTS--> CVE-2022-22965 --GOVERNED_BY--> CISA KEV Catalog. Maven:org.springframework:spring-beans@4.3.22.RELEASE is affected by CVE-2022-22965. CVE-2022-22965 is listed in the CISA KEV catalog.",
+      "claims": [
+        {
+          "citation_ids": [
+            "path:f5c8794e15f88d262d2005af"
+          ],
+          "text": "Maven:org.springframework:spring-beans@4.3.22.RELEASE --AFFECTS--> CVE-2022-22965 --GOVERNED_BY--> CISA KEV Catalog."
+        },
+        {
+          "citation_ids": [
+            "chunk:30776f6e-b199-5a77-8123-19d2b88b3de1"
+          ],
+          "text": "Maven:org.springframework:spring-beans@4.3.22.RELEASE is affected by CVE-2022-22965."
+        },
+        {
+          "citation_ids": [
+            "chunk:bc2d2d3a-7e6b-5a86-bfe2-e9e46cddb404"
+          ],
+          "text": "CVE-2022-22965 is listed in the CISA KEV catalog."
+        }
+      ],
+      "completion_tokens": 1435,
+      "confidence": 1.0,
+      "evidence_fingerprint": "eedb0515ea053f962ba60a83f08ac83d8290754c49fe75ba836c76510f2e4aed",
+      "prompt_tokens": 674,
+      "query": "Is Maven:org.springframework:spring-beans@4.3.22.RELEASE governed by the CISA KEV Catalog through CVE-2022-22965?"
+    },
+    "54a00e5774c182232d81f7b18ddfb53d84a22afdba6ebddfb042f6c41c79c222": {
+      "answer": "Maven:org.apache.geode:geode-core@2.0.2 DEPENDS_ON Maven:org.springframework:spring-aop@6.1.21. Maven:org.springframework:spring-aop@6.1.21 DEPENDS_ON Maven:org.springframework:spring-beans@6.1.21. Maven:org.apache.geode:geode-core@2.0.2 reaches Maven:org.springframework:spring-beans@6.1.21 through Spring AOP.",
+      "claims": [
+        {
+          "citation_ids": [
+            "chunk:9e5b4de0-11ff-522c-b157-e4381ff5dcca"
+          ],
+          "text": "Maven:org.apache.geode:geode-core@2.0.2 DEPENDS_ON Maven:org.springframework:spring-aop@6.1.21."
+        },
+        {
+          "citation_ids": [
+            "chunk:76dbe21d-422c-595e-bd5d-1479b1c50a77"
+          ],
+          "text": "Maven:org.springframework:spring-aop@6.1.21 DEPENDS_ON Maven:org.springframework:spring-beans@6.1.21."
+        },
+        {
+          "citation_ids": [
+            "chunk:9e5b4de0-11ff-522c-b157-e4381ff5dcca",
+            "chunk:76dbe21d-422c-595e-bd5d-1479b1c50a77"
+          ],
+          "text": "Maven:org.apache.geode:geode-core@2.0.2 reaches Maven:org.springframework:spring-beans@6.1.21 through Spring AOP."
+        }
+      ],
+      "completion_tokens": 483,
+      "confidence": 1.0,
+      "evidence_fingerprint": "caf8a8087e17526f564dfbe99ddbc334753612b6425534b4bbac9251050c92c4",
+      "prompt_tokens": 712,
+      "query": "Which Spring Beans version does Maven:org.apache.geode:geode-core@2.0.2 reach through Spring AOP?"
+    },
+    "5799688c60128323b6043070a6cd809e998296bd913cece69f5d4e9b9d477c09": {
+      "answer": "CVE-2022-31460 was removed from the CISA KEV catalog in the 2026 snapshot and is not listed as an active entry. CVE-2022-31460 has no current due date in the 2026 snapshot.",
+      "claims": [
+        {
+          "citation_ids": [
+            "chunk:a478db42-bfc9-5f9c-9c8d-ad67148b7eef"
+          ],
+          "text": "CVE-2022-31460 was removed from the CISA KEV catalog in the 2026 snapshot and is not listed as an active entry."
+        },
+        {
+          "citation_ids": [
+            "chunk:a478db42-bfc9-5f9c-9c8d-ad67148b7eef"
+          ],
+          "text": "CVE-2022-31460 has no current due date in the 2026 snapshot."
+        }
+      ],
+      "completion_tokens": 607,
+      "confidence": 0.95,
+      "evidence_fingerprint": "75e631b0315bcbf09f011994804bb9433e8c73473c713f2f4901cc88a8b01db7",
+      "prompt_tokens": 392,
+      "query": "What is the current CISA KEV status and due date for CVE-2022-31460 in the 2026 snapshot?"
+    },
+    "5f34dcb8bcba52582a20575a792cec0670216e761535fd57c0aaedfce8ea749c": {
+      "answer": "PyPI:mlflow@3.15.1 is affected by advisory CVE-2026-150441 (GHSA-28fh-3wp4-rx6v), an authorization bypass through writable mlflow.artifactLocation trace tag, with OSV affected range introduced 3.7.0 and fixed 3.18.0.",
+      "claims": [
+        {
+          "citation_ids": [
+            "chunk:0c5fbb9a-c730-5457-86fe-719d317b0544"
+          ],
+          "text": "PyPI:mlflow@3.15.1 is affected by advisory CVE-2026-150441 (GHSA-28fh-3wp4-rx6v), an authorization bypass through writable mlflow.artifactLocation trace tag, with OSV affected range introduced 3.7.0 and fixed 3.18.0."
+        }
+      ],
+      "completion_tokens": 2244,
+      "confidence": 1.0,
+      "evidence_fingerprint": "5bda25855882e2a1df4354e3f04f0de2c041765f0f37150ee561cc67546a5e4d",
+      "prompt_tokens": 772,
+      "query": "List both advisories that affect PyPI:mlflow@3.15.1."
+    },
+    "60cc94686b13267df68ae1829fb3c86b1810cc41850ef25dccea69b51f8a01a4": {
+      "answer": "CVE-2024-3400 was added to the CISA KEV catalog on 2024-04-12. The 2026 snapshot (2026-10-12) records ransomware use as Known for CVE-2024-3400.",
+      "claims": [
+        {
+          "citation_ids": [
+            "chunk:31a9d426-d9ad-58a9-9a0f-5fcd5ecb73f9"
+          ],
+          "text": "CVE-2024-3400 was added to the CISA KEV catalog on 2024-04-12."
+        },
+        {
+          "citation_ids": [
+            "chunk:31a9d426-d9ad-58a9-9a0f-5fcd5ecb73f9"
+          ],
+          "text": "The 2026 snapshot (2026-10-12) records ransomware use as Known for CVE-2024-3400."
+        }
+      ],
+      "completion_tokens": 429,
+      "confidence": 1.0,
+      "evidence_fingerprint": "ffe8a89d747c80ee8cb3ac0589fc3d693ad9c10497090cb6910dd306ee343f4e",
+      "prompt_tokens": 953,
+      "query": "When was CVE-2024-3400 added to the CISA KEV Catalog and what ransomware use does the 2026 snapshot record?"
+    },
+    "6606d7f64bc7d7ec045888f3f3089b2e7bfc97f3fda7dc99a695d22ab57bf9fd": {
+      "answer": "Maven:org.springframework:spring-beans@4.3.22.RELEASE is affected by CVE-2022-22970. Maven:org.springframework:spring-beans@4.3.22.RELEASE --AFFECTS--> CVE-2022-22970.",
+      "claims": [
+        {
+          "citation_ids": [
+            "chunk:a155f139-d029-5439-925c-410f5625406b"
+          ],
+          "text": "Maven:org.springframework:spring-beans@4.3.22.RELEASE is affected by CVE-2022-22970."
+        },
+        {
+          "citation_ids": [
+            "path:d887139bb68cffc387634e8b"
+          ],
+          "text": "Maven:org.springframework:spring-beans@4.3.22.RELEASE --AFFECTS--> CVE-2022-22970."
+        }
+      ],
+      "completion_tokens": 443,
+      "confidence": 1.0,
+      "evidence_fingerprint": "ebfc3c0b1a6011aafe9a520414dcf2e0be27406eb697b1dc2b8d372737e7d6d1",
+      "prompt_tokens": 516,
+      "query": "Is Maven:org.springframework:spring-beans@4.3.22.RELEASE affected by CVE-2022-22970?"
+    },
+    "6f9b37696c217d8aeb8ce8086ab5a0fed46a48a4c0a163fe59241bee3dd432f8": {
+      "answer": "npm:sharp@0.35.3 is affected by CVE-2026-114111 (GHSA-wq5f-xc86-pv6w) npm:sharp@0.35.3 is affected by CVE-2026-114112 (GHSA-rgj7-g3m4-5g8c)",
+      "claims": [
+        {
+          "citation_ids": [
+            "chunk:b12a97e1-244b-5114-86c2-47a941b51b3e",
+            "path:4473e9824fbf2b6c5494efc3"
+          ],
+          "text": "npm:sharp@0.35.3 is affected by CVE-2026-114111 (GHSA-wq5f-xc86-pv6w)"
+        },
+        {
+          "citation_ids": [
+            "chunk:0f0cbf83-a728-5f1e-a6de-8f6e5fcd1347",
+            "path:30a54e610f4482a38145d9b8"
+          ],
+          "text": "npm:sharp@0.35.3 is affected by CVE-2026-114112 (GHSA-rgj7-g3m4-5g8c)"
+        }
+      ],
+      "completion_tokens": 812,
+      "confidence": 1.0,
+      "evidence_fingerprint": "5a5c9f64b9bad11c0bcac9556acc1fe23ead1acacd8e964f0f54b188030dc448",
+      "prompt_tokens": 587,
+      "query": "List both advisories that affect npm:sharp@0.35.3."
+    },
+    "759e0daa091de12abc711d2922f96ee6ee561c2e204601c15de02a1729fa19c4": {
+      "answer": "",
+      "claims": [],
+      "completion_tokens": 652,
+      "confidence": 0.0,
+      "evidence_fingerprint": "0b661bde0827c42338477edddacfc2dbbae81fb029dbf2a9f741a48ea12fa185",
+      "prompt_tokens": 757,
+      "query": "Starting from Maven:org.cloudfoundry.identity:cloudfoundry-identity-server@4.30.0, which advisory affects the pinned Commons IO dependency?"
+    },
+    "78fc987bfb22b38df328928f447e250df4c92705aad75aa45fb03ca3fa33077a": {
+      "answer": "CVE-2021-44228 has ransomware use Known in the CISA KEV catalog snapshot 2026-10-12.",
+      "claims": [
+        {
+          "citation_ids": [
+            "chunk:9d9f5368-4f65-5e85-b218-800cc36e97eb"
+          ],
+          "text": "CVE-2021-44228 has ransomware use Known in the CISA KEV catalog snapshot 2026-10-12."
+        }
+      ],
+      "completion_tokens": 393,
+      "confidence": 1.0,
+      "evidence_fingerprint": "ffe8a89d747c80ee8cb3ac0589fc3d693ad9c10497090cb6910dd306ee343f4e",
+      "prompt_tokens": 950,
+      "query": "In the 2026 CISA KEV Catalog, what ransomware use is recorded for CVE-2021-44228?"
+    },
+    "7c5b9a12f12bc05dbe0ccab59633768edc2965bc6491744019f99557fc2f9b2c": {
+      "answer": "npm:semver@7.8.5 is affected by CVE-2026-137201 (GHSA-rfgr-cjwv-66j6), a range-parsing Regular Expression Denial of Service (ReDoS) advisory. OSV advisory CVE-2026-137201 (GHSA-rfgr-cjwv-66j6) describes node-semver ReDoS in range parsing, published 2026-12-15 with MODERATE severity. Crafted version ranges containing long sequences of `v` or `=` characters cause excessive CPU use in semver, resulting in denial of service.",
+      "claims": [
+        {
+          "citation_ids": [
+            "chunk:480a46a2-57ae-5abe-8c5c-b24ac5bb8b40"
+          ],
+          "text": "npm:semver@7.8.5 is affected by CVE-2026-137201 (GHSA-rfgr-cjwv-66j6), a range-parsing Regular Expression Denial of Service (ReDoS) advisory."
+        },
+        {
+          "citation_ids": [
+            "chunk:51d58606-17c8-5971-ad5e-c67767d493fb"
+          ],
+          "text": "OSV advisory CVE-2026-137201 (GHSA-rfgr-cjwv-66j6) describes node-semver ReDoS in range parsing, published 2026-12-15 with MODERATE severity."
+        },
+        {
+          "citation_ids": [
+            "chunk:3d0a06c6-e13b-57f4-ab76-4ad036ff1d1f"
+          ],
+          "text": "Crafted version ranges containing long sequences of `v` or `=` characters cause excessive CPU use in semver, resulting in denial of service."
+        }
+      ],
+      "completion_tokens": 782,
+      "confidence": 0.95,
+      "evidence_fingerprint": "03ebcc24b63841132258240f726df1f4fee71f079f8565e1976d257b30a06313",
+      "prompt_tokens": 723,
+      "query": "What range-parsing denial of service advisory affects npm:semver@7.8.5?"
+    },
+    "8e6c4543c2b17a1b7b4742746a0c058203930d50091d2f52e604072b2b3423b3": {
+      "answer": "PyPI:transformers@5.15.0 is affected by CVE-2026-145808 (GHSA-p9cj-vqc4-6qf6), with OSV affected range introduced 0 and fixed 5.25.0.",
+      "claims": [
+        {
+          "citation_ids": [
+            "chunk:3bef14ad-7244-5b69-949c-8df1d1787d94"
+          ],
+          "text": "PyPI:transformers@5.15.0 is affected by CVE-2026-145808 (GHSA-p9cj-vqc4-6qf6), with OSV affected range introduced 0 and fixed 5.25.0."
+        }
+      ],
+      "completion_tokens": 461,
+      "confidence": 1.0,
+      "evidence_fingerprint": "fa3f1af3c9c72fef3e6fa5158dde67b0ab91304c1c726fbc62479e7c74ab0bec",
+      "prompt_tokens": 776,
+      "query": "Is PyPI:transformers@5.15.0 affected by CVE-2026-145808?"
+    },
+    "aa9eb90be8c40fe9b0de048e46030f3d00a9658bc8f27961f279fc699431f2f1": {
+      "answer": "npm:sharp@0.35.3 is affected by CVE-2026-114111 (GHSA-wq5f-xc86-pv6w). npm:sharp@0.35.3 is affected by CVE-2026-114112 (GHSA-rgj7-g3m4-5g8c).",
+      "claims": [
+        {
+          "citation_ids": [
+            "chunk:b12a97e1-244b-5114-86c2-47a941b51b3e"
+          ],
+          "text": "npm:sharp@0.35.3 is affected by CVE-2026-114111 (GHSA-wq5f-xc86-pv6w)."
+        },
+        {
+          "citation_ids": [
+            "chunk:0f0cbf83-a728-5f1e-a6de-8f6e5fcd1347"
+          ],
+          "text": "npm:sharp@0.35.3 is affected by CVE-2026-114112 (GHSA-rgj7-g3m4-5g8c)."
+        }
+      ],
+      "completion_tokens": 585,
+      "confidence": 1.0,
+      "evidence_fingerprint": "99b631d89034631b526d413189c139d0db3703c22a437513a7e37ef862ab626d",
+      "prompt_tokens": 734,
+      "query": "List both advisories that affect npm:sharp@0.35.3."
+    },
+    "ae515bcef5510a3e6e325053670b61b7bbb93cb02c65edc6d274de196ca3c56b": {
+      "answer": "Maven:org.cloudfoundry.identity:cloudfoundry-identity-server@4.30.0 depends on Maven:commons-io:commons-io@2.6, which affects CVE-2021-29425.",
+      "claims": [
+        {
+          "citation_ids": [
+            "path:583314dc4f020d31b7d387dc"
+          ],
+          "text": "Maven:org.cloudfoundry.identity:cloudfoundry-identity-server@4.30.0 depends on Maven:commons-io:commons-io@2.6, which affects CVE-2021-29425."
+        }
+      ],
+      "completion_tokens": 487,
+      "confidence": 1.0,
+      "evidence_fingerprint": "ec904698fe1c1c5047e583afc9e2d4aa6bad137db802abb3c0f6dfdfd42f9834",
+      "prompt_tokens": 731,
+      "query": "Starting from Maven:org.cloudfoundry.identity:cloudfoundry-identity-server@4.30.0, which advisory affects the pinned Commons IO dependency?"
+    },
+    "cc1fe541ba0965a4b785645da2088ba8ba405c9a924fb10242d5275c7bb793c9": {
+      "answer": "Maven:org.springframework:spring-webmvc@4.3.22.RELEASE is transitively reached from Maven:org.cloudfoundry.identity:cloudfoundry-identity-server@4.30.0 via Maven:org.cloudfoundry.identity:cloudfoundry-identity-model@4.30.0.",
+      "claims": [
+        {
+          "citation_ids": [
+            "chunk:6dca9726-29d3-5e0b-a2eb-964b6e0dbd8d",
+            "chunk:79434f5b-1d2d-5f7b-a9da-44c60514326c"
+          ],
+          "text": "Maven:org.springframework:spring-webmvc@4.3.22.RELEASE is transitively reached from Maven:org.cloudfoundry.identity:cloudfoundry-identity-server@4.30.0 via Maven:org.cloudfoundry.identity:cloudfoundry-identity-model@4.30.0."
+        }
+      ],
+      "completion_tokens": 2184,
+      "confidence": 0.9,
+      "evidence_fingerprint": "0b661bde0827c42338477edddacfc2dbbae81fb029dbf2a9f741a48ea12fa185",
+      "prompt_tokens": 763,
+      "query": "From Maven:org.cloudfoundry.identity:cloudfoundry-identity-server@4.30.0, which transitively reached Spring web component is affected by the critical remote code execution flaw?"
+    },
+    "cf717ca54f233588280527ce23c44f9d2fa911c73cd76d8f59dddf26d580ec8e": {
+      "answer": "PyPI:mlflow-skinny@3.15.1 is affected by CVE-2026-150441 (GHSA-28fh-3wp4-rx6v) The authorization bypass is through writable mlflow.artifactLocation trace tag",
+      "claims": [
+        {
+          "citation_ids": [
+            "chunk:ade17c3c-a856-5ec0-b54c-8322d98606b8",
+            "path:a1bab9a5ed00052018159fe1"
+          ],
+          "text": "PyPI:mlflow-skinny@3.15.1 is affected by CVE-2026-150441 (GHSA-28fh-3wp4-rx6v)"
+        },
+        {
+          "citation_ids": [
+            "chunk:ade17c3c-a856-5ec0-b54c-8322d98606b8"
+          ],
+          "text": "The authorization bypass is through writable mlflow.artifactLocation trace tag"
+        }
+      ],
+      "completion_tokens": 570,
+      "confidence": 1.0,
+      "evidence_fingerprint": "fbf2c7cadc58d4dda9710b2e5faef802058319b9a93d1df30fb717cc24c33916",
+      "prompt_tokens": 330,
+      "query": "Which authorization bypass affects PyPI:mlflow-skinny@3.15.1?"
+    },
+    "d62a25ad222c4abca4b57e6f7a0de04a1d599daffbdd12df6c335e12c310efc8": {
+      "answer": "The latest 2026 CISA KEV Catalog snapshot (2026-10-12) records CVE-2021-26855 with due date 2022-05-03. The latest 2026 CISA KEV Catalog snapshot (2026-10-12) records CVE-2021-26855 ransomware use as Known.",
+      "claims": [
+        {
+          "citation_ids": [
+            "chunk:d485e9a4-40af-57c1-a263-306fee3f0c0e"
+          ],
+          "text": "The latest 2026 CISA KEV Catalog snapshot (2026-10-12) records CVE-2021-26855 with due date 2022-05-03."
+        },
+        {
+          "citation_ids": [
+            "chunk:d485e9a4-40af-57c1-a263-306fee3f0c0e"
+          ],
+          "text": "The latest 2026 CISA KEV Catalog snapshot (2026-10-12) records CVE-2021-26855 ransomware use as Known."
+        }
+      ],
+      "completion_tokens": 516,
+      "confidence": 0.95,
+      "evidence_fingerprint": "e364a8bb4eb68710510bac91702689d301f1eaa6e93b9a3aaa046760f6f2fff1",
+      "prompt_tokens": 381,
+      "query": "What due date and ransomware status does the latest 2026 CISA KEV Catalog record for CVE-2021-26855?"
+    },
+    "dca77f635fa38915d5a72d231b3990e6b70ba726d3b3e94c6593dd32998f1bfd": {
+      "answer": "PyPI:transformers@5.15.0 is affected by CVE-2026-145808. PyPI:transformers@5.15.0 --AFFECTS--> CVE-2026-145808.",
+      "claims": [
+        {
+          "citation_ids": [
+            "chunk:3bef14ad-7244-5b69-949c-8df1d1787d94"
+          ],
+          "text": "PyPI:transformers@5.15.0 is affected by CVE-2026-145808."
+        },
+        {
+          "citation_ids": [
+            "path:c706807a4572f99dc8f8201c"
+          ],
+          "text": "PyPI:transformers@5.15.0 --AFFECTS--> CVE-2026-145808."
+        }
+      ],
+      "completion_tokens": 433,
+      "confidence": 1.0,
+      "evidence_fingerprint": "6c190ab48f1fd5a773a8f9516028c4083d98b8d995a3f141b1dc3fe5879a4b33",
+      "prompt_tokens": 332,
+      "query": "Is PyPI:transformers@5.15.0 affected by CVE-2026-145808?"
+    },
+    "debfb2de8fffe5aae569b5f204ab49893b689e137cb497df0b9acabfc2454c75": {
+      "answer": "PyPI:mlflow-skinny@3.15.1 is affected by CVE-2026-150441 (GHSA-28fh-3wp4-rx6v), an authorization bypass through writable mlflow.artifactLocation trace tag.",
+      "claims": [
+        {
+          "citation_ids": [
+            "chunk:ade17c3c-a856-5ec0-b54c-8322d98606b8"
+          ],
+          "text": "PyPI:mlflow-skinny@3.15.1 is affected by CVE-2026-150441 (GHSA-28fh-3wp4-rx6v), an authorization bypass through writable mlflow.artifactLocation trace tag."
+        }
+      ],
+      "completion_tokens": 412,
+      "confidence": 0.95,
+      "evidence_fingerprint": "9b2b79710c1e3945acf0d589990ff59bc66f1b2e0d16a144388b12a823d44e0f",
+      "prompt_tokens": 839,
+      "query": "Which authorization bypass affects PyPI:mlflow-skinny@3.15.1?"
+    },
+    "e269d2350fe344fe7257a91a0860a223479997b7c665183a32618d770e352b26": {
+      "answer": "Maven:org.springframework:spring-beans@4.3.22.RELEASE is affected by CVE-2022-22965. CVE-2022-22965 is listed in the CISA KEV catalog.",
+      "claims": [
+        {
+          "citation_ids": [
+            "chunk:30776f6e-b199-5a77-8123-19d2b88b3de1"
+          ],
+          "text": "Maven:org.springframework:spring-beans@4.3.22.RELEASE is affected by CVE-2022-22965."
+        },
+        {
+          "citation_ids": [
+            "chunk:bc2d2d3a-7e6b-5a86-bfe2-e9e46cddb404"
+          ],
+          "text": "CVE-2022-22965 is listed in the CISA KEV catalog."
+        }
+      ],
+      "completion_tokens": 635,
+      "confidence": 0.95,
+      "evidence_fingerprint": "6fc576d60e2243d64dd6d5a6a7c2d962364604b84eac4ac7a17a1b2d4ce7059a",
+      "prompt_tokens": 748,
+      "query": "Is Maven:org.springframework:spring-beans@4.3.22.RELEASE governed by the CISA KEV Catalog through CVE-2022-22965?"
+    },
+    "e398a57ebded9f9c3440d5f97b73f97a12b5bd3d3e25073eae9491bd5a6da24b": {
+      "answer": "Maven:commons-io:commons-io@2.6 is affected by CVE-2021-29425.",
+      "claims": [
+        {
+          "citation_ids": [
+            "chunk:cb52afda-10d6-5045-be59-5934cec1ed13",
+            "path:cd1254120ff7c441c560cc79"
+          ],
+          "text": "Maven:commons-io:commons-io@2.6 is affected by CVE-2021-29425."
+        }
+      ],
+      "completion_tokens": 805,
+      "confidence": 1.0,
+      "evidence_fingerprint": "1485bd3f1bbf1a2349574c814a880b1ba6242494699fed822b55b593d54de172",
+      "prompt_tokens": 329,
+      "query": "Is Maven:commons-io:commons-io@2.6 affected by CVE-2021-29425?"
+    },
+    "e78a045656d136a9449dcd7840ee55ab9ff7b61d1d0f9ef761a16bad19e15f0e": {
+      "answer": "npm:semver@7.8.5 carries the range-parsing denial of service advisory (CVE-2026-137201 / GHSA-rfgr-cjwv-66j6; node-semver ReDoS in range parsing).",
+      "claims": [
+        {
+          "citation_ids": [
+            "chunk:480a46a2-57ae-5abe-8c5c-b24ac5bb8b40",
+            "chunk:51d58606-17c8-5971-ad5e-c67767d493fb"
+          ],
+          "text": "npm:semver@7.8.5 carries the range-parsing denial of service advisory (CVE-2026-137201 / GHSA-rfgr-cjwv-66j6; node-semver ReDoS in range parsing)."
+        }
+      ],
+      "completion_tokens": 2447,
+      "confidence": 0.9,
+      "evidence_fingerprint": "5fbba7f2b2574d18a860aba794a0918171ac0206058b23ae9ddcd33297382fb8",
+      "prompt_tokens": 847,
+      "query": "From npm:next@16.3.1, which transitive npm package carries the range-parsing denial of service advisory?"
+    },
+    "ed95ed6ee18f5c65ac79d4c9aa46f2ac91fcf4f3246709ecb744fb613bb3bd24": {
+      "answer": "CVE-2022-31460 was removed from the CISA KEV catalog in the 2026 snapshot; it has no current due date and is not listed as an active entry.",
+      "claims": [
+        {
+          "citation_ids": [
+            "chunk:a478db42-bfc9-5f9c-9c8d-ad67148b7eef"
+          ],
+          "text": "CVE-2022-31460 was removed from the CISA KEV catalog in the 2026 snapshot; it has no current due date and is not listed as an active entry."
+        }
+      ],
+      "completion_tokens": 454,
+      "confidence": 1.0,
+      "evidence_fingerprint": "71da79860757a597b34bcf01fba3fb88f8c2e642857106de4b33d85d6aad0611",
+      "prompt_tokens": 842,
+      "query": "What is the current CISA KEV status and due date for CVE-2022-31460 in the 2026 snapshot?"
+    },
+    "f0797aa1182a7a2023c3bd2b2a818a3e7e251f893a0be31883a567781f33d83b": {
+      "answer": "Maven:org.cloudfoundry.identity:cloudfoundry-identity-server@4.30.0 transitively reaches Maven:org.springframework:spring-webmvc@4.3.22.RELEASE via Maven:org.cloudfoundry.identity:cloudfoundry-identity-model@4.30.0. Maven:org.springframework:spring-webmvc@4.3.22.RELEASE is affected by CVE-2022-22965.",
+      "claims": [
+        {
+          "citation_ids": [
+            "path:9014779b11f8ef203c7099fb"
+          ],
+          "text": "Maven:org.cloudfoundry.identity:cloudfoundry-identity-server@4.30.0 transitively reaches Maven:org.springframework:spring-webmvc@4.3.22.RELEASE via Maven:org.cloudfoundry.identity:cloudfoundry-identity-model@4.30.0."
+        },
+        {
+          "citation_ids": [
+            "path:9014779b11f8ef203c7099fb"
+          ],
+          "text": "Maven:org.springframework:spring-webmvc@4.3.22.RELEASE is affected by CVE-2022-22965."
+        }
+      ],
+      "completion_tokens": 1038,
+      "confidence": 0.95,
+      "evidence_fingerprint": "ec904698fe1c1c5047e583afc9e2d4aa6bad137db802abb3c0f6dfdfd42f9834",
+      "prompt_tokens": 738,
+      "query": "From Maven:org.cloudfoundry.identity:cloudfoundry-identity-server@4.30.0, which transitively reached Spring web component is affected by the critical remote code execution flaw?"
+    },
+    "f2c144227edcde2f668862d6e5cdea73257c6fb4ee3d5ddeef504292da0f367f": {
+      "answer": "npm:sharp@0.35.3 is affected by CVE-2026-114112 (GHSA-rgj7-g3m4-5g8c), which covers Vulnerabilities in libheif: GHSA-g89c-p67h-r497 and GHSA-2jg2-4ch7-h545. OSV advisory CVE-2026-114112 (GHSA-rgj7-g3m4-5g8c) is for sharp: Vulnerabilities in libheif: GHSA-g89c-p67h-r497 and GHSA-2jg2-4ch7-h545.",
+      "claims": [
+        {
+          "citation_ids": [
+            "chunk:0f0cbf83-a728-5f1e-a6de-8f6e5fcd1347"
+          ],
+          "text": "npm:sharp@0.35.3 is affected by CVE-2026-114112 (GHSA-rgj7-g3m4-5g8c), which covers Vulnerabilities in libheif: GHSA-g89c-p67h-r497 and GHSA-2jg2-4ch7-h545."
+        },
+        {
+          "citation_ids": [
+            "chunk:e5549696-4523-5169-b480-16c6d8603747"
+          ],
+          "text": "OSV advisory CVE-2026-114112 (GHSA-rgj7-g3m4-5g8c) is for sharp: Vulnerabilities in libheif: GHSA-g89c-p67h-r497 and GHSA-2jg2-4ch7-h545."
+        }
+      ],
+      "completion_tokens": 838,
+      "confidence": 1.0,
+      "evidence_fingerprint": "3b3a9638416accfcb5f16f4d577257f857fbab0ee20957abeadfac474db060ff",
+      "prompt_tokens": 784,
+      "query": "Which vulnerability in npm:sharp@0.35.3 relates to libheif?"
+    }
+  },
+  "model_id": "nvidia/nemotron-3.5-super-vl:free",
+  "schema_version": 1
+}

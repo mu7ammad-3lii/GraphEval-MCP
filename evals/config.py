@@ -52,6 +52,24 @@ SUITE_PATHS: dict[str, SuitePaths] = {
         results_path=EVAL_ROOT / "results" / "vault_ci.json",
         benchmark_results_path=EVAL_ROOT / "results" / "vault_benchmark.json",
     ),
+    "supply_chain": SuitePaths(
+        name="supply_chain",
+        root=EVAL_ROOT / "suites" / "supply_chain",
+        corpus_path=EVAL_ROOT / "suites" / "supply_chain" / "corpus.json",
+        golden_path=EVAL_ROOT / "suites" / "supply_chain" / "golden_dataset.json",
+        embedding_cache_path=EVAL_ROOT
+        / "suites"
+        / "supply_chain"
+        / "embeddings"
+        / "openrouter-text-embedding-3-small.json.gz",
+        synthesis_recordings_path=EVAL_ROOT
+        / "suites"
+        / "supply_chain"
+        / "recordings"
+        / "synthesis.json",
+        results_path=EVAL_ROOT / "results" / "supply_chain_ci.json",
+        benchmark_results_path=EVAL_ROOT / "results" / "supply_chain_benchmark.json",
+    ),
 }
 SUPPORTED_SUITES = tuple(SUITE_PATHS)
 

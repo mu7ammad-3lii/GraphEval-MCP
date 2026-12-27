@@ -8,7 +8,11 @@ from pathlib import Path
 from typing import Any
 
 import pytest
-from scripts.validate_eval_suite import SuiteValidationError, validate_suite
+from scripts.validate_eval_suite import (
+    SuiteValidationError,
+    validate_suite,
+    validate_supply_chain_suite,
+)
 
 SOURCE_URI = "https://developer.hashicorp.com/vault/docs/auth/kubernetes"
 QUOTE = "Kubernetes ServiceAccount authenticates through the Kubernetes Auth Method."
@@ -180,3 +184,21 @@ def test_final_gate_rejects_incomplete_suite(tmp_path: Path) -> None:
 
     with pytest.raises(SuiteValidationError, match="expected 30-40 documents"):
         validate_suite(tmp_path, allow_scaffold=False)
+
+
+def test_committed_supply_chain_suite_validates() -> None:
+    suite_dir = Path(__file__).resolve().parents[2] / "evals" / "suites" / "supply_chain"
+    validate_supply_chain_suite(suite_dir)
+
+
+def test_supply_chain_validator_rejects_quote_mismatch(tmp_path: Path) -> None:
+    source = Path(__file__).resolve().parents[2] / "evals" / "suites" / "supply_chain"
+    for name in ("entities.json", "corpus.json", "golden_dataset.json", "provenance.json"):
+        (tmp_path / name).write_text((source / name).read_text(encoding="utf-8"), encoding="utf-8")
+    provenance_path = tmp_path / "provenance.json"
+    payload = json.loads(provenance_path.read_text(encoding="utf-8"))
+    payload["edges"][0]["quote"] = "This quote is not present in the supply-chain corpus."
+    provenance_path.write_text(json.dumps(payload), encoding="utf-8")
+
+    with pytest.raises(SuiteValidationError, match="quote is not present"):
+        validate_supply_chain_suite(tmp_path)

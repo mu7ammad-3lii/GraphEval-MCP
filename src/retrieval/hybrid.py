@@ -8,6 +8,7 @@ from dataclasses import replace
 from uuid import UUID
 
 from src.config import Settings
+from src.ingestion.identity import parse_version_identity
 from src.providers.base import EmbeddingProvider
 from src.retrieval.entity_linker import EntityDirectory, QueryEntityLinker
 from src.retrieval.fusion import order_by_fusion, pack_within_budget, reciprocal_rank_fusion
@@ -390,6 +391,9 @@ def _path_rank(
     focus_tokens: set[str],
     linked_ids: set[UUID],
     chunk_similarity: dict[UUID, float],
+    distinct_backing_support: bool = False,
+    length_penalty: float = 2.0,
+    preferred_terminal_relations: frozenset[str] = frozenset(),
 ) -> tuple[float, int, str]:
     if not path.nodes:
         return (0.0, 0, path.path_id)
@@ -397,13 +401,22 @@ def _path_rank(
     end = path.nodes[-1]
     end_tokens = _content_tokens(end.canonical_name)
     path_tokens = _content_tokens(path.serialize())
-    support = max(
-        (
-            chunk_similarity.get(edge.evidence_chunk_id, 0.0)
-            for edge in path.edges
-            if edge.evidence_chunk_id is not None
-        ),
-        default=0.0,
+    backing_chunk_ids = [
+        edge.evidence_chunk_id for edge in path.edges if edge.evidence_chunk_id is not None
+    ]
+    if distinct_backing_support:
+        support = sum(
+            chunk_similarity.get(chunk_id, 0.0) for chunk_id in set(backing_chunk_ids)
+        )
+    else:
+        support = max(
+            (chunk_similarity.get(chunk_id, 0.0) for chunk_id in backing_chunk_ids),
+            default=0.0,
+        )
+    terminal_bonus = (
+        25.0
+        if path.edges and path.edges[-1].relation_type in preferred_terminal_relations
+        else 0.0
     )
     score = (
         (100.0 if start.canonical_id in linked_ids else 0.0)
@@ -414,6 +427,7 @@ def _path_rank(
             and end.canonical_id != start.canonical_id
             else 0.0
         )
+        + terminal_bonus
         + 10.0 * sum(1 for node in path.nodes if node.canonical_id in linked_ids)
         + 2.0 * len(end_tokens & residual_tokens)
         + 2.0 * len(end_tokens & focus_tokens)
@@ -422,7 +436,7 @@ def _path_rank(
         + len(path_tokens & focus_tokens)
         + len(path_tokens & query_tokens)
         + 2.0 * support
-        - 2.0 * len(path.edges)
+        - length_penalty * len(path.edges)
     )
     return (-score, -len(path.edges), path.path_id)
 
@@ -460,6 +474,12 @@ def _select_paths(
     vector support for the backing chunks. Selection is global rather than
     round-robin, limits how many paths may share a starting entity, and drops
     shorter chains contained in an already selected longer chain.
+
+    When a linked entity pins an explicit ``name@version``, the traversal
+    keeps complete version-resolved chains: every distinct backing chunk
+    contributes support, chain length is not penalized, and a longer extension
+    replaces an already selected prefix so per-entity caps cannot crowd out
+    transitive advisory paths.
     """
     query_tokens = _content_tokens(query)
     linked_tokens: set[str] = set()
@@ -469,6 +489,10 @@ def _select_paths(
     focus_tokens = _focus_tokens(query)
     linked = linked_ids or set()
     chunk_similarity = {chunk.chunk_id: chunk.similarity for chunk in chunks}
+    versioned = any(parse_version_identity(name) is not None for name in linked_names)
+    preferred_terminal_relations = (
+        frozenset({"AFFECTS", "GOVERNED_BY"}) if versioned else frozenset()
+    )
 
     usable = [path for path in paths if path.nodes]
     anchored = [path for path in usable if path.nodes[0].canonical_id in linked]
@@ -483,9 +507,30 @@ def _select_paths(
             focus_tokens=focus_tokens,
             linked_ids=linked,
             chunk_similarity=chunk_similarity,
+            distinct_backing_support=versioned,
+            length_penalty=0.0 if versioned else 2.0,
+            preferred_terminal_relations=preferred_terminal_relations,
         ),
     )
     selected: list[GraphPath] = []
+    if versioned:
+        for candidate in ordered:
+            if any(_is_subpath(candidate, existing) for existing in selected):
+                continue
+            remaining = [
+                existing for existing in selected if not _is_subpath(existing, candidate)
+            ]
+            if len(remaining) >= max_paths:
+                continue
+            group_id = candidate.nodes[0].canonical_id
+            group_count = sum(
+                1 for existing in remaining if existing.nodes[0].canonical_id == group_id
+            )
+            if group_count >= max_paths_per_entity:
+                continue
+            remaining.append(candidate)
+            selected = remaining
+        return selected
     per_group: dict[UUID, int] = {}
     for candidate in ordered:
         if len(selected) >= max_paths:
