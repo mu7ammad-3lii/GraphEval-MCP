@@ -251,6 +251,31 @@ it is a 60-answer audit of one mode rather than a full correctness benchmark.
 Report: `evals/results/judge_calibration.json`; rerun with
 `make judge-calibration-dry` / `make judge-calibration`.
 
+### What these results do and do not show
+
+- **The runtime is still Hybrid GraphRAG.** Offline BM25 is an external
+  evaluation baseline only (`evals/bm25.py` / `scripts/run_bm25_baseline.py`)
+  and is never used by the agent, API, MCP server, or ingestion pipeline. It
+  exists to show where simpler lexical retrieval competes.
+- **Where the graph layer earns its keep:** relational and multi-hop retrieval.
+  Hybrid recovers every expected path (`path_recall 1.000` vs `0.000` for both
+  vector-only and BM25) and has higher deterministic evidence precision
+  (`0.510–0.685` vs `0.091–0.325` vector-only and `0.200–0.313` BM25). On live
+  Vault bridge questions, hybrid also improves answer accuracy and
+  required-fact coverage over vector-only (for example Gemini `10/13` vs `7/13`
+  and `0.909` vs `0.545`). Simpler single-hop questions are different: on Acme
+  live synthesis, hybrid and vector-only correctness are identical for all
+  three models, and BM25 chunk-only recall is high (`0.917` Acme, `0.842`
+  supply-chain).
+- **No universal GraphRAG claim:** deterministic hybrid evidence recall of
+  `1.000` is partly structural — expected evidence includes graph edges and
+  paths that only hybrid mode can return, while BM25's combined recall is capped
+  because it cannot return edges. These fixtures support a narrower claim
+  (representation choices help relationship-heavy questions), not that graphs
+  are always necessary. The project is positioned as a well-engineered hybrid
+  retrieval system with transparent baselines, and no MultiHop-RAG suite or
+  ontology expansion is planned.
+
 ### CI regression gate (recorded fixtures)
 
 Replayed synthesis uses committed recordings: `upstage/solar-mini-4-5:free`
@@ -352,6 +377,10 @@ precision/recall). They are real failures, not cherry-picked successes.
 
 Other scope limits:
 
+- **No universal GraphRAG claim:** these results support a narrower claim that
+  representation choices help relationship-heavy retrieval, not that graphs are
+  always necessary; see
+  [What these results do and do not show](#what-these-results-do-and-do-not-show).
 - **Ingestion boundary:** raw public datasets (for example MultiHop-RAG) are
   not ingested directly. `IngestionPipeline.ingest` / `POST /v1/ingest` require
   explicit `IngestionDocument` entities and edges, and the closed ontology

@@ -269,6 +269,11 @@ def test_readme_and_docs_document_bm25_and_ingestion_boundary() -> None:
     assert "### External baseline: offline BM25 (retrieval-only, $0)" in readme
     assert "| Acme Cloud | 24 | 0.441 / 0.313 | 0.917 / 0.313 | 0.000 |" in readme
     assert "**Ingestion boundary:**" in readme
+    assert "### What these results do and do not show" in readme
+    assert "**The runtime is still Hybrid GraphRAG.**" in readme
+    assert "never used by the agent, API, MCP server, or ingestion pipeline" in readme
+    assert "**No universal GraphRAG claim:**" in readme
+    assert "(#what-these-results-do-and-do-not-show)" in readme
     evaluation = (PROJECT_ROOT / "docs" / "evaluation.md").read_text(encoding="utf-8")
     assert "## External baseline: offline BM25 (retrieval-only)" in evaluation
     assert "## Ingestion boundary: closed ontology and extraction" in evaluation
