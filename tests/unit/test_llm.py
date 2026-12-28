@@ -57,6 +57,23 @@ def test_claims_from_generated_resolves_aliases_to_canonical_ids() -> None:
     assert claims[3].citation_ids == [f"path:{path_id}"]
 
 
+def test_claims_from_generated_accepts_grouped_alias_lists() -> None:
+    items = [evidence("chunk:a"), evidence("chunk:b"), evidence("chunk:c")]
+    claims = _claims_from_generated(
+        [
+            "Alpha links to beta [E1, E2].",
+            "Gamma links to alpha [e3; e1].",
+            "Missing alias stays flagged [E2, E9].",
+        ],
+        items,
+    )
+
+    assert claims[0].text == "Alpha links to beta."
+    assert claims[0].citation_ids == ["chunk:a", "chunk:b"]
+    assert claims[1].citation_ids == ["chunk:c", "chunk:a"]
+    assert claims[2].citation_ids == ["chunk:b", f"path:{'0' * 24}"]
+
+
 def test_claims_from_generated_marks_missing_or_invented_aliases_invalid() -> None:
     items = [evidence("chunk:abc-123")]
     claims = _claims_from_generated(

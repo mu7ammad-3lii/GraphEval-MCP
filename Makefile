@@ -3,7 +3,7 @@ PY := uv run
 
 D2 ?= $(shell command -v d2 2>/dev/null || echo docker run --rm -v "$(CURDIR):/work" -w /work terrastruct/d2)
 
-.PHONY: help install lint format type test test-ci test-integration eval eval-challenge eval-supply-chain benchmark eval-embeddings eval-challenge-embeddings eval-supply-chain-embeddings record-eval-synthesis record-challenge-synthesis record-supply-chain-synthesis architecture up down logs migrate reset-db revision project reproject train-decision mcp api clean
+.PHONY: help install lint format type test test-ci test-integration eval eval-challenge eval-supply-chain benchmark live live-dry list-presets eval-embeddings eval-challenge-embeddings eval-supply-chain-embeddings record-eval-synthesis record-challenge-synthesis record-supply-chain-synthesis architecture up down logs migrate reset-db revision project reproject train-decision mcp api clean
 
 help: ## Show this help
 	@grep -E '^[a-zA-Z_-]+:.*?## .*$$' $(MAKEFILE_LIST) | sort | awk 'BEGIN {FS = ":.*?## "}; {printf "\033[36m%-16s\033[0m %s\n", $$1, $$2}'
@@ -40,6 +40,20 @@ eval-supply-chain: ## Run the deterministic supply-chain version/KEV gate (requi
 
 benchmark: ## Run the live OpenRouter benchmark (requires services and API key)
 	EVAL_SUITE=acme $(PY) pytest -m benchmark
+
+list-presets: ## Show free-tier live benchmark provider presets
+	$(PY) python -m scripts.run_live_benchmark --list-presets
+
+live: ## Resumable live benchmark (SUITE=supply_chain PROVIDER=gemini MODEL=<current-free-model-id>)
+	EVAL_SUITE=$(or $(SUITE),supply_chain) $(PY) python -m scripts.run_live_benchmark \
+		--suite $(or $(SUITE),supply_chain) \
+		--provider $(or $(PROVIDER),gemini) --model "$(MODEL)" \
+		--max-calls $(or $(MAX_CALLS),60) --delay $(or $(DELAY),4) $(LIVE_ARGS)
+
+live-dry: ## Show planned live calls and cache hits/misses (SUITE= PROVIDER= MODEL=)
+	EVAL_SUITE=$(or $(SUITE),supply_chain) $(PY) python -m scripts.run_live_benchmark --dry-run \
+		--suite $(or $(SUITE),supply_chain) \
+		--provider $(or $(PROVIDER),gemini) --model "$(MODEL)" $(LIVE_ARGS)
 
 eval-embeddings: ## Rebuild the committed Acme OpenRouter embedding cache
 	EVAL_SUITE=acme $(PY) python -m scripts.build_eval_embeddings

@@ -167,3 +167,69 @@ def live_settings() -> Settings:
         }
     )
     return Settings(_env_file=".env", **values)  # type: ignore[arg-type]
+
+
+def live_synthesis_settings(
+    provider: str,
+    model: str,
+    *,
+    temperature: float = 0.0,
+    max_tokens: int | None = None,
+    require_key: bool = True,
+    env_file: str | os.PathLike[str] | None = ".env",
+) -> Settings:
+    """Live LLM settings that reuse committed embedding caches.
+
+    ``embedding_provider`` is ``fake`` because the live runner injects
+    ``CachedEmbeddingProvider`` explicitly, so no embedding API calls are made.
+    The provider key is read from the environment or ``env_file`` (``.env``).
+    """
+    from evals.providers import MissingAPIKeyError, missing_key_message, resolve_preset
+
+    preset = resolve_preset(provider)
+    model_id = model.strip()
+    if not model_id:
+        raise ValueError("model must be a non-empty model id")
+    base_values = _common()
+    key_field = preset.key_env.lower()
+    values: dict[str, object] = {
+        **base_values,
+        "embedding_provider": "fake",
+        "llm_provider": "openrouter" if preset.slug == "openrouter" else "openai",
+        "llm_model": model_id,
+        "llm_temperature": temperature,
+        "llm_max_tokens": (
+            max_tokens
+            if max_tokens is not None
+            else int(os.environ.get("EVAL_LLM_MAX_TOKENS", "2500"))
+        ),
+        "llm_timeout_seconds": float(os.environ.get("EVAL_LLM_TIMEOUT_SECONDS", "90")),
+        # Retries are handled by the runner so it can pace calls and stop on quota errors.
+        "llm_max_retries": 0,
+        "llm_structured_method": "json_text",
+    }
+    if preset.base_url is not None:
+        values["llm_base_url"] = preset.base_url
+    # For ``custom``, omit llm_base_url so Settings reads LLM_BASE_URL from env/.env.
+    candidate = Settings(_env_file=env_file, **values)  # type: ignore[arg-type]
+    resolved_base_url = (candidate.llm_base_url or "").strip()
+    if not resolved_base_url:
+        if preset.base_url is None:
+            raise ValueError(
+                "provider 'custom' requires LLM_BASE_URL to be set to an OpenAI-compatible endpoint"
+            )
+        raise ValueError(f"provider {preset.slug!r} has no base URL")
+    values["llm_base_url"] = resolved_base_url
+    secret = getattr(candidate, key_field, None)
+    key = secret.get_secret_value().strip() if secret is not None else ""
+    if not key:
+        if require_key:
+            raise MissingAPIKeyError(missing_key_message(preset))
+        key = "dry-run-placeholder"
+    # ``src.agent.llm._api_key`` reads openai_api_key for llm_provider='openai'
+    # and openrouter_api_key for llm_provider='openrouter'.
+    if preset.slug == "openrouter":
+        values["openrouter_api_key"] = key
+    else:
+        values["openai_api_key"] = key
+    return Settings(_env_file=env_file, **values)  # type: ignore[arg-type]

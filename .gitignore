@@ -22,8 +22,12 @@ build/
 # Local planning notes
 planning/
 
-# Generated eval reports
-evals/results/
+# Generated eval reports; finalized live reports are committed, caches stay local
+evals/results/*
+!evals/results/live/
+evals/results/live/cache/
+!evals/results/live/*.json
+!evals/results/live/*.md
 
 # Crawled source pages for challenge suites (gitignored)
 evals/suites/vault/raw/

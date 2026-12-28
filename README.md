@@ -100,7 +100,9 @@ calls to one tenant.
 | `make eval` | Deterministic Acme Cloud gate | Yes |
 | `make eval-challenge` | Deterministic 35-document Vault challenge gate | Yes |
 | `make eval-supply-chain` | Deterministic supply-chain version, KEV supersession, and bridge gate | Yes |
-| `make benchmark` | Live OpenRouter benchmark (not in CI) | Yes + API key |
+| `make benchmark` | Live OpenRouter pytest benchmark (not in CI) | Yes + API key |
+| `make live-dry` | Show planned live calls and cache hits/misses (`SUITE= PROVIDER= MODEL=`) | Yes |
+| `make live` | Resumable live synthesis benchmark over cached embeddings | Yes + one free provider key |
 
 All deterministic gates use suite-scoped embedding caches and recorded
 synthesis, so CI needs no LLM key. The harness compares Hybrid GraphRAG with
@@ -108,6 +110,18 @@ vector-only retrieval and fails on retrieval, citation, refusal, stale-answer,
 version-trap, or bridge coverage regressions. See
 [docs/evaluation.md](docs/evaluation.md) for corpus structure, metric
 definitions, recording, and validation.
+
+For live results, `make list-presets` shows the free-tier OpenAI-compatible
+provider presets (`nvidia`, `gemini`, `groq`, `sambanova`, `openrouter`,
+`cerebras`, `custom`). Set the matching key in `.env`, then run e.g.
+`make live SUITE=supply_chain PROVIDER=gemini MODEL=<current-free-model-id>`.
+The runner reuses the committed embedding caches (no paid embedding calls),
+saves every new synthesis to a gitignored per-model cache, exits `3` on a
+partial run (quota or `MAX_CALLS`), and resumes when rerun. Run one live job at
+a time against the shared Postgres/Neo4j stack. Live reports are written to
+`evals/results/live/`; only complete reports should be cited. Free-tier prompt
+data policies differ (Gemini may use free-tier inputs to improve Google
+products), so only public suite data belongs on live free tiers.
 
 ## Evaluation Results
 

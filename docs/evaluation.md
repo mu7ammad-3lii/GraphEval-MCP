@@ -16,8 +16,12 @@ The evaluation harness supports suite-scoped fixtures selected with
 4. **Deterministic gates** — ingest each corpus into disposable
    Postgres/Neo4j state, run the graph agent with cached embeddings and replayed
    synthesis, and fail CI when retrieval, citation, or refusal metrics regress.
-5. **Live benchmark** — optionally repeats the same cases with live embeddings
-   and synthesis and writes a separate report.
+5. **Live benchmark** — optionally repeats the same cases with **live
+   synthesis over cached embeddings** (`scripts/run_live_benchmark.py`) and
+   writes a separate report. The runner is resumable: every new model response
+   is cached on disk, quota stops exit `3` with a `partial` report, and reruns
+   resume from the cache. `make benchmark` remains the legacy OpenRouter pytest
+   path (now also using cached embeddings).
 
 ## Acme Cloud suite
 
@@ -258,7 +262,10 @@ report but do not fail CI.
 make eval                            # deterministic Acme gate (requires make up + migrate)
 make eval-challenge                  # deterministic Vault challenge gate (requires services)
 make eval-supply-chain               # deterministic supply-chain gate (requires services)
-make benchmark                       # live OpenRouter benchmark (excluded from CI)
+make benchmark                       # live OpenRouter pytest benchmark (excluded from CI)
+make list-presets                    # show free-tier live provider presets
+make live-dry SUITE=supply_chain PROVIDER=gemini MODEL=<model-id>
+make live SUITE=supply_chain PROVIDER=gemini MODEL=<model-id>
 make eval-embeddings                 # rebuild the Acme embedding cache
 make eval-challenge-embeddings       # rebuild the Vault embedding cache
 make eval-supply-chain-embeddings    # rebuild the supply-chain embedding cache
@@ -269,10 +276,13 @@ make record-supply-chain-synthesis   # rebuild the supply-chain synthesis record
 
 The deterministic gates write `evals/results/ci.json`,
 `evals/results/vault_ci.json`, and `evals/results/supply_chain_ci.json`; the
-live benchmarks write `evals/results/benchmark.json`,
+legacy live pytest path writes `evals/results/benchmark.json`,
 `evals/results/vault_benchmark.json`, and
-`evals/results/supply_chain_benchmark.json`. All result files are generated
-artifacts ignored by git. CI uploads the deterministic reports as artifacts.
+`evals/results/supply_chain_benchmark.json`. Generated results are ignored by
+git except finalized live runner reports under
+`evals/results/live/<suite>__<provider>__<model-slug>.json`; the disposable
+per-call cache lives in `evals/results/live/cache/` and stays local. CI uploads
+the deterministic reports as artifacts.
 
 ## Known limitations
 
@@ -294,3 +304,15 @@ artifacts ignored by git. CI uploads the deterministic reports as artifacts.
 - Free OpenRouter quotas can exhaust mid-recording. The recorder saves after
   each case, so rerunning it after the daily reset skips existing entries and
   records only what is missing.
+- Free-tier limits and model rosters change without notice; verify model IDs and
+  quotas in each provider console before a live run. Live reports record the
+  exact provider, base URL, model ID, temperature, max tokens, prompt hash, and
+  embedding source in metadata. Partial reports (`metadata.status == "partial"`)
+  are resume checkpoints, not final results.
+- Live free tiers may have data-use policies that differ from paid ones (for
+  example, Google AI Studio free-tier prompts may be used to improve Google
+  products). Only public evaluation data may be sent to free tiers; never send
+  private or user content.
+- Embedding caches are pinned per suite (`openai/text-embedding-3-small`,
+  1536 dims). Live runs never re-embed; changing the embedding model for an
+  existing suite would invalidate comparability with recorded reports.

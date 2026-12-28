@@ -92,5 +92,5 @@ markers = [
     "eval: deterministic offline evaluation gate",
     "challenge_eval: deterministic real-documentation challenge gate",
     "supply_chain_eval: deterministic supply-chain version and KEV evaluation gate",
-    "benchmark: live OpenRouter benchmark (not run in CI)",
+    "benchmark: live synthesis benchmark with cached embeddings (not run in CI)",
 ]

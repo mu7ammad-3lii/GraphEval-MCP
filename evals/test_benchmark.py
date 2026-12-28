@@ -1,4 +1,4 @@
-"""Live OpenRouter benchmark; excluded from the deterministic CI gate."""
+"""Live synthesis benchmark over cached embeddings; excluded from the deterministic CI gate."""
 
 from __future__ import annotations
 
@@ -7,11 +7,10 @@ from collections.abc import Iterator, Sequence
 
 import pytest
 from src.agent.llm import LangChainSynthesis
-from src.providers.base import EmbeddingProvider
-from src.providers.factory import build_embedding_provider
 
 from evals.config import EVAL_TENANT, live_settings, suite_paths
 from evals.corpus import corpus_hash, load_corpus, load_golden, validate_references
+from evals.embeddings import CachedEmbeddingProvider
 from evals.harness import (
     EvalStack,
     Expectations,
@@ -33,9 +32,10 @@ pytestmark = [pytest.mark.integration, pytest.mark.benchmark]
 @pytest.fixture(scope="module")
 def live_stack() -> Iterator[EvalStack]:
     settings = live_settings()
-    embedder: EmbeddingProvider = build_embedding_provider(settings)
     paths = suite_paths()
-    stack = build_stack(settings=settings, embedder=embedder)
+    stack = build_stack(
+        settings=settings, embedder=CachedEmbeddingProvider(paths.embedding_cache_path)
+    )
     reset_storage(stack)
     ingest_corpus(stack, load_corpus(paths.corpus_path))
     try:

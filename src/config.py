@@ -61,6 +61,12 @@ class Settings(BaseSettings):
     llm_max_retries: int = 2
     llm_structured_method: StructuredMethod = "json_text"
     openrouter_api_key: SecretStr | None = None
+    # Free-tier live-benchmark provider keys (see evals/providers.py; never commit values).
+    nvidia_api_key: SecretStr | None = None
+    gemini_api_key: SecretStr | None = None
+    groq_api_key: SecretStr | None = None
+    sambanova_api_key: SecretStr | None = None
+    cerebras_api_key: SecretStr | None = None
 
     # Entity resolution
     merge_threshold: float = 0.92

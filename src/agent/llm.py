@@ -26,12 +26,25 @@ logger = logging.getLogger("grapheval.llm")
 
 _DEFAULT_OPENROUTER_BASE_URL = "https://openrouter.ai/api/v1"
 _CODE_FENCE = re.compile(r"```(?:json)?\s*(.*?)```", re.DOTALL)
-_ALIAS_REF = re.compile(r"\[([Ee]\d+)\]")
+_ALIAS_REF = re.compile(r"\[\s*([Ee]\d+(?:\s*[,;]\s*[Ee]\d+)*)\s*\]")
 _INLINE_REF = re.compile(
     r"\[(?:(?:chunk|edge):[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-"
     r"[0-9a-fA-F]{4}-[0-9a-fA-F]{12}|path:[0-9a-fA-F]{24})\]"
 )
 _INVALID_ALIAS_REF = f"path:{'0' * 24}"
+
+SYNTHESIS_SYSTEM_PROMPT = (
+    "You are a grounded GraphRAG assistant. Use only the supplied evidence; "
+    "never add outside knowledge or invent evidence aliases. Graph paths are "
+    "written as Entity --RELATION--> Entity. Return a single JSON object: "
+    '{"claims": [string], "confidence": number}. Each claim must be one concise, '
+    "standalone fact that directly helps answer the question, supported by the "
+    "evidence, with its evidence alias inline, for example "
+    '"Vault issues a token [E1]." Every claim must cite at least one alias. Do not '
+    "repeat facts or add background detail. If the evidence does not answer the "
+    'question, return {"claims": [], "confidence": 0.0}.'
+)
+SYNTHESIS_PROMPT_VERSION = "synthesis-json-v1"
 
 
 class Claim(BaseModel):
@@ -221,8 +234,8 @@ def _collect_claim_refs(text: str, alias_map: dict[str, str]) -> tuple[str, list
     refs: list[str] = []
 
     def replace_alias(match: re.Match[str]) -> str:
-        alias = match.group(1).upper()
-        refs.append(alias_map.get(alias, _INVALID_ALIAS_REF))
+        for alias in re.split(r"\s*[,;]\s*", match.group(1)):
+            refs.append(alias_map.get(alias.upper(), _INVALID_ALIAS_REF))
         return ""
 
     def replace_inline_ref(match: re.Match[str]) -> str:
@@ -300,20 +313,9 @@ def _messages(query: str, evidence: Sequence[EvidenceItem]) -> list[Any]:
     evidence_text = "\n".join(
         f"[E{index}] {item.text}" for index, item in enumerate(evidence, start=1)
     )
-    system = (
-        "You are a grounded GraphRAG assistant. Use only the supplied evidence; "
-        "never add outside knowledge or invent evidence aliases. Graph paths are "
-        "written as Entity --RELATION--> Entity. Return a single JSON object: "
-        '{"claims": [string], "confidence": number}. Each claim must be one concise, '
-        "standalone fact that directly helps answer the question, supported by the "
-        "evidence, with its evidence alias inline, for example "
-        '"Vault issues a token [E1]." Every claim must cite at least one alias. Do not '
-        "repeat facts or add background detail. If the evidence does not answer the "
-        'question, return {"claims": [], "confidence": 0.0}.'
-    )
     count_label = f"E1..E{len(evidence)}" if evidence else "none"
     human = f"Question: {query}\n\nEvidence ({count_label}):\n{evidence_text or '(none)'}"
-    return [SystemMessage(content=system), HumanMessage(content=human)]
+    return [SystemMessage(content=SYNTHESIS_SYSTEM_PROMPT), HumanMessage(content=human)]
 
 
 def _text_content(content: Any) -> str:
