@@ -22,12 +22,14 @@ build/
 # Local planning notes
 planning/
 
-# Generated eval reports; finalized live reports are committed, caches stay local
+# Generated eval reports; finalized live/baseline/judge reports are committed, caches stay local
 evals/results/*
 !evals/results/live/
 evals/results/live/cache/
 !evals/results/live/*.json
 !evals/results/live/*.md
+!evals/results/bm25_baseline.json
+!evals/results/judge_calibration.json
 
 # Crawled source pages for challenge suites (gitignored)
 evals/suites/vault/raw/

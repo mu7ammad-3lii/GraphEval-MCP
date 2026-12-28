@@ -4,10 +4,10 @@ PY := uv run
 DEMO_ARGS ?=
 D2 ?= $(shell command -v d2 2>/dev/null || echo docker run --rm -v "$(CURDIR):/work" -w /work terrastruct/d2)
 
-.PHONY: help install lint format type test test-ci test-integration eval eval-challenge eval-supply-chain benchmark live live-dry list-presets demo demo-export live-summary eval-embeddings eval-challenge-embeddings eval-supply-chain-embeddings record-eval-synthesis record-challenge-synthesis record-supply-chain-synthesis architecture up down logs migrate reset-db revision project reproject train-decision mcp api clean
+.PHONY: help install lint format type test test-ci test-integration eval eval-challenge eval-supply-chain baseline-bm25 judge-calibration judge-calibration-dry benchmark live live-dry list-presets demo demo-export live-summary eval-embeddings eval-challenge-embeddings eval-supply-chain-embeddings record-eval-synthesis record-challenge-synthesis record-supply-chain-synthesis architecture up down logs migrate reset-db revision project reproject train-decision mcp api clean
 
 help: ## Show this help
-	@grep -E '^[a-zA-Z_-]+:.*?## .*$$' $(MAKEFILE_LIST) | sort | awk 'BEGIN {FS = ":.*?## "}; {printf "\033[36m%-16s\033[0m %s\n", $$1, $$2}'
+	@grep -E '^[a-zA-Z0-9_-]+:.*?## .*$$' $(MAKEFILE_LIST) | sort | awk 'BEGIN {FS = ":.*?## "}; {printf "\033[36m%-16s\033[0m %s\n", $$1, $$2}'
 
 install: ## Sync dependencies
 	uv sync
@@ -38,6 +38,15 @@ eval-challenge: ## Run the deterministic Vault challenge gate (requires services
 
 eval-supply-chain: ## Run the deterministic supply-chain version/KEV gate (requires services)
 	EVAL_SUITE=supply_chain $(PY) pytest -m supply_chain_eval
+
+baseline-bm25: ## Run the offline BM25 retrieval-only baseline (no services or API keys)
+	$(PY) python -m scripts.run_bm25_baseline
+
+judge-calibration: ## Run the 60-answer cross-provider judge calibration (free keys, cap 75 calls, not a CI gate)
+	$(PY) python -m scripts.run_judge_calibration $(JUDGE_ARGS)
+
+judge-calibration-dry: ## Show planned judge calls and cache hits without network access
+	$(PY) python -m scripts.run_judge_calibration --dry-run
 
 benchmark: ## Run the live OpenRouter benchmark (requires services and API key)
 	EVAL_SUITE=acme $(PY) pytest -m benchmark

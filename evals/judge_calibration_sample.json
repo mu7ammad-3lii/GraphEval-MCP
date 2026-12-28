@@ -1,0 +1,40 @@
+{
+  "schema_version": 1,
+  "description": "Pre-frozen independent-judge calibration sample: 10 answerable HYBRID_GRAPH cases per suite x 3 live generator models = 60 judged answers. Vault includes all 10 answerable cases with at least one required fact (ambiguous-agent-or-proxy has none). Supply-chain is stratified as 4 multi_hop, 2 ambiguous, and 4 single_hop cases. Gemini answers are judged by NVIDIA, NVIDIA answers by Gemini, and Groq answers alternate judge provider within each suite (5 Gemini + 5 NVIDIA per suite).",
+  "hybrid_mode": "HYBRID_GRAPH",
+  "generators": {
+    "gemini": "gemini-3.1-flash-lite",
+    "nvidia": "nvidia/nemotron-3-nano-omni-30b-a3b-reasoning",
+    "groq": "openai/gpt-oss-120b"
+  },
+  "judges": {
+    "gemini": "gemini-3.1-flash-lite",
+    "nvidia": "nvidia/nemotron-3-nano-omni-30b-a3b-reasoning"
+  },
+  "suites": {
+    "vault": [
+      {"case_id": "ambiguous-lease-ownership", "groq_judge": "gemini"},
+      {"case_id": "bridge-database-engine-to-payroll-credential", "groq_judge": "nvidia"},
+      {"case_id": "bridge-payroll-credential-to-lease", "groq_judge": "gemini"},
+      {"case_id": "bridge-pod-to-auth-role", "groq_judge": "nvidia"},
+      {"case_id": "bridge-service-account-to-token", "groq_judge": "gemini"},
+      {"case_id": "bridge-token-policy-to-database-engine", "groq_judge": "nvidia"},
+      {"case_id": "single-audit-device-log", "groq_judge": "gemini"},
+      {"case_id": "single-dynamic-credential-lease", "groq_judge": "nvidia"},
+      {"case_id": "single-identity-token", "groq_judge": "gemini"},
+      {"case_id": "single-kubernetes-role-policy", "groq_judge": "nvidia"}
+    ],
+    "supply_chain": [
+      {"case_id": "ambiguous-mlflow-advisories", "groq_judge": "gemini"},
+      {"case_id": "ambiguous-sharp-advisories", "groq_judge": "nvidia"},
+      {"case_id": "bridge-cloudfoundry-spring4shell", "groq_judge": "gemini"},
+      {"case_id": "bridge-mlflow-transitive-skinny", "groq_judge": "nvidia"},
+      {"case_id": "kev-added-panos", "groq_judge": "gemini"},
+      {"case_id": "kev-ransomware-log4j", "groq_judge": "nvidia"},
+      {"case_id": "multi-cloudfoundry-commons-io", "groq_judge": "gemini"},
+      {"case_id": "multi-spring4shell-kev", "groq_judge": "nvidia"},
+      {"case_id": "single-semver-redos", "groq_judge": "gemini"},
+      {"case_id": "single-spring4shell", "groq_judge": "nvidia"}
+    ]
+  }
+}

@@ -109,6 +109,9 @@ calls to one tenant.
 | `make eval` | Deterministic Acme Cloud gate | Yes |
 | `make eval-challenge` | Deterministic 35-document Vault challenge gate | Yes |
 | `make eval-supply-chain` | Deterministic supply-chain version, KEV supersession, and bridge gate | Yes |
+| `make baseline-bm25` | Offline BM25 retrieval-only baseline over the three suites | No |
+| `make judge-calibration-dry` | Show planned judge calls and cache hits (no network) | No |
+| `make judge-calibration` | Cross-provider judge calibration (`<=75` free-tier calls; not in CI) | No + free keys |
 | `make benchmark` | Live OpenRouter pytest benchmark (not in CI) | Yes + API key |
 | `make live-dry` | Show planned live calls and cache hits/misses (`SUITE= PROVIDER= MODEL=`) | Yes |
 | `make live` | Resumable live synthesis benchmark over cached embeddings | Yes + one free provider key |
@@ -193,6 +196,60 @@ intervals for required-fact coverage over answerable cases. `n` counts
 retrieval/refusal cases per mode (governance cases stay deterministic and are
 excluded from live synthesis). Full machine-generated output:
 `uv run python -m scripts.summarize_live`.
+
+### External baseline: offline BM25 (retrieval-only, $0)
+
+Pure-Python Okapi BM25 (`k1=1.5`, `b=0.75`, lowercase alphanumeric tokens)
+over the **same latest-version chunks** (`120`/`16` token windows, `top_k=5`)
+and golden cases, with no services, embeddings, or synthesis. Combined evidence
+metrics include expected graph edges, which BM25 cannot retrieve; chunk-only
+metrics evaluate only answerable cases with at least one expected chunk
+(edge-only cases excluded from the denominator); path recall is `0.0` by
+construction.
+
+| Suite | Answerable | Evidence R / P (combined) | Chunk-only R / P | Path R |
+| --- | ---: | ---: | ---: | ---: |
+| Acme Cloud | 24 | 0.441 / 0.313 | 0.917 / 0.313 | 0.000 |
+| Vault Challenge | 11 | 0.269 / 0.200 | 0.652 / 0.200 | 0.000 |
+| Supply-chain | 19 | 0.447 / 0.232 | 0.842 / 0.232 | 0.000 |
+
+Against the same combined expected-evidence sets, BM25 recall is close to
+vector-only (`0.469` / `0.145` / `0.434`) and far below hybrid (`1.000` on all
+three). Report: `evals/results/bm25_baseline.json`; rerun with
+`make baseline-bm25`.
+
+### Independent judge calibration (required-fact audit, 2026-12-28, not a CI gate)
+
+The deterministic required-fact check is a case-insensitive substring test. To
+audit it, a pre-frozen sample of 60 live `HYBRID_GRAPH` answers
+(`evals/judge_calibration_sample.json`: 10 answerable cases each from Vault and
+supply-chain × 3 generator models) was re-scored by a different provider's
+judge model (`temperature=0.0`, one binary verdict per required fact). Gemini
+answers were judged by NVIDIA, NVIDIA answers by Gemini, and Groq answers were
+split 5/5 per suite. The run used 61 free-tier calls against a hard cap of 75,
+and per-call verdicts are cached under the gitignored
+`evals/results/judge_cache/`.
+
+| Slice | Cases | Facts | Fact agreement | Cohen's κ | Det. cov | Judge cov | Δ | Judge-only |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| Overall | 60 | 105 | 0.933 | 0.762 | 0.839 | 0.886 | +0.047 | 7 |
+| Gemini answers | 20 | 35 | 1.000 | 1.000 | 0.933 | 0.933 | 0.000 | 0 |
+| NVIDIA answers | 20 | 35 | 0.914 | 0.720 | 0.783 | 0.842 | +0.058 | 3 |
+| Groq answers | 20 | 35 | 0.886 | 0.650 | 0.800 | 0.883 | +0.083 | 4 |
+| Vault Challenge | 30 | 51 | 0.902 | 0.738 | 0.756 | 0.822 | +0.067 | 5 |
+| Supply-chain | 30 | 54 | 0.963 | 0.780 | 0.922 | 0.950 | +0.028 | 2 |
+
+All 7 factual disagreements were **judge-only** (deterministic `0`, judge `1`);
+there were no deterministic-only disagreements. The judge credited normalized
+or paraphrased answers that the substring check missed, for example
+`org.springframework:spring-webmvc@4.3.22.RELEASE` for the required fact
+`Maven:org.springframework:spring-webmvc@4.3.22.RELEASE`, and Vault narrative
+labels such as "payroll store" / "generated account" / "client token" for
+`Payroll Database` / `Dynamic Database Credential` / `Vault Token`. This
+suggests deterministic coverage is conservative on these hybrid answers, though
+it is a 60-answer audit of one mode rather than a full correctness benchmark.
+Report: `evals/results/judge_calibration.json`; rerun with
+`make judge-calibration-dry` / `make judge-calibration`.
 
 ### CI regression gate (recorded fixtures)
 
@@ -295,6 +352,18 @@ precision/recall). They are real failures, not cherry-picked successes.
 
 Other scope limits:
 
+- **Ingestion boundary:** raw public datasets (for example MultiHop-RAG) are
+  not ingested directly. `IngestionPipeline.ingest` / `POST /v1/ingest` require
+  explicit `IngestionDocument` entities and edges, and the closed ontology
+  (`Entity | Component | Policy | Record`; `DEPENDS_ON | GOVERNED_BY |
+  CONTAINS | AFFECTS`) is intentional. Extraction from raw prose is an upstream
+  adapter job; see [docs/evaluation.md](docs/evaluation.md).
+- The BM25 baseline measures retrieval only: it has no graph edges, no
+  synthesis, and no refusal behavior, so its combined recall is capped by
+  expected edges.
+- The judge calibration audits required-fact coverage on 60 hybrid answers
+  from two suites and three models only. It is not a correctness, citation, or
+  refusal benchmark, and the LLM judge itself can credit loose paraphrases.
 - Live free-tier results test synthesis over cached embeddings, not live
   embedding calls, provider uptime, or continuous availability. Free-tier
   quotas and model IDs change without notice.

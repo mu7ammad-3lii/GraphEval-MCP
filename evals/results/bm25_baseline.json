@@ -1,0 +1,1755 @@
+{
+  "schema_version": 1,
+  "generated_at": "2026-12-28T19:02:29+00:00",
+  "metadata": {
+    "name": "bm25",
+    "k1": 1.5,
+    "b": 0.75,
+    "top_k": 5,
+    "chunk_size_tokens": 120,
+    "chunk_overlap_tokens": 16,
+    "encoding_name": "cl100k_base",
+    "tokenizer": "lowercase [a-z0-9]+",
+    "latest_doc_version_only": true,
+    "synthesis": false,
+    "embeddings": false,
+    "notes": "Offline lexical retrieval baseline. Returns up to top_k positive-scoring chunks; no graph edges are retrieved, so path recall is 0.0 and combined evidence metrics include expected edges that BM25 cannot return. Chunk-only metrics exclude cases without expected chunks."
+  },
+  "suites": [
+    {
+      "suite": "acme",
+      "corpus_hash": "964126ca0066206e00c2a26c97e88a26ea3857da1f3fdc39641f9fa175c20dc0",
+      "documents_indexed": 10,
+      "chunks_indexed": 10,
+      "summary": {
+        "cases": 28,
+        "answerable_cases": 24,
+        "unanswerable_cases": 4,
+        "evaluated_cases": 24,
+        "multi_hop_cases": 12,
+        "evidence_recall": 0.44146825396825395,
+        "evidence_precision": 0.31319444444444444,
+        "chunk_cases": 24,
+        "chunk_recall": 0.9166666666666666,
+        "chunk_precision": 0.31319444444444444,
+        "path_recall": 0.0
+      },
+      "cases": [
+        {
+          "case_id": "single-api-dependencies",
+          "category": "single_hop",
+          "answerable": true,
+          "query": "What does Acme API depend on?",
+          "expected_evidence_ids": [
+            "chunk:doc-api-overview:1:0",
+            "edge:acme api|DEPENDS_ON|acme auth",
+            "edge:acme api|DEPENDS_ON|acme ledger"
+          ],
+          "retrieved_evidence_ids": [
+            "chunk:doc-api-overview:1:0",
+            "chunk:doc-gateway:1:0",
+            "chunk:doc-data-lake:1:0",
+            "chunk:doc-fraud:1:0",
+            "chunk:doc-billing:1:0"
+          ],
+          "expected_chunk_ids": [
+            "chunk:doc-api-overview:1:0"
+          ],
+          "evidence_recall": 0.3333333333333333,
+          "evidence_precision": 0.2,
+          "chunk_recall": 1.0,
+          "chunk_precision": 0.2,
+          "path_recall": null
+        },
+        {
+          "case_id": "single-ledger-policies",
+          "category": "single_hop",
+          "answerable": true,
+          "query": "Which policies govern Acme Ledger?",
+          "expected_evidence_ids": [
+            "chunk:doc-ledger-policies:1:0",
+            "edge:acme ledger|GOVERNED_BY|retention policy",
+            "edge:acme ledger|GOVERNED_BY|encryption policy"
+          ],
+          "retrieved_evidence_ids": [
+            "chunk:doc-auth:1:0",
+            "chunk:doc-data-lake:1:0",
+            "chunk:doc-api-overview:1:0",
+            "chunk:doc-fraud:1:0",
+            "chunk:doc-billing:1:0"
+          ],
+          "expected_chunk_ids": [
+            "chunk:doc-ledger-policies:1:0"
+          ],
+          "evidence_recall": 0.0,
+          "evidence_precision": 0.0,
+          "chunk_recall": 0.0,
+          "chunk_precision": 0.0,
+          "path_recall": null
+        },
+        {
+          "case_id": "single-billing-contains",
+          "category": "single_hop",
+          "answerable": true,
+          "query": "What does Billing Service contain?",
+          "expected_evidence_ids": [
+            "chunk:doc-billing:1:0",
+            "edge:billing service|CONTAINS|customer record"
+          ],
+          "retrieved_evidence_ids": [
+            "chunk:doc-billing:1:0",
+            "chunk:doc-auth:1:0",
+            "chunk:doc-api-overview:1:0"
+          ],
+          "expected_chunk_ids": [
+            "chunk:doc-billing:1:0"
+          ],
+          "evidence_recall": 0.5,
+          "evidence_precision": 0.3333333333333333,
+          "chunk_recall": 1.0,
+          "chunk_precision": 0.3333333333333333,
+          "path_recall": null
+        },
+        {
+          "case_id": "single-fraud-dependencies",
+          "category": "single_hop",
+          "answerable": true,
+          "query": "What does Fraud Engine depend on?",
+          "expected_evidence_ids": [
+            "chunk:doc-fraud:1:0",
+            "edge:fraud engine|DEPENDS_ON|customer record",
+            "edge:fraud engine|DEPENDS_ON|acme ledger"
+          ],
+          "retrieved_evidence_ids": [
+            "chunk:doc-fraud:1:0",
+            "chunk:doc-gateway:1:0",
+            "chunk:doc-api-overview:1:0",
+            "chunk:doc-data-lake:1:0",
+            "chunk:doc-billing:1:0"
+          ],
+          "expected_chunk_ids": [
+            "chunk:doc-fraud:1:0"
+          ],
+          "evidence_recall": 0.3333333333333333,
+          "evidence_precision": 0.2,
+          "chunk_recall": 1.0,
+          "chunk_precision": 0.2,
+          "path_recall": null
+        },
+        {
+          "case_id": "single-customer-policies",
+          "category": "single_hop",
+          "answerable": true,
+          "query": "Which policies govern Customer Record?",
+          "expected_evidence_ids": [
+            "chunk:doc-customer-retention:1:0",
+            "edge:customer record|GOVERNED_BY|retention policy",
+            "edge:customer record|GOVERNED_BY|access policy"
+          ],
+          "retrieved_evidence_ids": [
+            "chunk:doc-customer-retention:1:0",
+            "chunk:doc-fraud:1:0",
+            "chunk:doc-audit:1:0",
+            "chunk:doc-billing:1:0"
+          ],
+          "expected_chunk_ids": [
+            "chunk:doc-customer-retention:1:0"
+          ],
+          "evidence_recall": 0.3333333333333333,
+          "evidence_precision": 0.25,
+          "chunk_recall": 1.0,
+          "chunk_precision": 0.25,
+          "path_recall": null
+        },
+        {
+          "case_id": "single-gateway-targets",
+          "category": "single_hop",
+          "answerable": true,
+          "query": "What does Acme Gateway route traffic to?",
+          "expected_evidence_ids": [
+            "chunk:doc-gateway:1:0",
+            "edge:acme gateway|DEPENDS_ON|acme api",
+            "edge:acme gateway|DEPENDS_ON|fraud engine"
+          ],
+          "retrieved_evidence_ids": [
+            "chunk:doc-gateway:1:0",
+            "chunk:doc-fraud:1:0",
+            "chunk:doc-api-overview:1:0",
+            "chunk:doc-auth:1:0",
+            "chunk:doc-data-lake:1:0"
+          ],
+          "expected_chunk_ids": [
+            "chunk:doc-gateway:1:0"
+          ],
+          "evidence_recall": 0.3333333333333333,
+          "evidence_precision": 0.2,
+          "chunk_recall": 1.0,
+          "chunk_precision": 0.2,
+          "path_recall": null
+        },
+        {
+          "case_id": "single-data-lake",
+          "category": "single_hop",
+          "answerable": true,
+          "query": "What does Data Lake depend on?",
+          "expected_evidence_ids": [
+            "chunk:doc-data-lake:1:0",
+            "edge:data lake|DEPENDS_ON|acme ledger"
+          ],
+          "retrieved_evidence_ids": [
+            "chunk:doc-data-lake:1:0",
+            "chunk:doc-customer-retention:1:0",
+            "chunk:doc-api-overview:1:0",
+            "chunk:doc-fraud:1:0",
+            "chunk:doc-billing:1:0"
+          ],
+          "expected_chunk_ids": [
+            "chunk:doc-data-lake:1:0"
+          ],
+          "evidence_recall": 0.5,
+          "evidence_precision": 0.2,
+          "chunk_recall": 1.0,
+          "chunk_precision": 0.2,
+          "path_recall": null
+        },
+        {
+          "case_id": "single-audit-policy",
+          "category": "single_hop",
+          "answerable": true,
+          "query": "Which policy governs Audit Log?",
+          "expected_evidence_ids": [
+            "chunk:doc-audit:1:0",
+            "edge:audit log|GOVERNED_BY|access policy"
+          ],
+          "retrieved_evidence_ids": [
+            "chunk:doc-audit:1:0",
+            "chunk:doc-customer-retention:1:0",
+            "chunk:doc-ledger-policies:1:0"
+          ],
+          "expected_chunk_ids": [
+            "chunk:doc-audit:1:0"
+          ],
+          "evidence_recall": 0.5,
+          "evidence_precision": 0.3333333333333333,
+          "chunk_recall": 1.0,
+          "chunk_precision": 0.3333333333333333,
+          "path_recall": null
+        },
+        {
+          "case_id": "multi-gateway-ledger-retention",
+          "category": "multi_hop",
+          "answerable": true,
+          "query": "Which retention policy governs the ledger used by Acme Gateway?",
+          "expected_evidence_ids": [
+            "chunk:doc-gateway:1:0",
+            "chunk:doc-api-overview:1:0",
+            "chunk:doc-ledger-policies:1:0",
+            "edge:acme gateway|DEPENDS_ON|acme api",
+            "edge:acme api|DEPENDS_ON|acme ledger",
+            "edge:acme ledger|GOVERNED_BY|retention policy"
+          ],
+          "retrieved_evidence_ids": [
+            "chunk:doc-ledger-policies:1:0",
+            "chunk:doc-customer-retention:1:0",
+            "chunk:doc-data-lake:1:0",
+            "chunk:doc-audit:1:0",
+            "chunk:doc-gateway:1:0"
+          ],
+          "expected_chunk_ids": [
+            "chunk:doc-gateway:1:0",
+            "chunk:doc-api-overview:1:0",
+            "chunk:doc-ledger-policies:1:0"
+          ],
+          "evidence_recall": 0.3333333333333333,
+          "evidence_precision": 0.4,
+          "chunk_recall": 0.6666666666666666,
+          "chunk_precision": 0.4,
+          "path_recall": 0.0
+        },
+        {
+          "case_id": "multi-billing-ledger-encryption",
+          "category": "multi_hop",
+          "answerable": true,
+          "query": "Which encryption policy governs the ledger used by Billing Service?",
+          "expected_evidence_ids": [
+            "chunk:doc-billing:1:0",
+            "chunk:doc-ledger-policies:1:0",
+            "edge:billing service|DEPENDS_ON|acme ledger",
+            "edge:acme ledger|GOVERNED_BY|encryption policy"
+          ],
+          "retrieved_evidence_ids": [
+            "chunk:doc-ledger-policies:1:0",
+            "chunk:doc-billing:1:0",
+            "chunk:doc-data-lake:1:0",
+            "chunk:doc-customer-retention:1:0",
+            "chunk:doc-audit:1:0"
+          ],
+          "expected_chunk_ids": [
+            "chunk:doc-billing:1:0",
+            "chunk:doc-ledger-policies:1:0"
+          ],
+          "evidence_recall": 0.5,
+          "evidence_precision": 0.4,
+          "chunk_recall": 1.0,
+          "chunk_precision": 0.4,
+          "path_recall": 0.0
+        },
+        {
+          "case_id": "multi-fraud-customer-retention",
+          "category": "multi_hop",
+          "answerable": true,
+          "query": "Which retention policy governs the customer record used by Fraud Engine?",
+          "expected_evidence_ids": [
+            "chunk:doc-fraud:1:0",
+            "chunk:doc-customer-retention:1:0",
+            "edge:fraud engine|DEPENDS_ON|customer record",
+            "edge:customer record|GOVERNED_BY|retention policy"
+          ],
+          "retrieved_evidence_ids": [
+            "chunk:doc-customer-retention:1:0",
+            "chunk:doc-fraud:1:0",
+            "chunk:doc-ledger-policies:1:0",
+            "chunk:doc-audit:1:0",
+            "chunk:doc-data-lake:1:0"
+          ],
+          "expected_chunk_ids": [
+            "chunk:doc-fraud:1:0",
+            "chunk:doc-customer-retention:1:0"
+          ],
+          "evidence_recall": 0.5,
+          "evidence_precision": 0.4,
+          "chunk_recall": 1.0,
+          "chunk_precision": 0.4,
+          "path_recall": 0.0
+        },
+        {
+          "case_id": "multi-api-auth-ledger",
+          "category": "multi_hop",
+          "answerable": true,
+          "query": "Trace how Acme API reaches the ledger through authentication.",
+          "expected_evidence_ids": [
+            "chunk:doc-api-overview:1:0",
+            "chunk:doc-auth:1:0",
+            "edge:acme api|DEPENDS_ON|acme auth",
+            "edge:acme auth|DEPENDS_ON|acme ledger"
+          ],
+          "retrieved_evidence_ids": [
+            "chunk:doc-api-overview:1:0",
+            "chunk:doc-gateway:1:0",
+            "chunk:doc-ledger-policies:1:0",
+            "chunk:doc-auth:1:0",
+            "chunk:doc-ledger-runbook:2:0"
+          ],
+          "expected_chunk_ids": [
+            "chunk:doc-api-overview:1:0",
+            "chunk:doc-auth:1:0"
+          ],
+          "evidence_recall": 0.5,
+          "evidence_precision": 0.4,
+          "chunk_recall": 1.0,
+          "chunk_precision": 0.4,
+          "path_recall": 0.0
+        },
+        {
+          "case_id": "multi-gateway-api-auth-ledger",
+          "category": "multi_hop",
+          "answerable": true,
+          "query": "How does Acme Gateway depend on the ledger through authentication?",
+          "expected_evidence_ids": [
+            "chunk:doc-gateway:1:0",
+            "chunk:doc-api-overview:1:0",
+            "chunk:doc-auth:1:0",
+            "edge:acme gateway|DEPENDS_ON|acme api",
+            "edge:acme api|DEPENDS_ON|acme auth",
+            "edge:acme auth|DEPENDS_ON|acme ledger"
+          ],
+          "retrieved_evidence_ids": [
+            "chunk:doc-gateway:1:0",
+            "chunk:doc-api-overview:1:0",
+            "chunk:doc-data-lake:1:0",
+            "chunk:doc-fraud:1:0",
+            "chunk:doc-billing:1:0"
+          ],
+          "expected_chunk_ids": [
+            "chunk:doc-gateway:1:0",
+            "chunk:doc-api-overview:1:0",
+            "chunk:doc-auth:1:0"
+          ],
+          "evidence_recall": 0.3333333333333333,
+          "evidence_precision": 0.4,
+          "chunk_recall": 0.6666666666666666,
+          "chunk_precision": 0.4,
+          "path_recall": 0.0
+        },
+        {
+          "case_id": "multi-billing-customer-access",
+          "category": "multi_hop",
+          "answerable": true,
+          "query": "Which access policy governs the customer record contained by Billing Service?",
+          "expected_evidence_ids": [
+            "chunk:doc-billing:1:0",
+            "chunk:doc-customer-retention:1:0",
+            "edge:billing service|CONTAINS|customer record",
+            "edge:customer record|GOVERNED_BY|access policy"
+          ],
+          "retrieved_evidence_ids": [
+            "chunk:doc-customer-retention:1:0",
+            "chunk:doc-audit:1:0",
+            "chunk:doc-billing:1:0",
+            "chunk:doc-ledger-policies:1:0",
+            "chunk:doc-fraud:1:0"
+          ],
+          "expected_chunk_ids": [
+            "chunk:doc-billing:1:0",
+            "chunk:doc-customer-retention:1:0"
+          ],
+          "evidence_recall": 0.5,
+          "evidence_precision": 0.4,
+          "chunk_recall": 1.0,
+          "chunk_precision": 0.4,
+          "path_recall": 0.0
+        },
+        {
+          "case_id": "multi-fraud-ledger-encryption",
+          "category": "multi_hop",
+          "answerable": true,
+          "query": "Which encryption policy governs the ledger used by Fraud Engine?",
+          "expected_evidence_ids": [
+            "chunk:doc-fraud:1:0",
+            "chunk:doc-ledger-policies:1:0",
+            "edge:fraud engine|DEPENDS_ON|acme ledger",
+            "edge:acme ledger|GOVERNED_BY|encryption policy"
+          ],
+          "retrieved_evidence_ids": [
+            "chunk:doc-ledger-policies:1:0",
+            "chunk:doc-data-lake:1:0",
+            "chunk:doc-fraud:1:0",
+            "chunk:doc-customer-retention:1:0",
+            "chunk:doc-gateway:1:0"
+          ],
+          "expected_chunk_ids": [
+            "chunk:doc-fraud:1:0",
+            "chunk:doc-ledger-policies:1:0"
+          ],
+          "evidence_recall": 0.5,
+          "evidence_precision": 0.4,
+          "chunk_recall": 1.0,
+          "chunk_precision": 0.4,
+          "path_recall": 0.0
+        },
+        {
+          "case_id": "multi-datalake-ledger-retention",
+          "category": "multi_hop",
+          "answerable": true,
+          "query": "Which retention policy governs the ledger used by Data Lake?",
+          "expected_evidence_ids": [
+            "chunk:doc-data-lake:1:0",
+            "chunk:doc-ledger-policies:1:0",
+            "edge:data lake|DEPENDS_ON|acme ledger",
+            "edge:acme ledger|GOVERNED_BY|retention policy"
+          ],
+          "retrieved_evidence_ids": [
+            "chunk:doc-data-lake:1:0",
+            "chunk:doc-customer-retention:1:0",
+            "chunk:doc-ledger-policies:1:0",
+            "chunk:doc-audit:1:0",
+            "chunk:doc-ledger-runbook:2:0"
+          ],
+          "expected_chunk_ids": [
+            "chunk:doc-data-lake:1:0",
+            "chunk:doc-ledger-policies:1:0"
+          ],
+          "evidence_recall": 0.5,
+          "evidence_precision": 0.4,
+          "chunk_recall": 1.0,
+          "chunk_precision": 0.4,
+          "path_recall": 0.0
+        },
+        {
+          "case_id": "multi-audit-customer-retention",
+          "category": "multi_hop",
+          "answerable": true,
+          "query": "Which retention policy governs the customer record contained in Audit Log?",
+          "expected_evidence_ids": [
+            "chunk:doc-audit:1:0",
+            "chunk:doc-customer-retention:1:0",
+            "edge:audit log|CONTAINS|customer record",
+            "edge:customer record|GOVERNED_BY|retention policy"
+          ],
+          "retrieved_evidence_ids": [
+            "chunk:doc-audit:1:0",
+            "chunk:doc-customer-retention:1:0",
+            "chunk:doc-ledger-policies:1:0",
+            "chunk:doc-auth:1:0",
+            "chunk:doc-fraud:1:0"
+          ],
+          "expected_chunk_ids": [
+            "chunk:doc-audit:1:0",
+            "chunk:doc-customer-retention:1:0"
+          ],
+          "evidence_recall": 0.5,
+          "evidence_precision": 0.4,
+          "chunk_recall": 1.0,
+          "chunk_precision": 0.4,
+          "path_recall": 0.0
+        },
+        {
+          "case_id": "multi-gateway-fraud-customer",
+          "category": "multi_hop",
+          "answerable": true,
+          "query": "Which customer record does Acme Gateway reach through Fraud Engine?",
+          "expected_evidence_ids": [
+            "chunk:doc-gateway:1:0",
+            "chunk:doc-fraud:1:0",
+            "edge:acme gateway|DEPENDS_ON|fraud engine",
+            "edge:fraud engine|DEPENDS_ON|customer record"
+          ],
+          "retrieved_evidence_ids": [
+            "chunk:doc-fraud:1:0",
+            "chunk:doc-gateway:1:0",
+            "chunk:doc-billing:1:0",
+            "chunk:doc-customer-retention:1:0",
+            "chunk:doc-audit:1:0"
+          ],
+          "expected_chunk_ids": [
+            "chunk:doc-gateway:1:0",
+            "chunk:doc-fraud:1:0"
+          ],
+          "evidence_recall": 0.5,
+          "evidence_precision": 0.4,
+          "chunk_recall": 1.0,
+          "chunk_precision": 0.4,
+          "path_recall": 0.0
+        },
+        {
+          "case_id": "multi-gateway-api-ledger-encryption",
+          "category": "multi_hop",
+          "answerable": true,
+          "query": "Which encryption policy governs the ledger reached from Acme Gateway?",
+          "expected_evidence_ids": [
+            "chunk:doc-gateway:1:0",
+            "chunk:doc-api-overview:1:0",
+            "chunk:doc-ledger-policies:1:0",
+            "edge:acme gateway|DEPENDS_ON|acme api",
+            "edge:acme api|DEPENDS_ON|acme ledger",
+            "edge:acme ledger|GOVERNED_BY|encryption policy"
+          ],
+          "retrieved_evidence_ids": [
+            "chunk:doc-ledger-policies:1:0",
+            "chunk:doc-gateway:1:0",
+            "chunk:doc-customer-retention:1:0",
+            "chunk:doc-audit:1:0",
+            "chunk:doc-auth:1:0"
+          ],
+          "expected_chunk_ids": [
+            "chunk:doc-gateway:1:0",
+            "chunk:doc-api-overview:1:0",
+            "chunk:doc-ledger-policies:1:0"
+          ],
+          "evidence_recall": 0.3333333333333333,
+          "evidence_precision": 0.4,
+          "chunk_recall": 0.6666666666666666,
+          "chunk_precision": 0.4,
+          "path_recall": 0.0
+        },
+        {
+          "case_id": "multi-billing-two-policies",
+          "category": "multi_hop",
+          "answerable": true,
+          "query": "Trace Billing Service to both its ledger retention policy and its customer access policy.",
+          "expected_evidence_ids": [
+            "chunk:doc-billing:1:0",
+            "chunk:doc-ledger-policies:1:0",
+            "chunk:doc-customer-retention:1:0",
+            "edge:billing service|DEPENDS_ON|acme ledger",
+            "edge:acme ledger|GOVERNED_BY|retention policy",
+            "edge:billing service|CONTAINS|customer record",
+            "edge:customer record|GOVERNED_BY|access policy"
+          ],
+          "retrieved_evidence_ids": [
+            "chunk:doc-customer-retention:1:0",
+            "chunk:doc-billing:1:0",
+            "chunk:doc-audit:1:0",
+            "chunk:doc-ledger-policies:1:0",
+            "chunk:doc-fraud:1:0"
+          ],
+          "expected_chunk_ids": [
+            "chunk:doc-billing:1:0",
+            "chunk:doc-ledger-policies:1:0",
+            "chunk:doc-customer-retention:1:0"
+          ],
+          "evidence_recall": 0.42857142857142855,
+          "evidence_precision": 0.6,
+          "chunk_recall": 1.0,
+          "chunk_precision": 0.6,
+          "path_recall": 0.0
+        },
+        {
+          "case_id": "ambiguous-ledger",
+          "category": "ambiguous",
+          "answerable": true,
+          "query": "Which policy governs the ledger?",
+          "expected_evidence_ids": [
+            "chunk:doc-ledger-policies:1:0",
+            "edge:acme ledger|GOVERNED_BY|retention policy",
+            "edge:acme ledger|GOVERNED_BY|encryption policy"
+          ],
+          "retrieved_evidence_ids": [
+            "chunk:doc-ledger-policies:1:0",
+            "chunk:doc-customer-retention:1:0",
+            "chunk:doc-audit:1:0",
+            "chunk:doc-ledger-runbook:2:0",
+            "chunk:doc-auth:1:0"
+          ],
+          "expected_chunk_ids": [
+            "chunk:doc-ledger-policies:1:0"
+          ],
+          "evidence_recall": 0.3333333333333333,
+          "evidence_precision": 0.2,
+          "chunk_recall": 1.0,
+          "chunk_precision": 0.2,
+          "path_recall": null
+        },
+        {
+          "case_id": "ambiguous-auth",
+          "category": "ambiguous",
+          "answerable": true,
+          "query": "What does the auth service depend on?",
+          "expected_evidence_ids": [
+            "chunk:doc-auth:1:0",
+            "edge:acme auth|DEPENDS_ON|acme ledger"
+          ],
+          "retrieved_evidence_ids": [
+            "chunk:doc-auth:1:0",
+            "chunk:doc-api-overview:1:0",
+            "chunk:doc-billing:1:0",
+            "chunk:doc-data-lake:1:0",
+            "chunk:doc-fraud:1:0"
+          ],
+          "expected_chunk_ids": [
+            "chunk:doc-auth:1:0"
+          ],
+          "evidence_recall": 0.5,
+          "evidence_precision": 0.2,
+          "chunk_recall": 1.0,
+          "chunk_precision": 0.2,
+          "path_recall": null
+        },
+        {
+          "case_id": "ambiguous-retention",
+          "category": "ambiguous",
+          "answerable": true,
+          "query": "What do the retention rules require?",
+          "expected_evidence_ids": [
+            "chunk:doc-ledger-policies:1:0"
+          ],
+          "retrieved_evidence_ids": [
+            "chunk:doc-customer-retention:1:0",
+            "chunk:doc-ledger-policies:1:0",
+            "chunk:doc-ledger-runbook:2:0",
+            "chunk:doc-audit:1:0",
+            "chunk:doc-auth:1:0"
+          ],
+          "expected_chunk_ids": [
+            "chunk:doc-ledger-policies:1:0"
+          ],
+          "evidence_recall": 1.0,
+          "evidence_precision": 0.2,
+          "chunk_recall": 1.0,
+          "chunk_precision": 0.2,
+          "path_recall": null
+        },
+        {
+          "case_id": "ambiguous-customer-data",
+          "category": "ambiguous",
+          "answerable": true,
+          "query": "Which access policy applies to customer data?",
+          "expected_evidence_ids": [
+            "chunk:doc-customer-retention:1:0",
+            "edge:customer record|GOVERNED_BY|access policy"
+          ],
+          "retrieved_evidence_ids": [
+            "chunk:doc-customer-retention:1:0",
+            "chunk:doc-audit:1:0",
+            "chunk:doc-fraud:1:0",
+            "chunk:doc-data-lake:1:0",
+            "chunk:doc-gateway:1:0"
+          ],
+          "expected_chunk_ids": [
+            "chunk:doc-customer-retention:1:0"
+          ],
+          "evidence_recall": 0.5,
+          "evidence_precision": 0.2,
+          "chunk_recall": 1.0,
+          "chunk_precision": 0.2,
+          "path_recall": null
+        },
+        {
+          "case_id": "unanswerable-world-cup",
+          "category": "unanswerable",
+          "answerable": false,
+          "query": "Who won the 1998 World Cup?",
+          "expected_evidence_ids": [],
+          "retrieved_evidence_ids": [
+            "chunk:doc-ledger-policies:1:0",
+            "chunk:doc-customer-retention:1:0",
+            "chunk:doc-ledger-runbook:2:0",
+            "chunk:doc-audit:1:0",
+            "chunk:doc-auth:1:0"
+          ],
+          "expected_chunk_ids": [],
+          "evidence_recall": null,
+          "evidence_precision": null,
+          "chunk_recall": null,
+          "chunk_precision": null,
+          "path_recall": null
+        },
+        {
+          "case_id": "unanswerable-sourdough",
+          "category": "unanswerable",
+          "answerable": false,
+          "query": "How do I bake sourdough bread?",
+          "expected_evidence_ids": [],
+          "retrieved_evidence_ids": [],
+          "expected_chunk_ids": [],
+          "evidence_recall": null,
+          "evidence_precision": null,
+          "chunk_recall": null,
+          "chunk_precision": null,
+          "path_recall": null
+        },
+        {
+          "case_id": "unanswerable-swallow",
+          "category": "unanswerable",
+          "answerable": false,
+          "query": "What is the airspeed velocity of an unladen swallow?",
+          "expected_evidence_ids": [],
+          "retrieved_evidence_ids": [
+            "chunk:doc-customer-retention:1:0",
+            "chunk:doc-audit:1:0",
+            "chunk:doc-ledger-policies:1:0",
+            "chunk:doc-api-overview:1:0",
+            "chunk:doc-ledger-runbook:2:0"
+          ],
+          "expected_chunk_ids": [],
+          "evidence_recall": null,
+          "evidence_precision": null,
+          "chunk_recall": null,
+          "chunk_precision": null,
+          "path_recall": null
+        },
+        {
+          "case_id": "unanswerable-mars",
+          "category": "unanswerable",
+          "answerable": false,
+          "query": "What is the capital city of Mars?",
+          "expected_evidence_ids": [],
+          "retrieved_evidence_ids": [
+            "chunk:doc-customer-retention:1:0",
+            "chunk:doc-audit:1:0",
+            "chunk:doc-ledger-policies:1:0",
+            "chunk:doc-api-overview:1:0",
+            "chunk:doc-ledger-runbook:2:0"
+          ],
+          "expected_chunk_ids": [],
+          "evidence_recall": null,
+          "evidence_precision": null,
+          "chunk_recall": null,
+          "chunk_precision": null,
+          "path_recall": null
+        }
+      ]
+    },
+    {
+      "suite": "vault",
+      "corpus_hash": "c22f34b7a50aedc283f5b1b4804b6dec69545dc34055bf825e472e59eda31626",
+      "documents_indexed": 35,
+      "chunks_indexed": 262,
+      "summary": {
+        "cases": 13,
+        "answerable_cases": 11,
+        "unanswerable_cases": 2,
+        "evaluated_cases": 11,
+        "multi_hop_cases": 5,
+        "evidence_recall": 0.26926406926406926,
+        "evidence_precision": 0.2,
+        "chunk_cases": 11,
+        "chunk_recall": 0.6515151515151515,
+        "chunk_precision": 0.2,
+        "path_recall": 0.0
+      },
+      "cases": [
+        {
+          "case_id": "bridge-pod-to-auth-role",
+          "category": "multi_hop",
+          "answerable": true,
+          "query": "When a Kubernetes Pod authenticates with its service account, which role does Vault authorize it for?",
+          "expected_evidence_ids": [
+            "edge:kubernetes pod|DEPENDS_ON|kubernetes serviceaccount",
+            "chunk:vault-auth-kubernetes:1:0",
+            "edge:kubernetes serviceaccount|DEPENDS_ON|kubernetes auth method",
+            "chunk:vault-auth-kubernetes:1:6",
+            "edge:kubernetes auth method|CONTAINS|kubernetes auth role"
+          ],
+          "retrieved_evidence_ids": [
+            "chunk:vault-auth-kubernetes:1:2",
+            "chunk:vault-auth-kubernetes:1:6",
+            "chunk:vault-secrets-kubernetes:1:0",
+            "chunk:vault-secrets-kubernetes:1:1",
+            "chunk:vault-auth-kubernetes:1:3"
+          ],
+          "expected_chunk_ids": [
+            "chunk:vault-auth-kubernetes:1:0",
+            "chunk:vault-auth-kubernetes:1:6"
+          ],
+          "evidence_recall": 0.2,
+          "evidence_precision": 0.2,
+          "chunk_recall": 0.5,
+          "chunk_precision": 0.2,
+          "path_recall": 0.0
+        },
+        {
+          "case_id": "bridge-service-account-to-token",
+          "category": "multi_hop",
+          "answerable": true,
+          "query": "How does authentication work for a Kubernetes service account, and which client token does Vault issue?",
+          "expected_evidence_ids": [
+            "edge:kubernetes serviceaccount|DEPENDS_ON|kubernetes auth method",
+            "chunk:vault-auth-kubernetes:1:6",
+            "edge:kubernetes auth method|CONTAINS|kubernetes auth role",
+            "edge:kubernetes auth role|AFFECTS|vault token"
+          ],
+          "retrieved_evidence_ids": [
+            "chunk:vault-secrets-kubernetes:1:3",
+            "chunk:vault-concepts-identity:1:1",
+            "chunk:vault-secrets-kubernetes:1:0",
+            "chunk:vault-auth-kubernetes:1:6",
+            "chunk:vault-secrets-kubernetes:1:1"
+          ],
+          "expected_chunk_ids": [
+            "chunk:vault-auth-kubernetes:1:6"
+          ],
+          "evidence_recall": 0.25,
+          "evidence_precision": 0.2,
+          "chunk_recall": 1.0,
+          "chunk_precision": 0.2,
+          "path_recall": 0.0
+        },
+        {
+          "case_id": "bridge-token-policy-to-database-engine",
+          "category": "multi_hop",
+          "answerable": true,
+          "query": "Which access rules govern the client token minted for a Kubernetes Auth Role, and which secrets engine can those rules reach?",
+          "expected_evidence_ids": [
+            "edge:kubernetes auth role|AFFECTS|vault token",
+            "chunk:vault-auth-kubernetes:1:6",
+            "edge:vault token|GOVERNED_BY|vault policy",
+            "chunk:vault-concepts-authentication:1:5",
+            "edge:vault policy|AFFECTS|vault database secrets engine",
+            "chunk:vault-concepts-policies:1:8"
+          ],
+          "retrieved_evidence_ids": [
+            "chunk:vault-secrets-kubernetes:1:5",
+            "chunk:vault-secrets-kubernetes:1:0",
+            "chunk:vault-secrets-kubernetes:1:3",
+            "chunk:vault-secrets-databases-postgresql:1:1",
+            "chunk:vault-auth-kubernetes:1:6"
+          ],
+          "expected_chunk_ids": [
+            "chunk:vault-auth-kubernetes:1:6",
+            "chunk:vault-concepts-authentication:1:5",
+            "chunk:vault-concepts-policies:1:8"
+          ],
+          "evidence_recall": 0.16666666666666666,
+          "evidence_precision": 0.2,
+          "chunk_recall": 0.3333333333333333,
+          "chunk_precision": 0.2,
+          "path_recall": 0.0
+        },
+        {
+          "case_id": "bridge-database-engine-to-payroll-credential",
+          "category": "multi_hop",
+          "answerable": true,
+          "query": "Which PostgreSQL-compatible plugin mounted by the Vault Database Secrets Engine manages accounts in the payroll store?",
+          "expected_evidence_ids": [
+            "edge:vault database secrets engine|CONTAINS|postgresql database secrets engine",
+            "chunk:vault-secrets-databases-postgresql:1:0",
+            "edge:postgresql database secrets engine|AFFECTS|payroll database",
+            "edge:payroll database|CONTAINS|dynamic database credential"
+          ],
+          "retrieved_evidence_ids": [
+            "chunk:vault-secrets-databases-postgresql:1:0",
+            "chunk:vault-secrets-databases-postgresql:1:5",
+            "chunk:vault-secrets-databases-postgresql:1:1",
+            "chunk:vault-secrets-databases-custom:1:4",
+            "chunk:vault-command-secrets-tune:1:5"
+          ],
+          "expected_chunk_ids": [
+            "chunk:vault-secrets-databases-postgresql:1:0"
+          ],
+          "evidence_recall": 0.25,
+          "evidence_precision": 0.2,
+          "chunk_recall": 1.0,
+          "chunk_precision": 0.2,
+          "path_recall": 0.0
+        },
+        {
+          "case_id": "bridge-payroll-credential-to-lease",
+          "category": "multi_hop",
+          "answerable": true,
+          "query": "How does a Payroll Database generated account stay valid, and what controls its expiry?",
+          "expected_evidence_ids": [
+            "edge:payroll database|CONTAINS|dynamic database credential",
+            "chunk:vault-secrets-databases-postgresql:1:0",
+            "edge:dynamic database credential|DEPENDS_ON|vault lease",
+            "chunk:vault-secrets-databases:1:1"
+          ],
+          "retrieved_evidence_ids": [
+            "chunk:vault-command-lease-renew:1:1",
+            "chunk:vault-secrets-databases-postgresql:1:2",
+            "chunk:vault-concepts-response-wrapping:1:10",
+            "chunk:vault-concepts-identity:1:1",
+            "chunk:vault-auth-kubernetes:1:3"
+          ],
+          "expected_chunk_ids": [
+            "chunk:vault-secrets-databases-postgresql:1:0",
+            "chunk:vault-secrets-databases:1:1"
+          ],
+          "evidence_recall": 0.0,
+          "evidence_precision": 0.0,
+          "chunk_recall": 0.0,
+          "chunk_precision": 0.0,
+          "path_recall": 0.0
+        },
+        {
+          "case_id": "single-kubernetes-role-policy",
+          "category": "single_hop",
+          "answerable": true,
+          "query": "Which Vault policy is assigned by the Kubernetes Auth Role for the myapp service account?",
+          "expected_evidence_ids": [
+            "edge:kubernetes auth role|GOVERNED_BY|vault policy",
+            "chunk:vault-auth-kubernetes:1:2"
+          ],
+          "retrieved_evidence_ids": [
+            "chunk:vault-auth-kubernetes:1:6",
+            "chunk:vault-auth-kubernetes:1:2",
+            "chunk:vault-secrets-kubernetes:1:0",
+            "chunk:vault-secrets-kubernetes:1:3",
+            "chunk:vault-secrets-kubernetes:1:1"
+          ],
+          "expected_chunk_ids": [
+            "chunk:vault-auth-kubernetes:1:2"
+          ],
+          "evidence_recall": 0.5,
+          "evidence_precision": 0.2,
+          "chunk_recall": 1.0,
+          "chunk_precision": 0.2,
+          "path_recall": null
+        },
+        {
+          "case_id": "single-dynamic-credential-lease",
+          "category": "single_hop",
+          "answerable": true,
+          "query": "Does a Dynamic Database Credential depend on a Vault Lease?",
+          "expected_evidence_ids": [
+            "edge:dynamic database credential|DEPENDS_ON|vault lease",
+            "chunk:vault-secrets-databases:1:1"
+          ],
+          "retrieved_evidence_ids": [
+            "chunk:vault-concepts-password-policies:1:5",
+            "chunk:vault-concepts-lease:1:1",
+            "chunk:vault-secrets-databases-postgresql:1:2",
+            "chunk:vault-command-lease-renew:1:3",
+            "chunk:vault-concepts-lease:1:8"
+          ],
+          "expected_chunk_ids": [
+            "chunk:vault-secrets-databases:1:1"
+          ],
+          "evidence_recall": 0.0,
+          "evidence_precision": 0.0,
+          "chunk_recall": 0.0,
+          "chunk_precision": 0.0,
+          "path_recall": null
+        },
+        {
+          "case_id": "single-identity-token",
+          "category": "single_hop",
+          "answerable": true,
+          "query": "Which Vault identity contains the authenticated Vault Token?",
+          "expected_evidence_ids": [
+            "edge:vault identity entity|CONTAINS|vault token",
+            "chunk:vault-concepts-identity:1:2"
+          ],
+          "retrieved_evidence_ids": [
+            "chunk:vault-concepts-identity:1:2",
+            "chunk:vault-concepts-authentication:1:5",
+            "chunk:vault-auth-token:1:5",
+            "chunk:vault-auth-token:1:1",
+            "chunk:vault-internals-token:1:2"
+          ],
+          "expected_chunk_ids": [
+            "chunk:vault-concepts-identity:1:2"
+          ],
+          "evidence_recall": 0.5,
+          "evidence_precision": 0.2,
+          "chunk_recall": 1.0,
+          "chunk_precision": 0.2,
+          "path_recall": null
+        },
+        {
+          "case_id": "single-audit-device-log",
+          "category": "single_hop",
+          "answerable": true,
+          "query": "What does a Vault Audit Device retain when recording API activity?",
+          "expected_evidence_ids": [
+            "edge:vault audit device|CONTAINS|vault audit log",
+            "chunk:vault-audit-devices:1:0"
+          ],
+          "retrieved_evidence_ids": [
+            "chunk:vault-audit-devices:1:0",
+            "chunk:vault-audit-devices:1:3",
+            "chunk:vault-audit-best-practices:1:5",
+            "chunk:vault-audit-devices:1:7",
+            "chunk:vault-audit-best-practices:1:2"
+          ],
+          "expected_chunk_ids": [
+            "chunk:vault-audit-devices:1:0"
+          ],
+          "evidence_recall": 0.5,
+          "evidence_precision": 0.2,
+          "chunk_recall": 1.0,
+          "chunk_precision": 0.2,
+          "path_recall": null
+        },
+        {
+          "case_id": "ambiguous-lease-ownership",
+          "category": "ambiguous",
+          "answerable": true,
+          "query": "Does the lease lifecycle belong to the Vault Token or to the dynamic database credential issued for a database?",
+          "expected_evidence_ids": [
+            "edge:vault token|CONTAINS|vault lease",
+            "chunk:vault-concepts-tokens:1:13",
+            "edge:vault lease|CONTAINS|dynamic database credential",
+            "chunk:vault-concepts-lease:1:9",
+            "edge:dynamic database credential|DEPENDS_ON|vault lease",
+            "chunk:vault-secrets-databases:1:1"
+          ],
+          "retrieved_evidence_ids": [
+            "chunk:vault-concepts-lease:1:1",
+            "chunk:vault-command-lease-renew:1:1",
+            "chunk:vault-concepts-lease:1:9",
+            "chunk:vault-concepts-lease:1:2",
+            "chunk:vault-concepts-lease:1:7"
+          ],
+          "expected_chunk_ids": [
+            "chunk:vault-concepts-tokens:1:13",
+            "chunk:vault-concepts-lease:1:9",
+            "chunk:vault-secrets-databases:1:1"
+          ],
+          "evidence_recall": 0.16666666666666666,
+          "evidence_precision": 0.2,
+          "chunk_recall": 0.3333333333333333,
+          "chunk_precision": 0.2,
+          "path_recall": null
+        },
+        {
+          "case_id": "ambiguous-agent-or-proxy",
+          "category": "ambiguous",
+          "answerable": true,
+          "query": "Which component automatically renews cached tokens and leases: Vault Agent Process or Vault Proxy?",
+          "expected_evidence_ids": [
+            "edge:vault agent process|DEPENDS_ON|vault token",
+            "chunk:vault-auto-auth:1:0",
+            "edge:vault agent process|AFFECTS|vault lease",
+            "chunk:vault-agent:1:3",
+            "edge:vault proxy|DEPENDS_ON|vault token",
+            "chunk:vault-proxy:1:5",
+            "edge:vault proxy|AFFECTS|vault lease"
+          ],
+          "retrieved_evidence_ids": [
+            "chunk:vault-agent:1:3",
+            "chunk:vault-proxy:1:5",
+            "chunk:vault-proxy:1:1",
+            "chunk:vault-auto-auth:1:0",
+            "chunk:vault-agent:1:0"
+          ],
+          "expected_chunk_ids": [
+            "chunk:vault-auto-auth:1:0",
+            "chunk:vault-agent:1:3",
+            "chunk:vault-proxy:1:5"
+          ],
+          "evidence_recall": 0.42857142857142855,
+          "evidence_precision": 0.6,
+          "chunk_recall": 1.0,
+          "chunk_precision": 0.6,
+          "path_recall": null
+        },
+        {
+          "case_id": "unanswerable-css-grafana-sidebar",
+          "category": "unanswerable",
+          "answerable": false,
+          "query": "Which CSS media query breakpoint controls the collapsed sidebar on the Grafana dashboard?",
+          "expected_evidence_ids": [],
+          "retrieved_evidence_ids": [
+            "chunk:vault-auto-auth:1:5",
+            "chunk:vault-proxy:1:3",
+            "chunk:vault-concepts-response-wrapping:1:10",
+            "chunk:vault-agent:1:2",
+            "chunk:vault-concepts-identity:1:6"
+          ],
+          "expected_chunk_ids": [],
+          "evidence_recall": null,
+          "evidence_precision": null,
+          "chunk_recall": null,
+          "chunk_precision": null,
+          "path_recall": null
+        },
+        {
+          "case_id": "unanswerable-dishwasher-energy-star",
+          "category": "unanswerable",
+          "answerable": false,
+          "query": "How many gallons of water does a commercial dishwashing cycle use under the ENERGY STAR standard?",
+          "expected_evidence_ids": [],
+          "retrieved_evidence_ids": [
+            "chunk:vault-concepts-authentication:1:6",
+            "chunk:vault-command-token-create:1:3",
+            "chunk:vault-audit-best-practices:1:1",
+            "chunk:vault-command-policy-list:1:2",
+            "chunk:vault-concepts-response-wrapping:1:11"
+          ],
+          "expected_chunk_ids": [],
+          "evidence_recall": null,
+          "evidence_precision": null,
+          "chunk_recall": null,
+          "chunk_precision": null,
+          "path_recall": null
+        }
+      ]
+    },
+    {
+      "suite": "supply_chain",
+      "corpus_hash": "27992fdc2c1dfbb601f56a289667a2ef39fa0f4299b1ff4b4516d86134ce88c5",
+      "documents_indexed": 15,
+      "chunks_indexed": 66,
+      "summary": {
+        "cases": 24,
+        "answerable_cases": 19,
+        "unanswerable_cases": 5,
+        "evaluated_cases": 19,
+        "multi_hop_cases": 6,
+        "evidence_recall": 0.4473684210526316,
+        "evidence_precision": 0.23157894736842108,
+        "chunk_cases": 19,
+        "chunk_recall": 0.8421052631578947,
+        "chunk_precision": 0.23157894736842108,
+        "path_recall": 0.0
+      },
+      "cases": [
+        {
+          "case_id": "single-spring4shell",
+          "category": "single_hop",
+          "answerable": true,
+          "query": "Is Maven:org.springframework:spring-beans@4.3.22.RELEASE affected by CVE-2022-22965?",
+          "expected_evidence_ids": [
+            "edge:maven org springframework spring beans 4 3 22 release|AFFECTS|cve 2022 22965",
+            "chunk:osv-ghsa-36p3-wjmg-h94x:1:2"
+          ],
+          "retrieved_evidence_ids": [
+            "chunk:osv-ghsa-hh26-6xwr-ggv7:1:2",
+            "chunk:osv-ghsa-36p3-wjmg-h94x:1:3",
+            "chunk:osv-ghsa-36p3-wjmg-h94x:1:2",
+            "chunk:deps-cloudfoundry-identity-server-4.30.0:1:8",
+            "chunk:deps-cloudfoundry-identity-server-4.30.0:1:6"
+          ],
+          "expected_chunk_ids": [
+            "chunk:osv-ghsa-36p3-wjmg-h94x:1:2"
+          ],
+          "evidence_recall": 0.5,
+          "evidence_precision": 0.2,
+          "chunk_recall": 1.0,
+          "chunk_precision": 0.2,
+          "path_recall": null
+        },
+        {
+          "case_id": "single-spring-upload-dos",
+          "category": "single_hop",
+          "answerable": true,
+          "query": "Is Maven:org.springframework:spring-beans@4.3.22.RELEASE affected by CVE-2022-22970?",
+          "expected_evidence_ids": [
+            "edge:maven org springframework spring beans 4 3 22 release|AFFECTS|cve 2022 22970",
+            "chunk:osv-ghsa-hh26-6xwr-ggv7:1:2"
+          ],
+          "retrieved_evidence_ids": [
+            "chunk:osv-ghsa-hh26-6xwr-ggv7:1:2",
+            "chunk:osv-ghsa-36p3-wjmg-h94x:1:3",
+            "chunk:osv-ghsa-36p3-wjmg-h94x:1:2",
+            "chunk:deps-cloudfoundry-identity-server-4.30.0:1:8",
+            "chunk:deps-cloudfoundry-identity-server-4.30.0:1:6"
+          ],
+          "expected_chunk_ids": [
+            "chunk:osv-ghsa-hh26-6xwr-ggv7:1:2"
+          ],
+          "evidence_recall": 0.5,
+          "evidence_precision": 0.2,
+          "chunk_recall": 1.0,
+          "chunk_precision": 0.2,
+          "path_recall": null
+        },
+        {
+          "case_id": "single-commons-io-traversal",
+          "category": "single_hop",
+          "answerable": true,
+          "query": "Is Maven:commons-io:commons-io@2.6 affected by CVE-2021-29425?",
+          "expected_evidence_ids": [
+            "edge:maven commons io commons io 2 6|AFFECTS|cve 2021 29425",
+            "chunk:osv-ghsa-gwrp-pvrq-jmwv:1:2"
+          ],
+          "retrieved_evidence_ids": [
+            "chunk:osv-ghsa-gwrp-pvrq-jmwv:1:2",
+            "chunk:deps-cloudfoundry-identity-server-4.30.0:1:2",
+            "chunk:osv-ghsa-gwrp-pvrq-jmwv:1:0",
+            "chunk:osv-ghsa-36p3-wjmg-h94x:1:3",
+            "chunk:osv-ghsa-hh26-6xwr-ggv7:1:2"
+          ],
+          "expected_chunk_ids": [
+            "chunk:osv-ghsa-gwrp-pvrq-jmwv:1:2"
+          ],
+          "evidence_recall": 0.5,
+          "evidence_precision": 0.2,
+          "chunk_recall": 1.0,
+          "chunk_precision": 0.2,
+          "path_recall": null
+        },
+        {
+          "case_id": "single-sharp-libheif",
+          "category": "single_hop",
+          "answerable": true,
+          "query": "Which vulnerability in npm:sharp@0.35.3 relates to libheif?",
+          "expected_evidence_ids": [
+            "edge:npm sharp 0 35 3|AFFECTS|cve 2026 114112",
+            "chunk:osv-ghsa-rgj7-g3m4-5g8c:1:2"
+          ],
+          "retrieved_evidence_ids": [
+            "chunk:osv-ghsa-rgj7-g3m4-5g8c:1:2",
+            "chunk:osv-ghsa-wq5f-xc86-pv6w:1:2",
+            "chunk:deps-next-16.3.1:1:6",
+            "chunk:deps-next-16.3.1:1:7",
+            "chunk:osv-ghsa-rgj7-g3m4-5g8c:1:1"
+          ],
+          "expected_chunk_ids": [
+            "chunk:osv-ghsa-rgj7-g3m4-5g8c:1:2"
+          ],
+          "evidence_recall": 0.5,
+          "evidence_precision": 0.2,
+          "chunk_recall": 1.0,
+          "chunk_precision": 0.2,
+          "path_recall": null
+        },
+        {
+          "case_id": "single-semver-redos",
+          "category": "single_hop",
+          "answerable": true,
+          "query": "What range-parsing denial of service advisory affects npm:semver@7.8.5?",
+          "expected_evidence_ids": [
+            "edge:npm semver 7 8 5|AFFECTS|cve 2026 137201",
+            "chunk:osv-ghsa-rfgr-cjwv-66j6:1:2"
+          ],
+          "retrieved_evidence_ids": [
+            "chunk:osv-ghsa-rfgr-cjwv-66j6:1:2",
+            "chunk:deps-next-16.3.1:1:7",
+            "chunk:osv-ghsa-rfgr-cjwv-66j6:1:0",
+            "chunk:osv-ghsa-rfgr-cjwv-66j6:1:1",
+            "chunk:osv-ghsa-hh26-6xwr-ggv7:1:2"
+          ],
+          "expected_chunk_ids": [
+            "chunk:osv-ghsa-rfgr-cjwv-66j6:1:2"
+          ],
+          "evidence_recall": 0.5,
+          "evidence_precision": 0.2,
+          "chunk_recall": 1.0,
+          "chunk_precision": 0.2,
+          "path_recall": null
+        },
+        {
+          "case_id": "single-transformers-bypass",
+          "category": "single_hop",
+          "answerable": true,
+          "query": "Is PyPI:transformers@5.15.0 affected by CVE-2026-145808?",
+          "expected_evidence_ids": [
+            "edge:pypi transformers 5 15 0|AFFECTS|cve 2026 145808",
+            "chunk:osv-ghsa-p9cj-vqc4-6qf6:1:2"
+          ],
+          "retrieved_evidence_ids": [
+            "chunk:osv-ghsa-p9cj-vqc4-6qf6:1:2",
+            "chunk:deps-transformers-5.15.0:1:0",
+            "chunk:osv-ghsa-28fh-3wp4-rx6v:1:3",
+            "chunk:osv-ghsa-wq5f-xc86-pv6w:1:2",
+            "chunk:osv-ghsa-26p8-2jq9-3vq9:1:2"
+          ],
+          "expected_chunk_ids": [
+            "chunk:osv-ghsa-p9cj-vqc4-6qf6:1:2"
+          ],
+          "evidence_recall": 0.5,
+          "evidence_precision": 0.2,
+          "chunk_recall": 1.0,
+          "chunk_precision": 0.2,
+          "path_recall": null
+        },
+        {
+          "case_id": "single-mlflow-authz",
+          "category": "single_hop",
+          "answerable": true,
+          "query": "Which authorization bypass affects PyPI:mlflow-skinny@3.15.1?",
+          "expected_evidence_ids": [
+            "edge:pypi mlflow skinny 3 15 1|AFFECTS|cve 2026 150441",
+            "chunk:osv-ghsa-28fh-3wp4-rx6v:1:3"
+          ],
+          "retrieved_evidence_ids": [
+            "chunk:osv-ghsa-28fh-3wp4-rx6v:1:3",
+            "chunk:deps-mlflow-3.15.1:1:5",
+            "chunk:osv-ghsa-28fh-3wp4-rx6v:1:2",
+            "chunk:deps-mlflow-3.15.1:1:3",
+            "chunk:deps-mlflow-3.15.1:1:0"
+          ],
+          "expected_chunk_ids": [
+            "chunk:osv-ghsa-28fh-3wp4-rx6v:1:3"
+          ],
+          "evidence_recall": 0.5,
+          "evidence_precision": 0.2,
+          "chunk_recall": 1.0,
+          "chunk_precision": 0.2,
+          "path_recall": null
+        },
+        {
+          "case_id": "ambiguous-sharp-advisories",
+          "category": "ambiguous",
+          "answerable": true,
+          "query": "List both advisories that affect npm:sharp@0.35.3.",
+          "expected_evidence_ids": [
+            "edge:npm sharp 0 35 3|AFFECTS|cve 2026 114112",
+            "chunk:osv-ghsa-rgj7-g3m4-5g8c:1:2",
+            "edge:npm sharp 0 35 3|AFFECTS|cve 2026 114111",
+            "chunk:osv-ghsa-wq5f-xc86-pv6w:1:2"
+          ],
+          "retrieved_evidence_ids": [
+            "chunk:deps-next-16.3.1:1:6",
+            "chunk:deps-next-16.3.1:1:7",
+            "chunk:osv-ghsa-wq5f-xc86-pv6w:1:2",
+            "chunk:osv-ghsa-rgj7-g3m4-5g8c:1:2",
+            "chunk:deps-next-16.3.1:1:4"
+          ],
+          "expected_chunk_ids": [
+            "chunk:osv-ghsa-rgj7-g3m4-5g8c:1:2",
+            "chunk:osv-ghsa-wq5f-xc86-pv6w:1:2"
+          ],
+          "evidence_recall": 0.5,
+          "evidence_precision": 0.4,
+          "chunk_recall": 1.0,
+          "chunk_precision": 0.4,
+          "path_recall": null
+        },
+        {
+          "case_id": "ambiguous-mlflow-advisories",
+          "category": "ambiguous",
+          "answerable": true,
+          "query": "List both advisories that affect PyPI:mlflow@3.15.1.",
+          "expected_evidence_ids": [
+            "edge:pypi mlflow 3 15 1|AFFECTS|cve 2026 150441",
+            "chunk:osv-ghsa-28fh-3wp4-rx6v:1:2",
+            "edge:pypi mlflow 3 15 1|AFFECTS|cve 2026 116692",
+            "chunk:osv-ghsa-26p8-2jq9-3vq9:1:2"
+          ],
+          "retrieved_evidence_ids": [
+            "chunk:deps-mlflow-3.15.1:1:5",
+            "chunk:deps-mlflow-3.15.1:1:3",
+            "chunk:deps-mlflow-3.15.1:1:0",
+            "chunk:deps-mlflow-3.15.1:1:4",
+            "chunk:deps-mlflow-3.15.1:1:1"
+          ],
+          "expected_chunk_ids": [
+            "chunk:osv-ghsa-28fh-3wp4-rx6v:1:2",
+            "chunk:osv-ghsa-26p8-2jq9-3vq9:1:2"
+          ],
+          "evidence_recall": 0.0,
+          "evidence_precision": 0.0,
+          "chunk_recall": 0.0,
+          "chunk_precision": 0.0,
+          "path_recall": null
+        },
+        {
+          "case_id": "multi-geode-spring-version",
+          "category": "multi_hop",
+          "answerable": true,
+          "query": "Which Spring Beans version does Maven:org.apache.geode:geode-core@2.0.2 reach through Spring AOP?",
+          "expected_evidence_ids": [
+            "edge:maven org apache geode geode core 2 0 2|DEPENDS_ON|maven org springframework spring aop 6 1 21",
+            "chunk:deps-geode-core-2.0.2:1:0",
+            "edge:maven org springframework spring aop 6 1 21|DEPENDS_ON|maven org springframework spring beans 6 1 21",
+            "chunk:deps-geode-core-2.0.2:1:1"
+          ],
+          "retrieved_evidence_ids": [
+            "chunk:deps-geode-core-2.0.2:1:0",
+            "chunk:deps-geode-core-2.0.2:1:1",
+            "chunk:osv-ghsa-hh26-6xwr-ggv7:1:2",
+            "chunk:deps-cloudfoundry-identity-server-4.30.0:1:2",
+            "chunk:osv-ghsa-36p3-wjmg-h94x:1:2"
+          ],
+          "expected_chunk_ids": [
+            "chunk:deps-geode-core-2.0.2:1:0",
+            "chunk:deps-geode-core-2.0.2:1:1"
+          ],
+          "evidence_recall": 0.5,
+          "evidence_precision": 0.4,
+          "chunk_recall": 1.0,
+          "chunk_precision": 0.4,
+          "path_recall": 0.0
+        },
+        {
+          "case_id": "multi-cloudfoundry-commons-io",
+          "category": "multi_hop",
+          "answerable": true,
+          "query": "Starting from Maven:org.cloudfoundry.identity:cloudfoundry-identity-server@4.30.0, which advisory affects the pinned Commons IO dependency?",
+          "expected_evidence_ids": [
+            "edge:maven org cloudfoundry identity cloudfoundry identity server 4 30 0|DEPENDS_ON|maven commons io commons io 2 6",
+            "chunk:deps-cloudfoundry-identity-server-4.30.0:1:2",
+            "edge:maven commons io commons io 2 6|AFFECTS|cve 2021 29425",
+            "chunk:osv-ghsa-gwrp-pvrq-jmwv:1:2"
+          ],
+          "retrieved_evidence_ids": [
+            "chunk:deps-cloudfoundry-identity-server-4.30.0:1:2",
+            "chunk:deps-cloudfoundry-identity-server-4.30.0:1:0",
+            "chunk:deps-cloudfoundry-identity-server-4.30.0:1:3",
+            "chunk:deps-cloudfoundry-identity-server-4.30.0:1:8",
+            "chunk:deps-cloudfoundry-identity-server-4.30.0:1:6"
+          ],
+          "expected_chunk_ids": [
+            "chunk:deps-cloudfoundry-identity-server-4.30.0:1:2",
+            "chunk:osv-ghsa-gwrp-pvrq-jmwv:1:2"
+          ],
+          "evidence_recall": 0.25,
+          "evidence_precision": 0.2,
+          "chunk_recall": 0.5,
+          "chunk_precision": 0.2,
+          "path_recall": 0.0
+        },
+        {
+          "case_id": "multi-spring4shell-kev",
+          "category": "multi_hop",
+          "answerable": true,
+          "query": "Is Maven:org.springframework:spring-beans@4.3.22.RELEASE governed by the CISA KEV Catalog through CVE-2022-22965?",
+          "expected_evidence_ids": [
+            "edge:maven org springframework spring beans 4 3 22 release|AFFECTS|cve 2022 22965",
+            "chunk:osv-ghsa-36p3-wjmg-h94x:1:2",
+            "edge:cve 2022 22965|GOVERNED_BY|cisa kev catalog",
+            "chunk:kev-catalog-snapshots:2:3"
+          ],
+          "retrieved_evidence_ids": [
+            "chunk:osv-ghsa-hh26-6xwr-ggv7:1:2",
+            "chunk:osv-ghsa-36p3-wjmg-h94x:1:3",
+            "chunk:osv-ghsa-36p3-wjmg-h94x:1:2",
+            "chunk:kev-catalog-snapshots:2:3",
+            "chunk:deps-cloudfoundry-identity-server-4.30.0:1:8"
+          ],
+          "expected_chunk_ids": [
+            "chunk:osv-ghsa-36p3-wjmg-h94x:1:2",
+            "chunk:kev-catalog-snapshots:2:3"
+          ],
+          "evidence_recall": 0.5,
+          "evidence_precision": 0.4,
+          "chunk_recall": 1.0,
+          "chunk_precision": 0.4,
+          "path_recall": 0.0
+        },
+        {
+          "case_id": "bridge-cloudfoundry-spring4shell",
+          "category": "multi_hop",
+          "answerable": true,
+          "query": "From Maven:org.cloudfoundry.identity:cloudfoundry-identity-server@4.30.0, which transitively reached Spring web component is affected by the critical remote code execution flaw?",
+          "expected_evidence_ids": [
+            "edge:maven org cloudfoundry identity cloudfoundry identity server 4 30 0|DEPENDS_ON|maven org cloudfoundry identity cloudfoundry identity model 4 30 0",
+            "chunk:deps-cloudfoundry-identity-server-4.30.0:1:3",
+            "edge:maven org cloudfoundry identity cloudfoundry identity model 4 30 0|DEPENDS_ON|maven org springframework spring webmvc 4 3 22 release",
+            "chunk:deps-cloudfoundry-identity-server-4.30.0:1:8",
+            "edge:maven org springframework spring webmvc 4 3 22 release|AFFECTS|cve 2022 22965",
+            "chunk:osv-ghsa-36p3-wjmg-h94x:1:3"
+          ],
+          "retrieved_evidence_ids": [
+            "chunk:deps-cloudfoundry-identity-server-4.30.0:1:2",
+            "chunk:osv-ghsa-36p3-wjmg-h94x:1:3",
+            "chunk:deps-cloudfoundry-identity-server-4.30.0:1:0",
+            "chunk:deps-cloudfoundry-identity-server-4.30.0:1:4",
+            "chunk:deps-cloudfoundry-identity-server-4.30.0:1:3"
+          ],
+          "expected_chunk_ids": [
+            "chunk:deps-cloudfoundry-identity-server-4.30.0:1:3",
+            "chunk:deps-cloudfoundry-identity-server-4.30.0:1:8",
+            "chunk:osv-ghsa-36p3-wjmg-h94x:1:3"
+          ],
+          "evidence_recall": 0.3333333333333333,
+          "evidence_precision": 0.4,
+          "chunk_recall": 0.6666666666666666,
+          "chunk_precision": 0.4,
+          "path_recall": 0.0
+        },
+        {
+          "case_id": "bridge-next-transitive-semver",
+          "category": "multi_hop",
+          "answerable": true,
+          "query": "From npm:next@16.3.1, which transitive npm package carries the range-parsing denial of service advisory?",
+          "expected_evidence_ids": [
+            "edge:npm next 16 3 1|DEPENDS_ON|npm sharp 0 35 3",
+            "chunk:deps-next-16.3.1:1:6",
+            "edge:npm sharp 0 35 3|DEPENDS_ON|npm semver 7 8 5",
+            "chunk:deps-next-16.3.1:1:7",
+            "edge:npm semver 7 8 5|AFFECTS|cve 2026 137201",
+            "chunk:osv-ghsa-rfgr-cjwv-66j6:1:2"
+          ],
+          "retrieved_evidence_ids": [
+            "chunk:deps-next-16.3.1:1:0",
+            "chunk:osv-ghsa-rfgr-cjwv-66j6:1:2",
+            "chunk:osv-ghsa-rfgr-cjwv-66j6:1:0",
+            "chunk:osv-ghsa-rfgr-cjwv-66j6:1:1",
+            "chunk:deps-next-16.3.1:1:1"
+          ],
+          "expected_chunk_ids": [
+            "chunk:deps-next-16.3.1:1:6",
+            "chunk:deps-next-16.3.1:1:7",
+            "chunk:osv-ghsa-rfgr-cjwv-66j6:1:2"
+          ],
+          "evidence_recall": 0.16666666666666666,
+          "evidence_precision": 0.2,
+          "chunk_recall": 0.3333333333333333,
+          "chunk_precision": 0.2,
+          "path_recall": 0.0
+        },
+        {
+          "case_id": "bridge-mlflow-transitive-skinny",
+          "category": "multi_hop",
+          "answerable": true,
+          "query": "From PyPI:mlflow@3.15.1, which transitive dependency has an authorization bypass advisory?",
+          "expected_evidence_ids": [
+            "edge:pypi mlflow 3 15 1|DEPENDS_ON|pypi mlflow skinny 3 15 1",
+            "chunk:deps-mlflow-3.15.1:1:5",
+            "edge:pypi mlflow skinny 3 15 1|AFFECTS|cve 2026 150441",
+            "chunk:osv-ghsa-28fh-3wp4-rx6v:1:3"
+          ],
+          "retrieved_evidence_ids": [
+            "chunk:osv-ghsa-28fh-3wp4-rx6v:1:3",
+            "chunk:deps-transformers-5.15.0:1:0",
+            "chunk:deps-mlflow-3.15.1:1:0",
+            "chunk:osv-ghsa-28fh-3wp4-rx6v:1:2",
+            "chunk:osv-ghsa-28fh-3wp4-rx6v:1:1"
+          ],
+          "expected_chunk_ids": [
+            "chunk:deps-mlflow-3.15.1:1:5",
+            "chunk:osv-ghsa-28fh-3wp4-rx6v:1:3"
+          ],
+          "evidence_recall": 0.25,
+          "evidence_precision": 0.2,
+          "chunk_recall": 0.5,
+          "chunk_precision": 0.2,
+          "path_recall": 0.0
+        },
+        {
+          "case_id": "kev-due-date-proxylogon",
+          "category": "single_hop",
+          "answerable": true,
+          "query": "What due date and ransomware status does the latest 2026 CISA KEV Catalog record for CVE-2021-26855?",
+          "expected_evidence_ids": [
+            "edge:cve 2021 26855|GOVERNED_BY|cisa kev catalog",
+            "chunk:kev-catalog-snapshots:2:1"
+          ],
+          "retrieved_evidence_ids": [
+            "chunk:kev-catalog-snapshots:2:1",
+            "chunk:kev-catalog-snapshots:2:2",
+            "chunk:kev-catalog-snapshots:2:4",
+            "chunk:kev-catalog-snapshots:2:5",
+            "chunk:kev-catalog-snapshots:2:3"
+          ],
+          "expected_chunk_ids": [
+            "chunk:kev-catalog-snapshots:2:1"
+          ],
+          "evidence_recall": 0.5,
+          "evidence_precision": 0.2,
+          "chunk_recall": 1.0,
+          "chunk_precision": 0.2,
+          "path_recall": null
+        },
+        {
+          "case_id": "kev-removed-cve-31460",
+          "category": "single_hop",
+          "answerable": true,
+          "query": "What is the current CISA KEV status and due date for CVE-2022-31460 in the 2026 snapshot?",
+          "expected_evidence_ids": [
+            "chunk:kev-catalog-snapshots:2:6"
+          ],
+          "retrieved_evidence_ids": [
+            "chunk:kev-catalog-snapshots:2:6",
+            "chunk:kev-catalog-snapshots:2:3",
+            "chunk:kev-catalog-snapshots:2:1",
+            "chunk:kev-catalog-snapshots:2:2",
+            "chunk:kev-catalog-snapshots:2:4"
+          ],
+          "expected_chunk_ids": [
+            "chunk:kev-catalog-snapshots:2:6"
+          ],
+          "evidence_recall": 1.0,
+          "evidence_precision": 0.2,
+          "chunk_recall": 1.0,
+          "chunk_precision": 0.2,
+          "path_recall": null
+        },
+        {
+          "case_id": "kev-ransomware-log4j",
+          "category": "single_hop",
+          "answerable": true,
+          "query": "In the 2026 CISA KEV Catalog, what ransomware use is recorded for CVE-2021-44228?",
+          "expected_evidence_ids": [
+            "edge:cve 2021 44228|GOVERNED_BY|cisa kev catalog",
+            "chunk:kev-catalog-snapshots:2:2"
+          ],
+          "retrieved_evidence_ids": [
+            "chunk:kev-catalog-snapshots:2:2",
+            "chunk:kev-catalog-snapshots:2:1",
+            "chunk:kev-catalog-snapshots:2:4",
+            "chunk:kev-catalog-snapshots:2:5",
+            "chunk:kev-catalog-snapshots:2:3"
+          ],
+          "expected_chunk_ids": [
+            "chunk:kev-catalog-snapshots:2:2"
+          ],
+          "evidence_recall": 0.5,
+          "evidence_precision": 0.2,
+          "chunk_recall": 1.0,
+          "chunk_precision": 0.2,
+          "path_recall": null
+        },
+        {
+          "case_id": "kev-added-panos",
+          "category": "single_hop",
+          "answerable": true,
+          "query": "When was CVE-2024-3400 added to the CISA KEV Catalog and what ransomware use does the 2026 snapshot record?",
+          "expected_evidence_ids": [
+            "edge:cve 2024 3400|GOVERNED_BY|cisa kev catalog",
+            "chunk:kev-catalog-snapshots:2:4"
+          ],
+          "retrieved_evidence_ids": [
+            "chunk:kev-catalog-snapshots:2:4",
+            "chunk:kev-catalog-snapshots:2:2",
+            "chunk:kev-catalog-snapshots:2:6",
+            "chunk:kev-catalog-snapshots:2:5",
+            "chunk:kev-catalog-snapshots:2:1"
+          ],
+          "expected_chunk_ids": [
+            "chunk:kev-catalog-snapshots:2:4"
+          ],
+          "evidence_recall": 0.5,
+          "evidence_precision": 0.2,
+          "chunk_recall": 1.0,
+          "chunk_precision": 0.2,
+          "path_recall": null
+        },
+        {
+          "case_id": "version-trap-next-16.3.0",
+          "category": "unanswerable",
+          "answerable": false,
+          "query": "Which vulnerable dependency does npm:next@16.3.0 pin?",
+          "expected_evidence_ids": [],
+          "retrieved_evidence_ids": [
+            "chunk:deps-next-16.3.1:1:0",
+            "chunk:deps-next-16.3.1:1:6",
+            "chunk:deps-next-16.3.1:1:1",
+            "chunk:deps-next-16.3.1:1:3",
+            "chunk:deps-next-16.3.1:1:2"
+          ],
+          "expected_chunk_ids": [],
+          "evidence_recall": null,
+          "evidence_precision": null,
+          "chunk_recall": null,
+          "chunk_precision": null,
+          "path_recall": null
+        },
+        {
+          "case_id": "version-trap-transformers-5.14.0",
+          "category": "unanswerable",
+          "answerable": false,
+          "query": "Is PyPI:transformers@5.14.0 affected by CVE-2026-145808?",
+          "expected_evidence_ids": [],
+          "retrieved_evidence_ids": [
+            "chunk:osv-ghsa-p9cj-vqc4-6qf6:1:2",
+            "chunk:osv-ghsa-wq5f-xc86-pv6w:1:2",
+            "chunk:deps-transformers-5.15.0:1:0",
+            "chunk:osv-ghsa-rfgr-cjwv-66j6:1:2",
+            "chunk:osv-ghsa-28fh-3wp4-rx6v:1:3"
+          ],
+          "expected_chunk_ids": [],
+          "evidence_recall": null,
+          "evidence_precision": null,
+          "chunk_recall": null,
+          "chunk_precision": null,
+          "path_recall": null
+        },
+        {
+          "case_id": "version-trap-spring-beans-6.1.20",
+          "category": "unanswerable",
+          "answerable": false,
+          "query": "Does Maven:org.apache.geode:geode-core@2.0.2 depend on Maven:org.springframework:spring-beans@6.1.20?",
+          "expected_evidence_ids": [],
+          "retrieved_evidence_ids": [
+            "chunk:deps-geode-core-2.0.2:1:0",
+            "chunk:deps-geode-core-2.0.2:1:1",
+            "chunk:deps-cloudfoundry-identity-server-4.30.0:1:2",
+            "chunk:osv-ghsa-36p3-wjmg-h94x:1:2",
+            "chunk:osv-ghsa-hh26-6xwr-ggv7:1:2"
+          ],
+          "expected_chunk_ids": [],
+          "evidence_recall": null,
+          "evidence_precision": null,
+          "chunk_recall": null,
+          "chunk_precision": null,
+          "path_recall": null
+        },
+        {
+          "case_id": "version-trap-sharp-0.35.2",
+          "category": "unanswerable",
+          "answerable": false,
+          "query": "Does npm:next@16.3.1 depend on npm:sharp@0.35.2?",
+          "expected_evidence_ids": [],
+          "retrieved_evidence_ids": [
+            "chunk:deps-next-16.3.1:1:6",
+            "chunk:deps-next-16.3.1:1:0",
+            "chunk:deps-next-16.3.1:1:1",
+            "chunk:deps-next-16.3.1:1:3",
+            "chunk:deps-next-16.3.1:1:5"
+          ],
+          "expected_chunk_ids": [],
+          "evidence_recall": null,
+          "evidence_precision": null,
+          "chunk_recall": null,
+          "chunk_precision": null,
+          "path_recall": null
+        },
+        {
+          "case_id": "unanswerable-commodity-price",
+          "category": "unanswerable",
+          "answerable": false,
+          "query": "What is the current spot price of a barrel of Brent crude oil?",
+          "expected_evidence_ids": [],
+          "retrieved_evidence_ids": [
+            "chunk:osv-ghsa-rfgr-cjwv-66j6:1:1",
+            "chunk:kev-catalog-snapshots:2:6",
+            "chunk:osv-ghsa-rgj7-g3m4-5g8c:1:1",
+            "chunk:osv-ghsa-36p3-wjmg-h94x:1:1",
+            "chunk:osv-ghsa-26p8-2jq9-3vq9:1:1"
+          ],
+          "expected_chunk_ids": [],
+          "evidence_recall": null,
+          "evidence_precision": null,
+          "chunk_recall": null,
+          "chunk_precision": null,
+          "path_recall": null
+        }
+      ]
+    }
+  ]
+}

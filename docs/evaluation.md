@@ -22,6 +22,13 @@ The evaluation harness supports suite-scoped fixtures selected with
    is cached on disk, quota stops exit `3` with a `partial` report, and reruns
    resume from the cache. `make benchmark` remains the legacy OpenRouter pytest
    path (now also using cached embeddings).
+6. **Offline BM25 baseline** — a network-free, retrieval-only lexical baseline
+   (`evals/bm25.py`, `scripts/run_bm25_baseline.py`) over the same latest-version
+   chunks and golden cases. It is not an agent run and never gates CI.
+7. **Independent judge calibration** — a pre-frozen cross-provider audit of
+   required-fact coverage on 60 live hybrid answers
+   (`scripts/run_judge_calibration.py`), capped at 75 free-tier API calls and
+   never gating CI.
 
 ## Acme Cloud suite
 
@@ -256,9 +263,126 @@ retrieved context.
 Core metrics fail the gate. Latency, token counts, and cost are written to the
 report but do not fail CI.
 
+## External baseline: offline BM25 (retrieval-only)
+
+`evals/bm25.py` / `scripts/run_bm25_baseline.py` provide a pure-Python Okapi
+BM25 baseline (`k1=1.5`, `b=0.75`, lowercase `[a-z0-9]+` tokenizer) that
+requires no services, embedding API, or LLM calls. To stay
+comparable with vector-only retrieval it:
+
+- indexes only the latest `doc_version` per `document_id` (same latest-version
+  filter as `PostgresVectorStore`);
+- reuses `chunk_text` with the suite's `120`-token / `16`-overlap chunking and
+  retrieves at most `retrieval_vector_top_k = 5` positive-scoring chunks;
+- produces no graph edges, so multi-hop `path_recall` is `0.0` by construction.
+
+Because BM25 returns chunks only, **combined** evidence recall/precision use
+the same expected evidence (chunks plus edges) as the vector-only and hybrid
+tables above: expected edges can never be retrieved. **Chunk-only**
+recall/precision evaluate only answerable cases with at least one expected
+chunk; edge-only cases are excluded from that denominator instead of being
+scored `1.0`. Chunk-only precision equals combined precision here because the
+retrieved set contains only chunks.
+
+| Suite | Answerable | Evidence R / P (combined) | Chunk-only R / P | Path R |
+| --- | ---: | ---: | ---: | ---: |
+| Acme Cloud | 24 | 0.441 / 0.313 | 0.917 / 0.313 | 0.000 |
+| Vault Challenge | 11 | 0.269 / 0.200 | 0.652 / 0.200 | 0.000 |
+| Supply-chain | 19 | 0.447 / 0.232 | 0.842 / 0.232 | 0.000 |
+
+Against the same combined evidence sets, offline BM25 recall is close to
+vector-only recall (Acme `0.469`, Vault `0.145`, supply-chain `0.434`) and far
+below hybrid recall (`1.000` on all three). Its chunk retrieval is strongest on
+Acme (`0.917` chunk recall) and supply-chain (`0.842`), while Vault's semantic
+bridge questions are hardest for both vector-only and lexical retrieval. The
+full per-case report is committed at `evals/results/bm25_baseline.json`; rerun
+it with `make baseline-bm25`.
+
+## Independent judge calibration (not a CI gate)
+
+The deterministic required-fact check is lexical: `fact.lower() in
+answer.lower()` for every required fact. To audit that check without changing
+the CI metric, `evals/judge_calibration.py` and
+`scripts/run_judge_calibration.py` re-score a pre-frozen sample
+(`evals/judge_calibration_sample.json`) of complete live `HYBRID_GRAPH`
+answers from Vault and supply-chain:
+
+- 10 answerable cases per suite × 3 generator models (`gemini`, `nvidia`,
+  `groq`) = 60 answers. Vault includes all 10 answerable cases with required
+  facts (`ambiguous-agent-or-proxy` has none and is excluded); supply-chain is
+  stratified as 4 `multi_hop`, 2 `ambiguous`, and 4 `single_hop` cases.
+- Cross-provider assignment: Gemini answers are judged by the NVIDIA judge
+  model, NVIDIA answers by the Gemini judge model, and each suite splits Groq
+  answers 5/5 between the two judges. No model judges its own output.
+- The judge sees only the question, candidate answer, and numbered required
+  facts, and must return a JSON list of binary verdicts at `temperature=0.0`.
+  The system prompt and template are versioned by a SHA-256 hash recorded in
+  the report.
+- Each attempt increments a persisted ledger in the gitignored
+  `evals/results/judge_cache/cache.json` before the request; the runner refuses
+  to exceed 75 calls. Verdicts are cached per judge/model/content key, so a
+  quota-stopped run resumes without repeating completed calls. The run is not
+  part of `make test-ci`.
+
+Results (60/60 cases, 105 required-fact decisions, 61 API calls used):
+
+| Slice | Cases | Facts | Fact agreement | Cohen's κ | Det. cov | Judge cov | Δ | Judge-only |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| Overall | 60 | 105 | 0.933 | 0.762 | 0.839 | 0.886 | +0.047 | 7 |
+| Gemini answers | 20 | 35 | 1.000 | 1.000 | 0.933 | 0.933 | 0.000 | 0 |
+| NVIDIA answers | 20 | 35 | 0.914 | 0.720 | 0.783 | 0.842 | +0.058 | 3 |
+| Groq answers | 20 | 35 | 0.886 | 0.650 | 0.800 | 0.883 | +0.083 | 4 |
+| Vault Challenge | 30 | 51 | 0.902 | 0.738 | 0.756 | 0.822 | +0.067 | 5 |
+| Supply-chain | 30 | 54 | 0.963 | 0.780 | 0.922 | 0.950 | +0.028 | 2 |
+
+Per-fact agreement was 98/105 and case-coverage agreement was 53/60. All 7
+disagreements were judge-only (deterministic `0`, judge `1`); there were no
+deterministic-only disagreements. The judge credited canonicalized identifiers
+and paraphrases that the substring rule missed—for example Groq's
+`org.springframework:spring-webmvc@4.3.22.RELEASE` for the required fact
+`Maven:org.springframework:spring-webmvc@4.3.22.RELEASE`, and Vault narrative
+phrases ("payroll store", "generated account", "client token") for required
+labels (`Payroll Database`, `Dynamic Database Credential`, `Vault Token`).
+Deterministic coverage is therefore conservative on this sample.
+
+Caveats: the judge is itself an LLM and may credit loose paraphrases; the
+sample covers only hybrid answers from two suites and three models, and audits
+required-fact coverage rather than answer correctness, citation validity, or
+refusal behavior. The deterministic check remains the CI gate and the reporting
+metric. The full per-answer verdicts and disagreement list are committed at
+`evals/results/judge_calibration.json`; rerun with `make judge-calibration-dry`
+(no network) or `make judge-calibration`.
+
+## Ingestion boundary: closed ontology and extraction
+
+Public datasets such as MultiHop-RAG cannot be ingested directly. The runtime
+entry points (`IngestionPipeline.ingest` and `POST /v1/ingest`) accept a
+validated `IngestionDocument` with explicit ontology-constrained entities and
+edges, and the evaluation loader (`load_corpus` / `load_golden`) expects
+fixture-shaped `CorpusFile` and `GoldenDataset` JSON with chunk/edge evidence
+references and expected paths. Once converted, chunking, embedding lookup,
+entity resolution, transactional persistence, outbox projection, retrieval,
+and scoring run automatically.
+
+The closed ontology (`Entity | Component | Policy | Record` and
+`DEPENDS_ON | GOVERNED_BY | CONTAINS | AFFECTS`) is intentional: it is enforced
+by Pydantic schemas, PostgreSQL constraints, and graph-store path validation.
+Extraction from raw prose or public QA datasets is therefore an upstream
+adapter responsibility (for example `scripts/build_supply_chain_suite.py`), not
+part of the deterministic transactional ingestion pipeline. A future public
+suite would need a dedicated builder with a frozen subset, provenance, audited
+entity/edge extraction, evidence-to-chunk alignment, golden-case conversion,
+and its own embedding cache. The current decision is not to add a full
+MultiHop-RAG graph suite without a narrower research goal, because hand-built
+graphs and required paths would measure the adapter rather than provide
+independent external validation.
+
 ## Commands
 
 ```bash
+make baseline-bm25                    # offline BM25 retrieval-only baseline (no services/keys)
+make judge-calibration-dry            # show planned judge calls and cache hits
+make judge-calibration                # cross-provider judge calibration (free keys, cap 75 calls)
 make eval                            # deterministic Acme gate (requires make up + migrate)
 make eval-challenge                  # deterministic Vault challenge gate (requires services)
 make eval-supply-chain               # deterministic supply-chain gate (requires services)
@@ -286,9 +410,11 @@ legacy live pytest path writes `evals/results/benchmark.json`,
 `evals/results/vault_benchmark.json`, and
 `evals/results/supply_chain_benchmark.json`. Generated results are ignored by
 git except finalized live runner reports under
-`evals/results/live/<suite>__<provider>__<model-slug>.json`; the disposable
-per-call cache lives in `evals/results/live/cache/` and stays local. CI uploads
-the deterministic reports as artifacts. `scripts/summarize_live.py` reads only
+`evals/results/live/<suite>__<provider>__<model-slug>.json`, the BM25 baseline
+`evals/results/bm25_baseline.json`, and the judge calibration report
+`evals/results/judge_calibration.json`; disposable caches stay under
+`evals/results/live/cache/` and `evals/results/judge_cache/` and remain local.
+CI uploads the deterministic reports as artifacts. `scripts/summarize_live.py` reads only
 complete reports with `metadata.remaining_calls == 0`, prints partial-run warnings to stderr,
 and computes Wilson intervals for correctness plus bootstrap mean intervals for
 required-fact coverage.

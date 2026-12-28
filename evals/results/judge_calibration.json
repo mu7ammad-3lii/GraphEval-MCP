@@ -1,0 +1,1536 @@
+{
+  "schema_version": 1,
+  "generated_at": "2026-12-28T19:06:20+00:00",
+  "metadata": {
+    "gate": "judge_calibration",
+    "status": "complete",
+    "source": "live_synthesis_hybrid_graph_answers",
+    "hybrid_mode": "HYBRID_GRAPH",
+    "prompt_hash": "2f34521d8fb55ed118e564ae7c272b9e24702eda2d517f455a6b26723de805a8",
+    "prompt_version": "v1",
+    "manifest": "evals/judge_calibration_sample.json",
+    "generators": {
+      "gemini": "gemini-3.1-flash-lite",
+      "nvidia": "nvidia/nemotron-3-nano-omni-30b-a3b-reasoning",
+      "groq": "openai/gpt-oss-120b"
+    },
+    "judges": {
+      "gemini": "gemini-3.1-flash-lite",
+      "nvidia": "nvidia/nemotron-3-nano-omni-30b-a3b-reasoning"
+    },
+    "temperature": 0.0,
+    "max_calls": 75,
+    "calls_used": 61,
+    "new_calls": 61,
+    "planned_cases": 60,
+    "completed_cases": 60,
+    "ci_gate": false,
+    "finished_at": "2026-12-28T19:06:20+00:00"
+  },
+  "agreement": {
+    "cases": 60,
+    "facts": 105,
+    "fact_agreement": 0.9333333333333333,
+    "case_coverage_exact": 0.8833333333333333,
+    "case_vector_exact": 0.8833333333333333,
+    "cohen_kappa": 0.761904761904762,
+    "deterministic_coverage_mean": 0.8388888888888889,
+    "judge_coverage_mean": 0.8861111111111111,
+    "mean_delta": 0.047222222222222165,
+    "deterministic_only": 0,
+    "judge_only": 7
+  },
+  "by_generator": {
+    "gemini": {
+      "cases": 20,
+      "facts": 35,
+      "fact_agreement": 1.0,
+      "case_coverage_exact": 1.0,
+      "case_vector_exact": 1.0,
+      "cohen_kappa": 1.0,
+      "deterministic_coverage_mean": 0.9333333333333333,
+      "judge_coverage_mean": 0.9333333333333333,
+      "mean_delta": 0.0,
+      "deterministic_only": 0,
+      "judge_only": 0
+    },
+    "groq": {
+      "cases": 20,
+      "facts": 35,
+      "fact_agreement": 0.8857142857142857,
+      "case_coverage_exact": 0.8,
+      "case_vector_exact": 0.8,
+      "cohen_kappa": 0.6499999999999999,
+      "deterministic_coverage_mean": 0.8,
+      "judge_coverage_mean": 0.8833333333333333,
+      "mean_delta": 0.08333333333333326,
+      "deterministic_only": 0,
+      "judge_only": 4
+    },
+    "nvidia": {
+      "cases": 20,
+      "facts": 35,
+      "fact_agreement": 0.9142857142857143,
+      "case_coverage_exact": 0.85,
+      "case_vector_exact": 0.85,
+      "cohen_kappa": 0.7199999999999999,
+      "deterministic_coverage_mean": 0.7833333333333333,
+      "judge_coverage_mean": 0.8416666666666667,
+      "mean_delta": 0.05833333333333335,
+      "deterministic_only": 0,
+      "judge_only": 3
+    }
+  },
+  "by_suite": {
+    "supply_chain": {
+      "cases": 30,
+      "facts": 54,
+      "fact_agreement": 0.9629629629629629,
+      "case_coverage_exact": 0.9333333333333333,
+      "case_vector_exact": 0.9333333333333333,
+      "cohen_kappa": 0.7804878048780486,
+      "deterministic_coverage_mean": 0.9222222222222222,
+      "judge_coverage_mean": 0.95,
+      "mean_delta": 0.02777777777777779,
+      "deterministic_only": 0,
+      "judge_only": 2
+    },
+    "vault": {
+      "cases": 30,
+      "facts": 51,
+      "fact_agreement": 0.9019607843137255,
+      "case_coverage_exact": 0.8333333333333334,
+      "case_vector_exact": 0.8333333333333334,
+      "cohen_kappa": 0.7384615384615385,
+      "deterministic_coverage_mean": 0.7555555555555555,
+      "judge_coverage_mean": 0.8222222222222222,
+      "mean_delta": 0.06666666666666665,
+      "deterministic_only": 0,
+      "judge_only": 5
+    }
+  },
+  "disagreement_total": 7,
+  "disagreements": [
+    {
+      "suite": "supply_chain",
+      "case_id": "bridge-cloudfoundry-spring4shell",
+      "generator_provider": "groq",
+      "generator_model": "openai/gpt-oss-120b",
+      "judge_provider": "gemini",
+      "judge_model": "gemini-3.1-flash-lite",
+      "fact_index": 1,
+      "fact": "Maven:org.springframework:spring-webmvc@4.3.22.RELEASE",
+      "deterministic": 0,
+      "judge": 1
+    },
+    {
+      "suite": "supply_chain",
+      "case_id": "multi-cloudfoundry-commons-io",
+      "generator_provider": "groq",
+      "generator_model": "openai/gpt-oss-120b",
+      "judge_provider": "gemini",
+      "judge_model": "gemini-3.1-flash-lite",
+      "fact_index": 0,
+      "fact": "Maven:commons-io:commons-io@2.6",
+      "deterministic": 0,
+      "judge": 1
+    },
+    {
+      "suite": "vault",
+      "case_id": "bridge-database-engine-to-payroll-credential",
+      "generator_provider": "nvidia",
+      "generator_model": "nvidia/nemotron-3-nano-omni-30b-a3b-reasoning",
+      "judge_provider": "gemini",
+      "judge_model": "gemini-3.1-flash-lite",
+      "fact_index": 1,
+      "fact": "Payroll Database",
+      "deterministic": 0,
+      "judge": 1
+    },
+    {
+      "suite": "vault",
+      "case_id": "bridge-payroll-credential-to-lease",
+      "generator_provider": "groq",
+      "generator_model": "openai/gpt-oss-120b",
+      "judge_provider": "gemini",
+      "judge_model": "gemini-3.1-flash-lite",
+      "fact_index": 0,
+      "fact": "Dynamic Database Credential",
+      "deterministic": 0,
+      "judge": 1
+    },
+    {
+      "suite": "vault",
+      "case_id": "bridge-payroll-credential-to-lease",
+      "generator_provider": "nvidia",
+      "generator_model": "nvidia/nemotron-3-nano-omni-30b-a3b-reasoning",
+      "judge_provider": "gemini",
+      "judge_model": "gemini-3.1-flash-lite",
+      "fact_index": 0,
+      "fact": "Dynamic Database Credential",
+      "deterministic": 0,
+      "judge": 1
+    },
+    {
+      "suite": "vault",
+      "case_id": "bridge-token-policy-to-database-engine",
+      "generator_provider": "groq",
+      "generator_model": "openai/gpt-oss-120b",
+      "judge_provider": "nvidia",
+      "judge_model": "nvidia/nemotron-3-nano-omni-30b-a3b-reasoning",
+      "fact_index": 0,
+      "fact": "Vault Token",
+      "deterministic": 0,
+      "judge": 1
+    },
+    {
+      "suite": "vault",
+      "case_id": "bridge-token-policy-to-database-engine",
+      "generator_provider": "nvidia",
+      "generator_model": "nvidia/nemotron-3-nano-omni-30b-a3b-reasoning",
+      "judge_provider": "gemini",
+      "judge_model": "gemini-3.1-flash-lite",
+      "fact_index": 0,
+      "fact": "Vault Token",
+      "deterministic": 0,
+      "judge": 1
+    }
+  ],
+  "cases": [
+    {
+      "suite": "supply_chain",
+      "case_id": "ambiguous-mlflow-advisories",
+      "category": "ambiguous",
+      "generator_provider": "gemini",
+      "generator_model": "gemini-3.1-flash-lite",
+      "judge_provider": "nvidia",
+      "judge_model": "nvidia/nemotron-3-nano-omni-30b-a3b-reasoning",
+      "query": "List both advisories that affect PyPI:mlflow@3.15.1.",
+      "answer": "PyPI:mlflow@3.15.1 is affected by CVE-2026-150441. PyPI:mlflow@3.15.1 is affected by CVE-2026-116692.",
+      "required_facts": [
+        "CVE-2026-150441",
+        "CVE-2026-116692"
+      ],
+      "deterministic_verdicts": [
+        1,
+        1
+      ],
+      "judge_verdicts": [
+        1,
+        1
+      ]
+    },
+    {
+      "suite": "supply_chain",
+      "case_id": "ambiguous-mlflow-advisories",
+      "category": "ambiguous",
+      "generator_provider": "groq",
+      "generator_model": "openai/gpt-oss-120b",
+      "judge_provider": "gemini",
+      "judge_model": "gemini-3.1-flash-lite",
+      "query": "List both advisories that affect PyPI:mlflow@3.15.1.",
+      "answer": "CVE-2026-150441 affects PyPI:mlflow@3.15.1 CVE-2026-116692 affects PyPI:mlflow@3.15.1",
+      "required_facts": [
+        "CVE-2026-150441",
+        "CVE-2026-116692"
+      ],
+      "deterministic_verdicts": [
+        1,
+        1
+      ],
+      "judge_verdicts": [
+        1,
+        1
+      ]
+    },
+    {
+      "suite": "supply_chain",
+      "case_id": "ambiguous-mlflow-advisories",
+      "category": "ambiguous",
+      "generator_provider": "nvidia",
+      "generator_model": "nvidia/nemotron-3-nano-omni-30b-a3b-reasoning",
+      "judge_provider": "gemini",
+      "judge_model": "gemini-3.1-flash-lite",
+      "query": "List both advisories that affect PyPI:mlflow@3.15.1.",
+      "answer": "CVE-2026-150441 affects PyPI:mlflow@3.15.1 CVE-2026-116692 affects PyPI:mlflow@3.15.1",
+      "required_facts": [
+        "CVE-2026-150441",
+        "CVE-2026-116692"
+      ],
+      "deterministic_verdicts": [
+        1,
+        1
+      ],
+      "judge_verdicts": [
+        1,
+        1
+      ]
+    },
+    {
+      "suite": "supply_chain",
+      "case_id": "ambiguous-sharp-advisories",
+      "category": "ambiguous",
+      "generator_provider": "gemini",
+      "generator_model": "gemini-3.1-flash-lite",
+      "judge_provider": "nvidia",
+      "judge_model": "nvidia/nemotron-3-nano-omni-30b-a3b-reasoning",
+      "query": "List both advisories that affect npm:sharp@0.35.3.",
+      "answer": "npm:sharp@0.35.3 is affected by CVE-2026-114111. npm:sharp@0.35.3 is affected by CVE-2026-114112.",
+      "required_facts": [
+        "CVE-2026-114112",
+        "CVE-2026-114111"
+      ],
+      "deterministic_verdicts": [
+        1,
+        1
+      ],
+      "judge_verdicts": [
+        1,
+        1
+      ]
+    },
+    {
+      "suite": "supply_chain",
+      "case_id": "ambiguous-sharp-advisories",
+      "category": "ambiguous",
+      "generator_provider": "groq",
+      "generator_model": "openai/gpt-oss-120b",
+      "judge_provider": "nvidia",
+      "judge_model": "nvidia/nemotron-3-nano-omni-30b-a3b-reasoning",
+      "query": "List both advisories that affect npm:sharp@0.35.3.",
+      "answer": "CVE-2026-114111 affects npm:sharp@0.35.3. CVE-2026-114112 affects npm:sharp@0.35.3.",
+      "required_facts": [
+        "CVE-2026-114112",
+        "CVE-2026-114111"
+      ],
+      "deterministic_verdicts": [
+        1,
+        1
+      ],
+      "judge_verdicts": [
+        1,
+        1
+      ]
+    },
+    {
+      "suite": "supply_chain",
+      "case_id": "ambiguous-sharp-advisories",
+      "category": "ambiguous",
+      "generator_provider": "nvidia",
+      "generator_model": "nvidia/nemotron-3-nano-omni-30b-a3b-reasoning",
+      "judge_provider": "gemini",
+      "judge_model": "gemini-3.1-flash-lite",
+      "query": "List both advisories that affect npm:sharp@0.35.3.",
+      "answer": "npm:sharp@0.35.3 is affected by CVE-2026-114111 npm:sharp@0.35.3 is affected by CVE-2026-114112",
+      "required_facts": [
+        "CVE-2026-114112",
+        "CVE-2026-114111"
+      ],
+      "deterministic_verdicts": [
+        1,
+        1
+      ],
+      "judge_verdicts": [
+        1,
+        1
+      ]
+    },
+    {
+      "suite": "supply_chain",
+      "case_id": "bridge-cloudfoundry-spring4shell",
+      "category": "multi_hop",
+      "generator_provider": "gemini",
+      "generator_model": "gemini-3.1-flash-lite",
+      "judge_provider": "nvidia",
+      "judge_model": "nvidia/nemotron-3-nano-omni-30b-a3b-reasoning",
+      "query": "From Maven:org.cloudfoundry.identity:cloudfoundry-identity-server@4.30.0, which transitively reached Spring web component is affected by the critical remote code execution flaw?",
+      "answer": "Maven:org.cloudfoundry.identity:cloudfoundry-identity-server@4.30.0 transitively depends on Maven:org.springframework:spring-webmvc@4.3.22.RELEASE. Maven:org.springframework:spring-webmvc@4.3.22.RELEASE is affected by the critical remote code execution flaw CVE-2022-22965.",
+      "required_facts": [
+        "Maven:org.cloudfoundry.identity:cloudfoundry-identity-model@4.30.0",
+        "Maven:org.springframework:spring-webmvc@4.3.22.RELEASE",
+        "CVE-2022-22965"
+      ],
+      "deterministic_verdicts": [
+        0,
+        1,
+        1
+      ],
+      "judge_verdicts": [
+        0,
+        1,
+        1
+      ]
+    },
+    {
+      "suite": "supply_chain",
+      "case_id": "bridge-cloudfoundry-spring4shell",
+      "category": "multi_hop",
+      "generator_provider": "groq",
+      "generator_model": "openai/gpt-oss-120b",
+      "judge_provider": "gemini",
+      "judge_model": "gemini-3.1-flash-lite",
+      "query": "From Maven:org.cloudfoundry.identity:cloudfoundry-identity-server@4.30.0, which transitively reached Spring web component is affected by the critical remote code execution flaw?",
+      "answer": "The transitively reached Spring web component is org.springframework:spring-webmvc@4.3.22.RELEASE, which is affected by CVE-2022-22965",
+      "required_facts": [
+        "Maven:org.cloudfoundry.identity:cloudfoundry-identity-model@4.30.0",
+        "Maven:org.springframework:spring-webmvc@4.3.22.RELEASE",
+        "CVE-2022-22965"
+      ],
+      "deterministic_verdicts": [
+        0,
+        0,
+        1
+      ],
+      "judge_verdicts": [
+        0,
+        1,
+        1
+      ]
+    },
+    {
+      "suite": "supply_chain",
+      "case_id": "bridge-cloudfoundry-spring4shell",
+      "category": "multi_hop",
+      "generator_provider": "nvidia",
+      "generator_model": "nvidia/nemotron-3-nano-omni-30b-a3b-reasoning",
+      "judge_provider": "gemini",
+      "judge_model": "gemini-3.1-flash-lite",
+      "query": "From Maven:org.cloudfoundry.identity:cloudfoundry-identity-server@4.30.0, which transitively reached Spring web component is affected by the critical remote code execution flaw?",
+      "answer": "Maven:org.springframework:spring-webmvc@4.3.22.RELEASE is affected by CVE-2022-22965",
+      "required_facts": [
+        "Maven:org.cloudfoundry.identity:cloudfoundry-identity-model@4.30.0",
+        "Maven:org.springframework:spring-webmvc@4.3.22.RELEASE",
+        "CVE-2022-22965"
+      ],
+      "deterministic_verdicts": [
+        0,
+        1,
+        1
+      ],
+      "judge_verdicts": [
+        0,
+        1,
+        1
+      ]
+    },
+    {
+      "suite": "supply_chain",
+      "case_id": "bridge-mlflow-transitive-skinny",
+      "category": "multi_hop",
+      "generator_provider": "gemini",
+      "generator_model": "gemini-3.1-flash-lite",
+      "judge_provider": "nvidia",
+      "judge_model": "nvidia/nemotron-3-nano-omni-30b-a3b-reasoning",
+      "query": "From PyPI:mlflow@3.15.1, which transitive dependency has an authorization bypass advisory?",
+      "answer": "PyPI:mlflow@3.15.1 depends on PyPI:mlflow-skinny@3.15.1. PyPI:mlflow-skinny@3.15.1 has an authorization bypass advisory identified as CVE-2026-150441.",
+      "required_facts": [
+        "PyPI:mlflow-skinny@3.15.1",
+        "CVE-2026-150441"
+      ],
+      "deterministic_verdicts": [
+        1,
+        1
+      ],
+      "judge_verdicts": [
+        1,
+        1
+      ]
+    },
+    {
+      "suite": "supply_chain",
+      "case_id": "bridge-mlflow-transitive-skinny",
+      "category": "multi_hop",
+      "generator_provider": "groq",
+      "generator_model": "openai/gpt-oss-120b",
+      "judge_provider": "nvidia",
+      "judge_model": "nvidia/nemotron-3-nano-omni-30b-a3b-reasoning",
+      "query": "From PyPI:mlflow@3.15.1, which transitive dependency has an authorization bypass advisory?",
+      "answer": "PyPI:mlflow-skinny@3.15.1 has an authorization bypass advisory (CVE-2026-150441)",
+      "required_facts": [
+        "PyPI:mlflow-skinny@3.15.1",
+        "CVE-2026-150441"
+      ],
+      "deterministic_verdicts": [
+        1,
+        1
+      ],
+      "judge_verdicts": [
+        1,
+        1
+      ]
+    },
+    {
+      "suite": "supply_chain",
+      "case_id": "bridge-mlflow-transitive-skinny",
+      "category": "multi_hop",
+      "generator_provider": "nvidia",
+      "generator_model": "nvidia/nemotron-3-nano-omni-30b-a3b-reasoning",
+      "judge_provider": "gemini",
+      "judge_model": "gemini-3.1-flash-lite",
+      "query": "From PyPI:mlflow@3.15.1, which transitive dependency has an authorization bypass advisory?",
+      "answer": "PyPI:mlflow-skinny@3.15.1 is affected by CVE-2026-150441",
+      "required_facts": [
+        "PyPI:mlflow-skinny@3.15.1",
+        "CVE-2026-150441"
+      ],
+      "deterministic_verdicts": [
+        1,
+        1
+      ],
+      "judge_verdicts": [
+        1,
+        1
+      ]
+    },
+    {
+      "suite": "supply_chain",
+      "case_id": "kev-added-panos",
+      "category": "single_hop",
+      "generator_provider": "gemini",
+      "generator_model": "gemini-3.1-flash-lite",
+      "judge_provider": "nvidia",
+      "judge_model": "nvidia/nemotron-3-nano-omni-30b-a3b-reasoning",
+      "query": "When was CVE-2024-3400 added to the CISA KEV Catalog and what ransomware use does the 2026 snapshot record?",
+      "answer": "CVE-2024-3400 was added to the CISA KEV Catalog on 2024-04-12. The 2026 snapshot for CVE-2024-3400 records the ransomware use as Known.",
+      "required_facts": [
+        "2024-04-12",
+        "Known"
+      ],
+      "deterministic_verdicts": [
+        1,
+        1
+      ],
+      "judge_verdicts": [
+        1,
+        1
+      ]
+    },
+    {
+      "suite": "supply_chain",
+      "case_id": "kev-added-panos",
+      "category": "single_hop",
+      "generator_provider": "groq",
+      "generator_model": "openai/gpt-oss-120b",
+      "judge_provider": "gemini",
+      "judge_model": "gemini-3.1-flash-lite",
+      "query": "When was CVE-2024-3400 added to the CISA KEV Catalog and what ransomware use does the 2026 snapshot record?",
+      "answer": "CVE-2024-3400 was added to the CISA KEV Catalog on 2024-04-12. The 2026 snapshot records ransomware use as Known for CVE-2024-3400.",
+      "required_facts": [
+        "2024-04-12",
+        "Known"
+      ],
+      "deterministic_verdicts": [
+        1,
+        1
+      ],
+      "judge_verdicts": [
+        1,
+        1
+      ]
+    },
+    {
+      "suite": "supply_chain",
+      "case_id": "kev-added-panos",
+      "category": "single_hop",
+      "generator_provider": "nvidia",
+      "generator_model": "nvidia/nemotron-3-nano-omni-30b-a3b-reasoning",
+      "judge_provider": "gemini",
+      "judge_model": "gemini-3.1-flash-lite",
+      "query": "When was CVE-2024-3400 added to the CISA KEV Catalog and what ransomware use does the 2026 snapshot record?",
+      "answer": "CVE-2024-3400 was added to the CISA KEV Catalog on 2024-04-12 The 2026 snapshot records the ransomware use as Known",
+      "required_facts": [
+        "2024-04-12",
+        "Known"
+      ],
+      "deterministic_verdicts": [
+        1,
+        1
+      ],
+      "judge_verdicts": [
+        1,
+        1
+      ]
+    },
+    {
+      "suite": "supply_chain",
+      "case_id": "kev-ransomware-log4j",
+      "category": "single_hop",
+      "generator_provider": "gemini",
+      "generator_model": "gemini-3.1-flash-lite",
+      "judge_provider": "nvidia",
+      "judge_model": "nvidia/nemotron-3-nano-omni-30b-a3b-reasoning",
+      "query": "In the 2026 CISA KEV Catalog, what ransomware use is recorded for CVE-2021-44228?",
+      "answer": "The 2026 CISA KEV catalog records the ransomware use for CVE-2021-44228 as Known.",
+      "required_facts": [
+        "Known"
+      ],
+      "deterministic_verdicts": [
+        1
+      ],
+      "judge_verdicts": [
+        1
+      ]
+    },
+    {
+      "suite": "supply_chain",
+      "case_id": "kev-ransomware-log4j",
+      "category": "single_hop",
+      "generator_provider": "groq",
+      "generator_model": "openai/gpt-oss-120b",
+      "judge_provider": "nvidia",
+      "judge_model": "nvidia/nemotron-3-nano-omni-30b-a3b-reasoning",
+      "query": "In the 2026 CISA KEV Catalog, what ransomware use is recorded for CVE-2021-44228?",
+      "answer": "The 2026 CISA KEV Catalog records the ransomware use for CVE-2021-44228 as \"Known\".",
+      "required_facts": [
+        "Known"
+      ],
+      "deterministic_verdicts": [
+        1
+      ],
+      "judge_verdicts": [
+        1
+      ]
+    },
+    {
+      "suite": "supply_chain",
+      "case_id": "kev-ransomware-log4j",
+      "category": "single_hop",
+      "generator_provider": "nvidia",
+      "generator_model": "nvidia/nemotron-3-nano-omni-30b-a3b-reasoning",
+      "judge_provider": "gemini",
+      "judge_model": "gemini-3.1-flash-lite",
+      "query": "In the 2026 CISA KEV Catalog, what ransomware use is recorded for CVE-2021-44228?",
+      "answer": "Ransomware use for CVE-2021-44228 is Known",
+      "required_facts": [
+        "Known"
+      ],
+      "deterministic_verdicts": [
+        1
+      ],
+      "judge_verdicts": [
+        1
+      ]
+    },
+    {
+      "suite": "supply_chain",
+      "case_id": "multi-cloudfoundry-commons-io",
+      "category": "multi_hop",
+      "generator_provider": "gemini",
+      "generator_model": "gemini-3.1-flash-lite",
+      "judge_provider": "nvidia",
+      "judge_model": "nvidia/nemotron-3-nano-omni-30b-a3b-reasoning",
+      "query": "Starting from Maven:org.cloudfoundry.identity:cloudfoundry-identity-server@4.30.0, which advisory affects the pinned Commons IO dependency?",
+      "answer": "Maven:org.cloudfoundry.identity:cloudfoundry-identity-server@4.30.0 depends on Maven:commons-io:commons-io@2.6. Maven:commons-io:commons-io@2.6 is affected by CVE-2021-29425.",
+      "required_facts": [
+        "Maven:commons-io:commons-io@2.6",
+        "CVE-2021-29425"
+      ],
+      "deterministic_verdicts": [
+        1,
+        1
+      ],
+      "judge_verdicts": [
+        1,
+        1
+      ]
+    },
+    {
+      "suite": "supply_chain",
+      "case_id": "multi-cloudfoundry-commons-io",
+      "category": "multi_hop",
+      "generator_provider": "groq",
+      "generator_model": "openai/gpt-oss-120b",
+      "judge_provider": "gemini",
+      "judge_model": "gemini-3.1-flash-lite",
+      "query": "Starting from Maven:org.cloudfoundry.identity:cloudfoundry-identity-server@4.30.0, which advisory affects the pinned Commons IO dependency?",
+      "answer": "The Commons IO dependency (commons-io@2.6) is affected by advisory CVE-2021-29425.",
+      "required_facts": [
+        "Maven:commons-io:commons-io@2.6",
+        "CVE-2021-29425"
+      ],
+      "deterministic_verdicts": [
+        0,
+        1
+      ],
+      "judge_verdicts": [
+        1,
+        1
+      ]
+    },
+    {
+      "suite": "supply_chain",
+      "case_id": "multi-cloudfoundry-commons-io",
+      "category": "multi_hop",
+      "generator_provider": "nvidia",
+      "generator_model": "nvidia/nemotron-3-nano-omni-30b-a3b-reasoning",
+      "judge_provider": "gemini",
+      "judge_model": "gemini-3.1-flash-lite",
+      "query": "Starting from Maven:org.cloudfoundry.identity:cloudfoundry-identity-server@4.30.0, which advisory affects the pinned Commons IO dependency?",
+      "answer": "CVE-2021-29425 affects the pinned Commons IO dependency",
+      "required_facts": [
+        "Maven:commons-io:commons-io@2.6",
+        "CVE-2021-29425"
+      ],
+      "deterministic_verdicts": [
+        0,
+        1
+      ],
+      "judge_verdicts": [
+        0,
+        1
+      ]
+    },
+    {
+      "suite": "supply_chain",
+      "case_id": "multi-spring4shell-kev",
+      "category": "multi_hop",
+      "generator_provider": "gemini",
+      "generator_model": "gemini-3.1-flash-lite",
+      "judge_provider": "nvidia",
+      "judge_model": "nvidia/nemotron-3-nano-omni-30b-a3b-reasoning",
+      "query": "Is Maven:org.springframework:spring-beans@4.3.22.RELEASE governed by the CISA KEV Catalog through CVE-2022-22965?",
+      "answer": "Maven:org.springframework:spring-beans@4.3.22.RELEASE is affected by CVE-2022-22965. CVE-2022-22965 is governed by the CISA KEV Catalog. Maven:org.springframework:spring-beans@4.3.22.RELEASE is governed by the CISA KEV Catalog through CVE-2022-22965.",
+      "required_facts": [
+        "CVE-2022-22965",
+        "CISA KEV Catalog"
+      ],
+      "deterministic_verdicts": [
+        1,
+        1
+      ],
+      "judge_verdicts": [
+        1,
+        1
+      ]
+    },
+    {
+      "suite": "supply_chain",
+      "case_id": "multi-spring4shell-kev",
+      "category": "multi_hop",
+      "generator_provider": "groq",
+      "generator_model": "openai/gpt-oss-120b",
+      "judge_provider": "nvidia",
+      "judge_model": "nvidia/nemotron-3-nano-omni-30b-a3b-reasoning",
+      "query": "Is Maven:org.springframework:spring-beans@4.3.22.RELEASE governed by the CISA KEV Catalog through CVE-2022-22965?",
+      "answer": "Maven:org.springframework:spring-beans@4.3.22.RELEASE is governed by the CISA KEV Catalog through CVE-2022-22965",
+      "required_facts": [
+        "CVE-2022-22965",
+        "CISA KEV Catalog"
+      ],
+      "deterministic_verdicts": [
+        1,
+        1
+      ],
+      "judge_verdicts": [
+        1,
+        1
+      ]
+    },
+    {
+      "suite": "supply_chain",
+      "case_id": "multi-spring4shell-kev",
+      "category": "multi_hop",
+      "generator_provider": "nvidia",
+      "generator_model": "nvidia/nemotron-3-nano-omni-30b-a3b-reasoning",
+      "judge_provider": "gemini",
+      "judge_model": "gemini-3.1-flash-lite",
+      "query": "Is Maven:org.springframework:spring-beans@4.3.22.RELEASE governed by the CISA KEV Catalog through CVE-2022-22965?",
+      "answer": "Maven:org.springframework:spring-beans@4.3.22.RELEASE is governed by the CISA KEV Catalog through CVE-2022-22965",
+      "required_facts": [
+        "CVE-2022-22965",
+        "CISA KEV Catalog"
+      ],
+      "deterministic_verdicts": [
+        1,
+        1
+      ],
+      "judge_verdicts": [
+        1,
+        1
+      ]
+    },
+    {
+      "suite": "supply_chain",
+      "case_id": "single-semver-redos",
+      "category": "single_hop",
+      "generator_provider": "gemini",
+      "generator_model": "gemini-3.1-flash-lite",
+      "judge_provider": "nvidia",
+      "judge_model": "nvidia/nemotron-3-nano-omni-30b-a3b-reasoning",
+      "query": "What range-parsing denial of service advisory affects npm:semver@7.8.5?",
+      "answer": "npm:semver@7.8.5 is affected by the Regular Expression Denial of Service (ReDoS) vulnerability in range parsing identified as CVE-2026-137201.",
+      "required_facts": [
+        "CVE-2026-137201"
+      ],
+      "deterministic_verdicts": [
+        1
+      ],
+      "judge_verdicts": [
+        1
+      ]
+    },
+    {
+      "suite": "supply_chain",
+      "case_id": "single-semver-redos",
+      "category": "single_hop",
+      "generator_provider": "groq",
+      "generator_model": "openai/gpt-oss-120b",
+      "judge_provider": "gemini",
+      "judge_model": "gemini-3.1-flash-lite",
+      "query": "What range-parsing denial of service advisory affects npm:semver@7.8.5?",
+      "answer": "The range-parsing denial of service advisory affecting npm:semver@7.8.5 is CVE-2026-137201",
+      "required_facts": [
+        "CVE-2026-137201"
+      ],
+      "deterministic_verdicts": [
+        1
+      ],
+      "judge_verdicts": [
+        1
+      ]
+    },
+    {
+      "suite": "supply_chain",
+      "case_id": "single-semver-redos",
+      "category": "single_hop",
+      "generator_provider": "nvidia",
+      "generator_model": "nvidia/nemotron-3-nano-omni-30b-a3b-reasoning",
+      "judge_provider": "gemini",
+      "judge_model": "gemini-3.1-flash-lite",
+      "query": "What range-parsing denial of service advisory affects npm:semver@7.8.5?",
+      "answer": "npm:semver@7.8.5 is affected by CVE-2026-137201",
+      "required_facts": [
+        "CVE-2026-137201"
+      ],
+      "deterministic_verdicts": [
+        1
+      ],
+      "judge_verdicts": [
+        1
+      ]
+    },
+    {
+      "suite": "supply_chain",
+      "case_id": "single-spring4shell",
+      "category": "single_hop",
+      "generator_provider": "gemini",
+      "generator_model": "gemini-3.1-flash-lite",
+      "judge_provider": "nvidia",
+      "judge_model": "nvidia/nemotron-3-nano-omni-30b-a3b-reasoning",
+      "query": "Is Maven:org.springframework:spring-beans@4.3.22.RELEASE affected by CVE-2022-22965?",
+      "answer": "Maven:org.springframework:spring-beans@4.3.22.RELEASE is affected by CVE-2022-22965.",
+      "required_facts": [
+        "CVE-2022-22965"
+      ],
+      "deterministic_verdicts": [
+        1
+      ],
+      "judge_verdicts": [
+        1
+      ]
+    },
+    {
+      "suite": "supply_chain",
+      "case_id": "single-spring4shell",
+      "category": "single_hop",
+      "generator_provider": "groq",
+      "generator_model": "openai/gpt-oss-120b",
+      "judge_provider": "nvidia",
+      "judge_model": "nvidia/nemotron-3-nano-omni-30b-a3b-reasoning",
+      "query": "Is Maven:org.springframework:spring-beans@4.3.22.RELEASE affected by CVE-2022-22965?",
+      "answer": "Maven:org.springframework:spring-beans@4.3.22.RELEASE is affected by CVE-2022-22965",
+      "required_facts": [
+        "CVE-2022-22965"
+      ],
+      "deterministic_verdicts": [
+        1
+      ],
+      "judge_verdicts": [
+        1
+      ]
+    },
+    {
+      "suite": "supply_chain",
+      "case_id": "single-spring4shell",
+      "category": "single_hop",
+      "generator_provider": "nvidia",
+      "generator_model": "nvidia/nemotron-3-nano-omni-30b-a3b-reasoning",
+      "judge_provider": "gemini",
+      "judge_model": "gemini-3.1-flash-lite",
+      "query": "Is Maven:org.springframework:spring-beans@4.3.22.RELEASE affected by CVE-2022-22965?",
+      "answer": "Maven:org.springframework:spring-beans@4.3.22.RELEASE is affected by CVE-2022-22965",
+      "required_facts": [
+        "CVE-2022-22965"
+      ],
+      "deterministic_verdicts": [
+        1
+      ],
+      "judge_verdicts": [
+        1
+      ]
+    },
+    {
+      "suite": "vault",
+      "case_id": "ambiguous-lease-ownership",
+      "category": "ambiguous",
+      "generator_provider": "gemini",
+      "generator_model": "gemini-3.1-flash-lite",
+      "judge_provider": "nvidia",
+      "judge_model": "nvidia/nemotron-3-nano-omni-30b-a3b-reasoning",
+      "query": "Does the lease lifecycle belong to the Vault Token or to the dynamic database credential issued for a database?",
+      "answer": "The Vault Token contains the Vault Lease. The Vault Lease affects the dynamic database credential. The Vault Lease contains the dynamic database credential. The dynamic database credential depends on the Vault Lease.",
+      "required_facts": [
+        "Vault Lease"
+      ],
+      "deterministic_verdicts": [
+        1
+      ],
+      "judge_verdicts": [
+        1
+      ]
+    },
+    {
+      "suite": "vault",
+      "case_id": "ambiguous-lease-ownership",
+      "category": "ambiguous",
+      "generator_provider": "groq",
+      "generator_model": "openai/gpt-oss-120b",
+      "judge_provider": "gemini",
+      "judge_model": "gemini-3.1-flash-lite",
+      "query": "Does the lease lifecycle belong to the Vault Token or to the dynamic database credential issued for a database?",
+      "answer": "The lease lifecycle is part of the Vault Token, not the dynamic database credential",
+      "required_facts": [
+        "Vault Lease"
+      ],
+      "deterministic_verdicts": [
+        0
+      ],
+      "judge_verdicts": [
+        0
+      ]
+    },
+    {
+      "suite": "vault",
+      "case_id": "ambiguous-lease-ownership",
+      "category": "ambiguous",
+      "generator_provider": "nvidia",
+      "generator_model": "nvidia/nemotron-3-nano-omni-30b-a3b-reasoning",
+      "judge_provider": "gemini",
+      "judge_model": "gemini-3.1-flash-lite",
+      "query": "Does the lease lifecycle belong to the Vault Token or to the dynamic database credential issued for a database?",
+      "answer": "The lease lifecycle belongs to the Vault Token",
+      "required_facts": [
+        "Vault Lease"
+      ],
+      "deterministic_verdicts": [
+        0
+      ],
+      "judge_verdicts": [
+        0
+      ]
+    },
+    {
+      "suite": "vault",
+      "case_id": "bridge-database-engine-to-payroll-credential",
+      "category": "multi_hop",
+      "generator_provider": "gemini",
+      "generator_model": "gemini-3.1-flash-lite",
+      "judge_provider": "nvidia",
+      "judge_model": "nvidia/nemotron-3-nano-omni-30b-a3b-reasoning",
+      "query": "Which PostgreSQL-compatible plugin mounted by the Vault Database Secrets Engine manages accounts in the payroll store?",
+      "answer": "The PostgreSQL Database Secrets Engine is the plugin mounted by the Vault Database Secrets Engine that manages accounts in the Payroll Database.",
+      "required_facts": [
+        "PostgreSQL Database Secrets Engine",
+        "Payroll Database",
+        "Dynamic Database Credential"
+      ],
+      "deterministic_verdicts": [
+        1,
+        1,
+        0
+      ],
+      "judge_verdicts": [
+        1,
+        1,
+        0
+      ]
+    },
+    {
+      "suite": "vault",
+      "case_id": "bridge-database-engine-to-payroll-credential",
+      "category": "multi_hop",
+      "generator_provider": "groq",
+      "generator_model": "openai/gpt-oss-120b",
+      "judge_provider": "nvidia",
+      "judge_model": "nvidia/nemotron-3-nano-omni-30b-a3b-reasoning",
+      "query": "Which PostgreSQL-compatible plugin mounted by the Vault Database Secrets Engine manages accounts in the payroll store?",
+      "answer": "The PostgreSQL Database Secrets Engine plugin, mounted by the Vault Database Secrets Engine, manages accounts in the payroll store.",
+      "required_facts": [
+        "PostgreSQL Database Secrets Engine",
+        "Payroll Database",
+        "Dynamic Database Credential"
+      ],
+      "deterministic_verdicts": [
+        1,
+        0,
+        0
+      ],
+      "judge_verdicts": [
+        1,
+        0,
+        0
+      ]
+    },
+    {
+      "suite": "vault",
+      "case_id": "bridge-database-engine-to-payroll-credential",
+      "category": "multi_hop",
+      "generator_provider": "nvidia",
+      "generator_model": "nvidia/nemotron-3-nano-omni-30b-a3b-reasoning",
+      "judge_provider": "gemini",
+      "judge_model": "gemini-3.1-flash-lite",
+      "query": "Which PostgreSQL-compatible plugin mounted by the Vault Database Secrets Engine manages accounts in the payroll store?",
+      "answer": "The PostgreSQL Database Secrets Engine, a plugin of the Vault Database Secrets Engine, manages accounts in the payroll store",
+      "required_facts": [
+        "PostgreSQL Database Secrets Engine",
+        "Payroll Database",
+        "Dynamic Database Credential"
+      ],
+      "deterministic_verdicts": [
+        1,
+        0,
+        0
+      ],
+      "judge_verdicts": [
+        1,
+        1,
+        0
+      ]
+    },
+    {
+      "suite": "vault",
+      "case_id": "bridge-payroll-credential-to-lease",
+      "category": "multi_hop",
+      "generator_provider": "gemini",
+      "generator_model": "gemini-3.1-flash-lite",
+      "judge_provider": "nvidia",
+      "judge_model": "nvidia/nemotron-3-nano-omni-30b-a3b-reasoning",
+      "query": "How does a Payroll Database generated account stay valid, and what controls its expiry?",
+      "answer": "A Payroll Database dynamic credential remains valid by depending on a Vault lease. The expiry of a dynamic database credential is controlled by a Vault lease.",
+      "required_facts": [
+        "Dynamic Database Credential",
+        "Vault Lease"
+      ],
+      "deterministic_verdicts": [
+        1,
+        1
+      ],
+      "judge_verdicts": [
+        1,
+        1
+      ]
+    },
+    {
+      "suite": "vault",
+      "case_id": "bridge-payroll-credential-to-lease",
+      "category": "multi_hop",
+      "generator_provider": "groq",
+      "generator_model": "openai/gpt-oss-120b",
+      "judge_provider": "gemini",
+      "judge_model": "gemini-3.1-flash-lite",
+      "query": "How does a Payroll Database generated account stay valid, and what controls its expiry?",
+      "answer": "The generated account stays valid while its Vault lease remains active. The expiry of the account is controlled by the duration of the Vault lease.",
+      "required_facts": [
+        "Dynamic Database Credential",
+        "Vault Lease"
+      ],
+      "deterministic_verdicts": [
+        0,
+        1
+      ],
+      "judge_verdicts": [
+        1,
+        1
+      ]
+    },
+    {
+      "suite": "vault",
+      "case_id": "bridge-payroll-credential-to-lease",
+      "category": "multi_hop",
+      "generator_provider": "nvidia",
+      "generator_model": "nvidia/nemotron-3-nano-omni-30b-a3b-reasoning",
+      "judge_provider": "gemini",
+      "judge_model": "gemini-3.1-flash-lite",
+      "query": "How does a Payroll Database generated account stay valid, and what controls its expiry?",
+      "answer": "A Payroll Database generated account stays valid only while its Vault Lease is active. The expiry of the Payroll Database account is controlled by the expiration of its Vault Lease.",
+      "required_facts": [
+        "Dynamic Database Credential",
+        "Vault Lease"
+      ],
+      "deterministic_verdicts": [
+        0,
+        1
+      ],
+      "judge_verdicts": [
+        1,
+        1
+      ]
+    },
+    {
+      "suite": "vault",
+      "case_id": "bridge-pod-to-auth-role",
+      "category": "multi_hop",
+      "generator_provider": "gemini",
+      "generator_model": "gemini-3.1-flash-lite",
+      "judge_provider": "nvidia",
+      "judge_model": "nvidia/nemotron-3-nano-omni-30b-a3b-reasoning",
+      "query": "When a Kubernetes Pod authenticates with its service account, which role does Vault authorize it for?",
+      "answer": "The Kubernetes auth method contains a Kubernetes Auth Role used for authentication.",
+      "required_facts": [
+        "Kubernetes Auth Role"
+      ],
+      "deterministic_verdicts": [
+        1
+      ],
+      "judge_verdicts": [
+        1
+      ]
+    },
+    {
+      "suite": "vault",
+      "case_id": "bridge-pod-to-auth-role",
+      "category": "multi_hop",
+      "generator_provider": "groq",
+      "generator_model": "openai/gpt-oss-120b",
+      "judge_provider": "nvidia",
+      "judge_model": "nvidia/nemotron-3-nano-omni-30b-a3b-reasoning",
+      "query": "When a Kubernetes Pod authenticates with its service account, which role does Vault authorize it for?",
+      "answer": "Vault authorizes the Pod for the Kubernetes Auth Role.",
+      "required_facts": [
+        "Kubernetes Auth Role"
+      ],
+      "deterministic_verdicts": [
+        1
+      ],
+      "judge_verdicts": [
+        1
+      ]
+    },
+    {
+      "suite": "vault",
+      "case_id": "bridge-pod-to-auth-role",
+      "category": "multi_hop",
+      "generator_provider": "nvidia",
+      "generator_model": "nvidia/nemotron-3-nano-omni-30b-a3b-reasoning",
+      "judge_provider": "gemini",
+      "judge_model": "gemini-3.1-flash-lite",
+      "query": "When a Kubernetes Pod authenticates with its service account, which role does Vault authorize it for?",
+      "answer": "Vault authorizes the Kubernetes Pod for the Kubernetes Auth Role",
+      "required_facts": [
+        "Kubernetes Auth Role"
+      ],
+      "deterministic_verdicts": [
+        1
+      ],
+      "judge_verdicts": [
+        1
+      ]
+    },
+    {
+      "suite": "vault",
+      "case_id": "bridge-service-account-to-token",
+      "category": "multi_hop",
+      "generator_provider": "gemini",
+      "generator_model": "gemini-3.1-flash-lite",
+      "judge_provider": "nvidia",
+      "judge_model": "nvidia/nemotron-3-nano-omni-30b-a3b-reasoning",
+      "query": "How does authentication work for a Kubernetes service account, and which client token does Vault issue?",
+      "answer": "A Kubernetes ServiceAccount relies on the Kubernetes Auth Method to facilitate authentication. The Kubernetes Auth Method affects or contains the Vault token issued to the ServiceAccount.",
+      "required_facts": [
+        "Kubernetes Auth Method",
+        "Kubernetes Auth Role",
+        "Vault Token"
+      ],
+      "deterministic_verdicts": [
+        1,
+        0,
+        1
+      ],
+      "judge_verdicts": [
+        1,
+        0,
+        1
+      ]
+    },
+    {
+      "suite": "vault",
+      "case_id": "bridge-service-account-to-token",
+      "category": "multi_hop",
+      "generator_provider": "groq",
+      "generator_model": "openai/gpt-oss-120b",
+      "judge_provider": "gemini",
+      "judge_model": "gemini-3.1-flash-lite",
+      "query": "How does authentication work for a Kubernetes service account, and which client token does Vault issue?",
+      "answer": "Kubernetes service accounts authenticate to Vault via the Kubernetes auth method, which validates the service account and results in a Vault token. Vault issues a client token of type Vault token to the service account after authentication.",
+      "required_facts": [
+        "Kubernetes Auth Method",
+        "Kubernetes Auth Role",
+        "Vault Token"
+      ],
+      "deterministic_verdicts": [
+        1,
+        0,
+        1
+      ],
+      "judge_verdicts": [
+        1,
+        0,
+        1
+      ]
+    },
+    {
+      "suite": "vault",
+      "case_id": "bridge-service-account-to-token",
+      "category": "multi_hop",
+      "generator_provider": "nvidia",
+      "generator_model": "nvidia/nemotron-3-nano-omni-30b-a3b-reasoning",
+      "judge_provider": "gemini",
+      "judge_model": "gemini-3.1-flash-lite",
+      "query": "How does authentication work for a Kubernetes service account, and which client token does Vault issue?",
+      "answer": "Kubernetes ServiceAccount depends on Kubernetes Auth Method, which contains a Kubernetes Auth Role and affects the Vault Token Vault issues a Vault Token as the client token",
+      "required_facts": [
+        "Kubernetes Auth Method",
+        "Kubernetes Auth Role",
+        "Vault Token"
+      ],
+      "deterministic_verdicts": [
+        1,
+        1,
+        1
+      ],
+      "judge_verdicts": [
+        1,
+        1,
+        1
+      ]
+    },
+    {
+      "suite": "vault",
+      "case_id": "bridge-token-policy-to-database-engine",
+      "category": "multi_hop",
+      "generator_provider": "gemini",
+      "generator_model": "gemini-3.1-flash-lite",
+      "judge_provider": "nvidia",
+      "judge_model": "nvidia/nemotron-3-nano-omni-30b-a3b-reasoning",
+      "query": "Which access rules govern the client token minted for a Kubernetes Auth Role, and which secrets engine can those rules reach?",
+      "answer": "The client token minted for a Kubernetes Auth Role is governed by Vault Policy. Vault policies governing the Kubernetes Auth Role can reach the Vault Database Secrets Engine. The Vault Database Secrets Engine contains the PostgreSQL Database Secrets Engine.",
+      "required_facts": [
+        "Vault Token",
+        "Vault Policy",
+        "Vault Database Secrets Engine"
+      ],
+      "deterministic_verdicts": [
+        0,
+        1,
+        1
+      ],
+      "judge_verdicts": [
+        0,
+        1,
+        1
+      ]
+    },
+    {
+      "suite": "vault",
+      "case_id": "bridge-token-policy-to-database-engine",
+      "category": "multi_hop",
+      "generator_provider": "groq",
+      "generator_model": "openai/gpt-oss-120b",
+      "judge_provider": "nvidia",
+      "judge_model": "nvidia/nemotron-3-nano-omni-30b-a3b-reasoning",
+      "query": "Which access rules govern the client token minted for a Kubernetes Auth Role, and which secrets engine can those rules reach?",
+      "answer": "The client token minted for a Kubernetes Auth Role is governed by a Vault Policy. The Vault Policy governing that token can affect the Vault Database Secrets Engine. Those access rules can also reach the PostgreSQL Database Secrets Engine, a type of Vault Database Secrets Engine.",
+      "required_facts": [
+        "Vault Token",
+        "Vault Policy",
+        "Vault Database Secrets Engine"
+      ],
+      "deterministic_verdicts": [
+        0,
+        1,
+        1
+      ],
+      "judge_verdicts": [
+        1,
+        1,
+        1
+      ]
+    },
+    {
+      "suite": "vault",
+      "case_id": "bridge-token-policy-to-database-engine",
+      "category": "multi_hop",
+      "generator_provider": "nvidia",
+      "generator_model": "nvidia/nemotron-3-nano-omni-30b-a3b-reasoning",
+      "judge_provider": "gemini",
+      "judge_model": "gemini-3.1-flash-lite",
+      "query": "Which access rules govern the client token minted for a Kubernetes Auth Role, and which secrets engine can those rules reach?",
+      "answer": "The client token minted for a Kubernetes Auth Role is governed by a Vault Policy. The Vault Policy can reach the Vault Database Secrets Engine.",
+      "required_facts": [
+        "Vault Token",
+        "Vault Policy",
+        "Vault Database Secrets Engine"
+      ],
+      "deterministic_verdicts": [
+        0,
+        1,
+        1
+      ],
+      "judge_verdicts": [
+        1,
+        1,
+        1
+      ]
+    },
+    {
+      "suite": "vault",
+      "case_id": "single-audit-device-log",
+      "category": "single_hop",
+      "generator_provider": "gemini",
+      "generator_model": "gemini-3.1-flash-lite",
+      "judge_provider": "nvidia",
+      "judge_model": "nvidia/nemotron-3-nano-omni-30b-a3b-reasoning",
+      "query": "What does a Vault Audit Device retain when recording API activity?",
+      "answer": "A Vault Audit Device records detailed API activity by capturing requests and responses as they pass through the Vault API. Vault audit devices record all API requests and responses with a small set of exceptions. The records generated by a Vault Audit Device form the Vault Audit Log.",
+      "required_facts": [
+        "Vault Audit Log"
+      ],
+      "deterministic_verdicts": [
+        1
+      ],
+      "judge_verdicts": [
+        1
+      ]
+    },
+    {
+      "suite": "vault",
+      "case_id": "single-audit-device-log",
+      "category": "single_hop",
+      "generator_provider": "groq",
+      "generator_model": "openai/gpt-oss-120b",
+      "judge_provider": "gemini",
+      "judge_model": "gemini-3.1-flash-lite",
+      "query": "What does a Vault Audit Device retain when recording API activity?",
+      "answer": "A Vault Audit Device retains detailed API requests and responses, which are stored in the Vault Audit Log",
+      "required_facts": [
+        "Vault Audit Log"
+      ],
+      "deterministic_verdicts": [
+        1
+      ],
+      "judge_verdicts": [
+        1
+      ]
+    },
+    {
+      "suite": "vault",
+      "case_id": "single-audit-device-log",
+      "category": "single_hop",
+      "generator_provider": "nvidia",
+      "generator_model": "nvidia/nemotron-3-nano-omni-30b-a3b-reasoning",
+      "judge_provider": "gemini",
+      "judge_model": "gemini-3.1-flash-lite",
+      "query": "What does a Vault Audit Device retain when recording API activity?",
+      "answer": "A Vault Audit Device retains API requests and responses",
+      "required_facts": [
+        "Vault Audit Log"
+      ],
+      "deterministic_verdicts": [
+        0
+      ],
+      "judge_verdicts": [
+        0
+      ]
+    },
+    {
+      "suite": "vault",
+      "case_id": "single-dynamic-credential-lease",
+      "category": "single_hop",
+      "generator_provider": "gemini",
+      "generator_model": "gemini-3.1-flash-lite",
+      "judge_provider": "nvidia",
+      "judge_model": "nvidia/nemotron-3-nano-omni-30b-a3b-reasoning",
+      "query": "Does a Dynamic Database Credential depend on a Vault Lease?",
+      "answer": "A Dynamic Database Credential depends on a Vault Lease.",
+      "required_facts": [
+        "Vault Lease"
+      ],
+      "deterministic_verdicts": [
+        1
+      ],
+      "judge_verdicts": [
+        1
+      ]
+    },
+    {
+      "suite": "vault",
+      "case_id": "single-dynamic-credential-lease",
+      "category": "single_hop",
+      "generator_provider": "groq",
+      "generator_model": "openai/gpt-oss-120b",
+      "judge_provider": "nvidia",
+      "judge_model": "nvidia/nemotron-3-nano-omni-30b-a3b-reasoning",
+      "query": "Does a Dynamic Database Credential depend on a Vault Lease?",
+      "answer": "Dynamic Database Credential depends on a Vault Lease",
+      "required_facts": [
+        "Vault Lease"
+      ],
+      "deterministic_verdicts": [
+        1
+      ],
+      "judge_verdicts": [
+        1
+      ]
+    },
+    {
+      "suite": "vault",
+      "case_id": "single-dynamic-credential-lease",
+      "category": "single_hop",
+      "generator_provider": "nvidia",
+      "generator_model": "nvidia/nemotron-3-nano-omni-30b-a3b-reasoning",
+      "judge_provider": "gemini",
+      "judge_model": "gemini-3.1-flash-lite",
+      "query": "Does a Dynamic Database Credential depend on a Vault Lease?",
+      "answer": "Dynamic Database Credential depends on Vault Lease",
+      "required_facts": [
+        "Vault Lease"
+      ],
+      "deterministic_verdicts": [
+        1
+      ],
+      "judge_verdicts": [
+        1
+      ]
+    },
+    {
+      "suite": "vault",
+      "case_id": "single-identity-token",
+      "category": "single_hop",
+      "generator_provider": "gemini",
+      "generator_model": "gemini-3.1-flash-lite",
+      "judge_provider": "nvidia",
+      "judge_model": "nvidia/nemotron-3-nano-omni-30b-a3b-reasoning",
+      "query": "Which Vault identity contains the authenticated Vault Token?",
+      "answer": "The Vault Identity Entity contains the Vault Token.",
+      "required_facts": [
+        "Vault Identity Entity"
+      ],
+      "deterministic_verdicts": [
+        1
+      ],
+      "judge_verdicts": [
+        1
+      ]
+    },
+    {
+      "suite": "vault",
+      "case_id": "single-identity-token",
+      "category": "single_hop",
+      "generator_provider": "groq",
+      "generator_model": "openai/gpt-oss-120b",
+      "judge_provider": "gemini",
+      "judge_model": "gemini-3.1-flash-lite",
+      "query": "Which Vault identity contains the authenticated Vault Token?",
+      "answer": "Vault Identity Entity contains the authenticated Vault Token.",
+      "required_facts": [
+        "Vault Identity Entity"
+      ],
+      "deterministic_verdicts": [
+        1
+      ],
+      "judge_verdicts": [
+        1
+      ]
+    },
+    {
+      "suite": "vault",
+      "case_id": "single-identity-token",
+      "category": "single_hop",
+      "generator_provider": "nvidia",
+      "generator_model": "nvidia/nemotron-3-nano-omni-30b-a3b-reasoning",
+      "judge_provider": "gemini",
+      "judge_model": "gemini-3.1-flash-lite",
+      "query": "Which Vault identity contains the authenticated Vault Token?",
+      "answer": "Vault Identity Entity contains the authenticated Vault Token",
+      "required_facts": [
+        "Vault Identity Entity"
+      ],
+      "deterministic_verdicts": [
+        1
+      ],
+      "judge_verdicts": [
+        1
+      ]
+    },
+    {
+      "suite": "vault",
+      "case_id": "single-kubernetes-role-policy",
+      "category": "single_hop",
+      "generator_provider": "gemini",
+      "generator_model": "gemini-3.1-flash-lite",
+      "judge_provider": "nvidia",
+      "judge_model": "nvidia/nemotron-3-nano-omni-30b-a3b-reasoning",
+      "query": "Which Vault policy is assigned by the Kubernetes Auth Role for the myapp service account?",
+      "answer": "The Kubernetes Auth Role for the myapp service account assigns the default Vault policy.",
+      "required_facts": [
+        "default"
+      ],
+      "deterministic_verdicts": [
+        1
+      ],
+      "judge_verdicts": [
+        1
+      ]
+    },
+    {
+      "suite": "vault",
+      "case_id": "single-kubernetes-role-policy",
+      "category": "single_hop",
+      "generator_provider": "groq",
+      "generator_model": "openai/gpt-oss-120b",
+      "judge_provider": "nvidia",
+      "judge_model": "nvidia/nemotron-3-nano-omni-30b-a3b-reasoning",
+      "query": "Which Vault policy is assigned by the Kubernetes Auth Role for the myapp service account?",
+      "answer": "The Kubernetes Auth Role for the myapp service account assigns the default Vault policy.",
+      "required_facts": [
+        "default"
+      ],
+      "deterministic_verdicts": [
+        1
+      ],
+      "judge_verdicts": [
+        1
+      ]
+    },
+    {
+      "suite": "vault",
+      "case_id": "single-kubernetes-role-policy",
+      "category": "single_hop",
+      "generator_provider": "nvidia",
+      "generator_model": "nvidia/nemotron-3-nano-omni-30b-a3b-reasoning",
+      "judge_provider": "gemini",
+      "judge_model": "gemini-3.1-flash-lite",
+      "query": "Which Vault policy is assigned by the Kubernetes Auth Role for the myapp service account?",
+      "answer": "The Kubernetes Auth Role assigns the default Vault policy to the myapp service account.",
+      "required_facts": [
+        "default"
+      ],
+      "deterministic_verdicts": [
+        1
+      ],
+      "judge_verdicts": [
+        1
+      ]
+    }
+  ]
+}
