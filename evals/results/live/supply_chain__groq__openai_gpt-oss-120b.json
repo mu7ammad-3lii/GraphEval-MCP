@@ -1,0 +1,3366 @@
+{
+  "schema_version": 1,
+  "generated_at": "2026-12-28T15:32:35.770832+00:00",
+  "corpus_schema_version": 1,
+  "corpus_hash": "27992fdc2c1dfbb601f56a289667a2ef39fa0f4299b1ff4b4516d86134ce88c5",
+  "embedding_model": "openai/text-embedding-3-small",
+  "modes": [
+    {
+      "mode": "HYBRID_GRAPH",
+      "cases": 24,
+      "answerable_cases": 19,
+      "unanswerable_cases": 5,
+      "evidence_recall": 1.0,
+      "evidence_precision": 0.6850877192982456,
+      "entity_coverage": 1.0,
+      "path_recall": 1.0,
+      "citation_precision": 0.9894736842105263,
+      "citation_recall": 0.6140350877192983,
+      "unsupported_citations": 0,
+      "required_fact_coverage": 0.7456140350877193,
+      "stale_answer_rate": 0.0,
+      "forbidden_fact_hits": 0,
+      "refusal_accuracy": 1.0,
+      "false_refusal_rate": 0.0,
+      "stability": 1.0,
+      "p50_latency_ms": 2661.069539500204,
+      "p95_latency_ms": 2866.6673493005874,
+      "total_prompt_tokens": 10006,
+      "total_completion_tokens": 4467,
+      "total_cost_usd": 0.0
+    },
+    {
+      "mode": "VECTOR_ONLY",
+      "cases": 24,
+      "answerable_cases": 19,
+      "unanswerable_cases": 5,
+      "evidence_recall": 0.4342105263157895,
+      "evidence_precision": 0.2210526315789474,
+      "entity_coverage": 1.0,
+      "path_recall": 0.0,
+      "citation_precision": 0.8157894736842105,
+      "citation_recall": 0.4166666666666667,
+      "unsupported_citations": 0,
+      "required_fact_coverage": 0.5789473684210527,
+      "stale_answer_rate": 0.0,
+      "forbidden_fact_hits": 0,
+      "refusal_accuracy": 1.0,
+      "false_refusal_rate": 0.15789473684210525,
+      "stability": 1.0,
+      "p50_latency_ms": 2699.767939499907,
+      "p95_latency_ms": 2999.351087600644,
+      "total_prompt_tokens": 15251,
+      "total_completion_tokens": 5046,
+      "total_cost_usd": 0.0
+    }
+  ],
+  "cases": [
+    {
+      "case_id": "single-spring4shell",
+      "category": "single_hop",
+      "mode": "HYBRID_GRAPH",
+      "query": "Is Maven:org.springframework:spring-beans@4.3.22.RELEASE affected by CVE-2022-22965?",
+      "answer": "Maven:org.springframework:spring-beans@4.3.22.RELEASE is affected by CVE-2022-22965",
+      "expected_evidence_ids": [
+        "chunk:30776f6e-b199-5a77-8123-19d2b88b3de1",
+        "edge:cfd80d9d-70d0-51c8-a3e2-690bd782c059"
+      ],
+      "retrieved_evidence_ids": [
+        "chunk:30776f6e-b199-5a77-8123-19d2b88b3de1",
+        "chunk:a155f139-d029-5439-925c-410f5625406b",
+        "chunk:bc2d2d3a-7e6b-5a86-bfe2-e9e46cddb404",
+        "edge:b63c9029-82a2-5a1d-90b4-62178188e150",
+        "edge:b74240de-fbe7-5cae-8aa0-cca4726b991f",
+        "edge:cfd80d9d-70d0-51c8-a3e2-690bd782c059"
+      ],
+      "cited_evidence_ids": [
+        "chunk:30776f6e-b199-5a77-8123-19d2b88b3de1"
+      ],
+      "expected_entity_ids": [
+        "6ba0d286-3d1f-5df4-8159-bd57fd1872e1",
+        "f79db3bc-e578-5bf9-bea8-da5e1058a2fb"
+      ],
+      "linked_entity_ids": [
+        "6ba0d286-3d1f-5df4-8159-bd57fd1872e1",
+        "f79db3bc-e578-5bf9-bea8-da5e1058a2fb"
+      ],
+      "expected_path_edge_ids": [],
+      "retrieved_path_edge_ids": [
+        [
+          "edge:cfd80d9d-70d0-51c8-a3e2-690bd782c059",
+          "edge:b63c9029-82a2-5a1d-90b4-62178188e150"
+        ],
+        [
+          "edge:b74240de-fbe7-5cae-8aa0-cca4726b991f"
+        ]
+      ],
+      "evidence_recall": 1.0,
+      "evidence_precision": 0.3333333333333333,
+      "entity_coverage": 1.0,
+      "path_recall": 1.0,
+      "citation_precision": 1.0,
+      "citation_recall": 0.5,
+      "unsupported_citations": 0,
+      "required_fact_coverage": 1.0,
+      "expected_forbidden_facts": [],
+      "forbidden_fact_hits": [],
+      "stale_answer": false,
+      "refused": false,
+      "false_refusal": false,
+      "verifier_flag": false,
+      "retrieval_attempts": 0,
+      "max_vector_similarity": 0.7601230737433596,
+      "latency_ms": 977.644633998531,
+      "prompt_tokens": 562,
+      "completion_tokens": 278,
+      "cost_usd": 0.0,
+      "decision": {
+        "retrieval_mode": "HYBRID_GRAPH",
+        "governance": "AUTO_APPROVE",
+        "disposition": "AUTO_APPROVE",
+        "risk_score": 0.0,
+        "confidence": 0.5,
+        "reason_codes": [
+          "evaluation_fixed_mode"
+        ],
+        "alpha": 0.5,
+        "provider": "evaluation"
+      },
+      "correctness": true,
+      "error": null
+    },
+    {
+      "case_id": "single-spring-upload-dos",
+      "category": "single_hop",
+      "mode": "HYBRID_GRAPH",
+      "query": "Is Maven:org.springframework:spring-beans@4.3.22.RELEASE affected by CVE-2022-22970?",
+      "answer": "Maven:org.springframework:spring-beans@4.3.22.RELEASE is affected by CVE-2022-22970",
+      "expected_evidence_ids": [
+        "chunk:a155f139-d029-5439-925c-410f5625406b",
+        "edge:b74240de-fbe7-5cae-8aa0-cca4726b991f"
+      ],
+      "retrieved_evidence_ids": [
+        "chunk:30776f6e-b199-5a77-8123-19d2b88b3de1",
+        "chunk:a155f139-d029-5439-925c-410f5625406b",
+        "chunk:bc2d2d3a-7e6b-5a86-bfe2-e9e46cddb404",
+        "edge:b63c9029-82a2-5a1d-90b4-62178188e150",
+        "edge:b74240de-fbe7-5cae-8aa0-cca4726b991f",
+        "edge:cfd80d9d-70d0-51c8-a3e2-690bd782c059"
+      ],
+      "cited_evidence_ids": [
+        "chunk:a155f139-d029-5439-925c-410f5625406b"
+      ],
+      "expected_entity_ids": [
+        "6ba0d286-3d1f-5df4-8159-bd57fd1872e1",
+        "d518016f-2a03-5c8e-aa52-28f415e54903"
+      ],
+      "linked_entity_ids": [
+        "6ba0d286-3d1f-5df4-8159-bd57fd1872e1",
+        "d518016f-2a03-5c8e-aa52-28f415e54903"
+      ],
+      "expected_path_edge_ids": [],
+      "retrieved_path_edge_ids": [
+        [
+          "edge:b74240de-fbe7-5cae-8aa0-cca4726b991f"
+        ],
+        [
+          "edge:cfd80d9d-70d0-51c8-a3e2-690bd782c059",
+          "edge:b63c9029-82a2-5a1d-90b4-62178188e150"
+        ]
+      ],
+      "evidence_recall": 1.0,
+      "evidence_precision": 0.3333333333333333,
+      "entity_coverage": 1.0,
+      "path_recall": 1.0,
+      "citation_precision": 1.0,
+      "citation_recall": 0.5,
+      "unsupported_citations": 0,
+      "required_fact_coverage": 1.0,
+      "expected_forbidden_facts": [],
+      "forbidden_fact_hits": [],
+      "stale_answer": false,
+      "refused": false,
+      "false_refusal": false,
+      "verifier_flag": false,
+      "retrieval_attempts": 0,
+      "max_vector_similarity": 0.7654264695541897,
+      "latency_ms": 612.1990960010542,
+      "prompt_tokens": 562,
+      "completion_tokens": 216,
+      "cost_usd": 0.0,
+      "decision": {
+        "retrieval_mode": "HYBRID_GRAPH",
+        "governance": "AUTO_APPROVE",
+        "disposition": "AUTO_APPROVE",
+        "risk_score": 0.0,
+        "confidence": 0.5,
+        "reason_codes": [
+          "evaluation_fixed_mode"
+        ],
+        "alpha": 0.5,
+        "provider": "evaluation"
+      },
+      "correctness": true,
+      "error": null
+    },
+    {
+      "case_id": "single-commons-io-traversal",
+      "category": "single_hop",
+      "mode": "HYBRID_GRAPH",
+      "query": "Is Maven:commons-io:commons-io@2.6 affected by CVE-2021-29425?",
+      "answer": "Maven:commons-io:commons-io@2.6 is affected by CVE-2021-29425.",
+      "expected_evidence_ids": [
+        "chunk:cb52afda-10d6-5045-be59-5934cec1ed13",
+        "edge:e7974680-0198-58be-a0a9-db7d940e9c5d"
+      ],
+      "retrieved_evidence_ids": [
+        "chunk:cb52afda-10d6-5045-be59-5934cec1ed13",
+        "edge:e7974680-0198-58be-a0a9-db7d940e9c5d"
+      ],
+      "cited_evidence_ids": [
+        "chunk:cb52afda-10d6-5045-be59-5934cec1ed13"
+      ],
+      "expected_entity_ids": [
+        "572fd2b1-2d87-57aa-b0e9-9cf7239b91a9",
+        "bbca411d-11aa-5205-80e7-b1f83242eae5"
+      ],
+      "linked_entity_ids": [
+        "572fd2b1-2d87-57aa-b0e9-9cf7239b91a9",
+        "bbca411d-11aa-5205-80e7-b1f83242eae5"
+      ],
+      "expected_path_edge_ids": [],
+      "retrieved_path_edge_ids": [
+        [
+          "edge:e7974680-0198-58be-a0a9-db7d940e9c5d"
+        ]
+      ],
+      "evidence_recall": 1.0,
+      "evidence_precision": 1.0,
+      "entity_coverage": 1.0,
+      "path_recall": 1.0,
+      "citation_precision": 1.0,
+      "citation_recall": 0.5,
+      "unsupported_citations": 0,
+      "required_fact_coverage": 1.0,
+      "expected_forbidden_facts": [],
+      "forbidden_fact_hits": [],
+      "stale_answer": false,
+      "refused": false,
+      "false_refusal": false,
+      "verifier_flag": false,
+      "retrieval_attempts": 0,
+      "max_vector_similarity": 0.7631172894169244,
+      "latency_ms": 2620.573823000086,
+      "prompt_tokens": 383,
+      "completion_tokens": 155,
+      "cost_usd": 0.0,
+      "decision": {
+        "retrieval_mode": "HYBRID_GRAPH",
+        "governance": "AUTO_APPROVE",
+        "disposition": "AUTO_APPROVE",
+        "risk_score": 0.0,
+        "confidence": 0.5,
+        "reason_codes": [
+          "evaluation_fixed_mode"
+        ],
+        "alpha": 0.5,
+        "provider": "evaluation"
+      },
+      "correctness": true,
+      "error": null
+    },
+    {
+      "case_id": "single-sharp-libheif",
+      "category": "single_hop",
+      "mode": "HYBRID_GRAPH",
+      "query": "Which vulnerability in npm:sharp@0.35.3 relates to libheif?",
+      "answer": "npm:sharp@0.35.3 has libheif vulnerabilities GHSA-g89c-p67h-r497 and GHSA-2jg2-4ch7-h545",
+      "expected_evidence_ids": [
+        "chunk:0f0cbf83-a728-5f1e-a6de-8f6e5fcd1347",
+        "edge:8736e620-6071-5c77-9fa7-3a955bda106a"
+      ],
+      "retrieved_evidence_ids": [
+        "chunk:0f0cbf83-a728-5f1e-a6de-8f6e5fcd1347",
+        "chunk:480a46a2-57ae-5abe-8c5c-b24ac5bb8b40",
+        "chunk:b12a97e1-244b-5114-86c2-47a941b51b3e",
+        "chunk:ce21aa32-d42b-5990-b8a4-3d9f0ebc809e",
+        "edge:45d965bb-b3c8-57ab-924b-bbeec3cd9a51",
+        "edge:48a85a30-4dae-5e58-8c25-c8540833c14d",
+        "edge:7425593a-b6d5-5d82-b3c5-a1e15a3cef31",
+        "edge:8736e620-6071-5c77-9fa7-3a955bda106a"
+      ],
+      "cited_evidence_ids": [
+        "chunk:0f0cbf83-a728-5f1e-a6de-8f6e5fcd1347"
+      ],
+      "expected_entity_ids": [
+        "c717a714-996b-5645-9a06-70e1dad2fc43"
+      ],
+      "linked_entity_ids": [
+        "c717a714-996b-5645-9a06-70e1dad2fc43"
+      ],
+      "expected_path_edge_ids": [],
+      "retrieved_path_edge_ids": [
+        [
+          "edge:8736e620-6071-5c77-9fa7-3a955bda106a"
+        ],
+        [
+          "edge:45d965bb-b3c8-57ab-924b-bbeec3cd9a51"
+        ],
+        [
+          "edge:48a85a30-4dae-5e58-8c25-c8540833c14d",
+          "edge:7425593a-b6d5-5d82-b3c5-a1e15a3cef31"
+        ]
+      ],
+      "evidence_recall": 1.0,
+      "evidence_precision": 0.25,
+      "entity_coverage": 1.0,
+      "path_recall": 1.0,
+      "citation_precision": 1.0,
+      "citation_recall": 0.5,
+      "unsupported_citations": 0,
+      "required_fact_coverage": 0.0,
+      "expected_forbidden_facts": [],
+      "forbidden_fact_hits": [],
+      "stale_answer": false,
+      "refused": false,
+      "false_refusal": false,
+      "verifier_flag": false,
+      "retrieval_attempts": 0,
+      "max_vector_similarity": 0.7440169333493302,
+      "latency_ms": 2751.9098240009043,
+      "prompt_tokens": 601,
+      "completion_tokens": 283,
+      "cost_usd": 0.0,
+      "decision": {
+        "retrieval_mode": "HYBRID_GRAPH",
+        "governance": "AUTO_APPROVE",
+        "disposition": "AUTO_APPROVE",
+        "risk_score": 0.0,
+        "confidence": 0.5,
+        "reason_codes": [
+          "evaluation_fixed_mode"
+        ],
+        "alpha": 0.5,
+        "provider": "evaluation"
+      },
+      "correctness": false,
+      "error": null
+    },
+    {
+      "case_id": "single-semver-redos",
+      "category": "single_hop",
+      "mode": "HYBRID_GRAPH",
+      "query": "What range-parsing denial of service advisory affects npm:semver@7.8.5?",
+      "answer": "The range-parsing denial of service advisory affecting npm:semver@7.8.5 is CVE-2026-137201",
+      "expected_evidence_ids": [
+        "chunk:480a46a2-57ae-5abe-8c5c-b24ac5bb8b40",
+        "edge:7425593a-b6d5-5d82-b3c5-a1e15a3cef31"
+      ],
+      "retrieved_evidence_ids": [
+        "chunk:480a46a2-57ae-5abe-8c5c-b24ac5bb8b40",
+        "edge:7425593a-b6d5-5d82-b3c5-a1e15a3cef31"
+      ],
+      "cited_evidence_ids": [
+        "chunk:480a46a2-57ae-5abe-8c5c-b24ac5bb8b40"
+      ],
+      "expected_entity_ids": [
+        "6ec46c4f-b9bf-55da-b450-76fe60623bf3"
+      ],
+      "linked_entity_ids": [
+        "6ec46c4f-b9bf-55da-b450-76fe60623bf3"
+      ],
+      "expected_path_edge_ids": [],
+      "retrieved_path_edge_ids": [
+        [
+          "edge:7425593a-b6d5-5d82-b3c5-a1e15a3cef31"
+        ]
+      ],
+      "evidence_recall": 1.0,
+      "evidence_precision": 1.0,
+      "entity_coverage": 1.0,
+      "path_recall": 1.0,
+      "citation_precision": 1.0,
+      "citation_recall": 0.5,
+      "unsupported_citations": 0,
+      "required_fact_coverage": 1.0,
+      "expected_forbidden_facts": [],
+      "forbidden_fact_hits": [],
+      "stale_answer": false,
+      "refused": false,
+      "false_refusal": false,
+      "verifier_flag": false,
+      "retrieval_attempts": 0,
+      "max_vector_similarity": 0.759218835177279,
+      "latency_ms": 2661.476732000665,
+      "prompt_tokens": 380,
+      "completion_tokens": 209,
+      "cost_usd": 0.0,
+      "decision": {
+        "retrieval_mode": "HYBRID_GRAPH",
+        "governance": "AUTO_APPROVE",
+        "disposition": "AUTO_APPROVE",
+        "risk_score": 0.0,
+        "confidence": 0.5,
+        "reason_codes": [
+          "evaluation_fixed_mode"
+        ],
+        "alpha": 0.5,
+        "provider": "evaluation"
+      },
+      "correctness": true,
+      "error": null
+    },
+    {
+      "case_id": "single-transformers-bypass",
+      "category": "single_hop",
+      "mode": "HYBRID_GRAPH",
+      "query": "Is PyPI:transformers@5.15.0 affected by CVE-2026-145808?",
+      "answer": "PyPI:transformers@5.15.0 is affected by CVE-2026-145808.",
+      "expected_evidence_ids": [
+        "chunk:3bef14ad-7244-5b69-949c-8df1d1787d94",
+        "edge:b2830fd2-57a7-586a-8a05-897ea18b14e5"
+      ],
+      "retrieved_evidence_ids": [
+        "chunk:3bef14ad-7244-5b69-949c-8df1d1787d94",
+        "edge:b2830fd2-57a7-586a-8a05-897ea18b14e5"
+      ],
+      "cited_evidence_ids": [
+        "chunk:3bef14ad-7244-5b69-949c-8df1d1787d94"
+      ],
+      "expected_entity_ids": [
+        "327cf278-c6f5-5455-8d99-46cf5513cb56",
+        "a7fb6c99-5f7b-5dc2-94b1-5af9dcf87d2b"
+      ],
+      "linked_entity_ids": [
+        "327cf278-c6f5-5455-8d99-46cf5513cb56",
+        "a7fb6c99-5f7b-5dc2-94b1-5af9dcf87d2b"
+      ],
+      "expected_path_edge_ids": [],
+      "retrieved_path_edge_ids": [
+        [
+          "edge:b2830fd2-57a7-586a-8a05-897ea18b14e5"
+        ]
+      ],
+      "evidence_recall": 1.0,
+      "evidence_precision": 1.0,
+      "entity_coverage": 1.0,
+      "path_recall": 1.0,
+      "citation_precision": 1.0,
+      "citation_recall": 0.5,
+      "unsupported_citations": 0,
+      "required_fact_coverage": 1.0,
+      "expected_forbidden_facts": [],
+      "forbidden_fact_hits": [],
+      "stale_answer": false,
+      "refused": false,
+      "false_refusal": false,
+      "verifier_flag": false,
+      "retrieval_attempts": 0,
+      "max_vector_similarity": 0.7557949321269171,
+      "latency_ms": 2582.592812999792,
+      "prompt_tokens": 382,
+      "completion_tokens": 147,
+      "cost_usd": 0.0,
+      "decision": {
+        "retrieval_mode": "HYBRID_GRAPH",
+        "governance": "AUTO_APPROVE",
+        "disposition": "AUTO_APPROVE",
+        "risk_score": 0.0,
+        "confidence": 0.5,
+        "reason_codes": [
+          "evaluation_fixed_mode"
+        ],
+        "alpha": 0.5,
+        "provider": "evaluation"
+      },
+      "correctness": true,
+      "error": null
+    },
+    {
+      "case_id": "single-mlflow-authz",
+      "category": "single_hop",
+      "mode": "HYBRID_GRAPH",
+      "query": "Which authorization bypass affects PyPI:mlflow-skinny@3.15.1?",
+      "answer": "MLflow’s authorization bypass is through a writable mlflow.artifactLocation trace tag.",
+      "expected_evidence_ids": [
+        "chunk:ade17c3c-a856-5ec0-b54c-8322d98606b8",
+        "edge:0bb4c51f-7df0-5c66-b9e9-1f31c76a0ea4"
+      ],
+      "retrieved_evidence_ids": [
+        "chunk:ade17c3c-a856-5ec0-b54c-8322d98606b8",
+        "edge:0bb4c51f-7df0-5c66-b9e9-1f31c76a0ea4"
+      ],
+      "cited_evidence_ids": [
+        "chunk:ade17c3c-a856-5ec0-b54c-8322d98606b8"
+      ],
+      "expected_entity_ids": [
+        "d6a63ee4-2969-5164-952d-c544d6e979e9"
+      ],
+      "linked_entity_ids": [
+        "d6a63ee4-2969-5164-952d-c544d6e979e9"
+      ],
+      "expected_path_edge_ids": [],
+      "retrieved_path_edge_ids": [
+        [
+          "edge:0bb4c51f-7df0-5c66-b9e9-1f31c76a0ea4"
+        ]
+      ],
+      "evidence_recall": 1.0,
+      "evidence_precision": 1.0,
+      "entity_coverage": 1.0,
+      "path_recall": 1.0,
+      "citation_precision": 1.0,
+      "citation_recall": 0.5,
+      "unsupported_citations": 0,
+      "required_fact_coverage": 0.0,
+      "expected_forbidden_facts": [],
+      "forbidden_fact_hits": [],
+      "stale_answer": false,
+      "refused": false,
+      "false_refusal": false,
+      "verifier_flag": false,
+      "retrieval_attempts": 0,
+      "max_vector_similarity": 0.6809375932868362,
+      "latency_ms": 2438.7166859996796,
+      "prompt_tokens": 388,
+      "completion_tokens": 191,
+      "cost_usd": 0.0,
+      "decision": {
+        "retrieval_mode": "HYBRID_GRAPH",
+        "governance": "AUTO_APPROVE",
+        "disposition": "AUTO_APPROVE",
+        "risk_score": 0.0,
+        "confidence": 0.5,
+        "reason_codes": [
+          "evaluation_fixed_mode"
+        ],
+        "alpha": 0.5,
+        "provider": "evaluation"
+      },
+      "correctness": false,
+      "error": null
+    },
+    {
+      "case_id": "ambiguous-sharp-advisories",
+      "category": "ambiguous",
+      "mode": "HYBRID_GRAPH",
+      "query": "List both advisories that affect npm:sharp@0.35.3.",
+      "answer": "CVE-2026-114111 affects npm:sharp@0.35.3. CVE-2026-114112 affects npm:sharp@0.35.3.",
+      "expected_evidence_ids": [
+        "chunk:0f0cbf83-a728-5f1e-a6de-8f6e5fcd1347",
+        "chunk:b12a97e1-244b-5114-86c2-47a941b51b3e",
+        "edge:45d965bb-b3c8-57ab-924b-bbeec3cd9a51",
+        "edge:8736e620-6071-5c77-9fa7-3a955bda106a"
+      ],
+      "retrieved_evidence_ids": [
+        "chunk:0f0cbf83-a728-5f1e-a6de-8f6e5fcd1347",
+        "chunk:480a46a2-57ae-5abe-8c5c-b24ac5bb8b40",
+        "chunk:b12a97e1-244b-5114-86c2-47a941b51b3e",
+        "chunk:ce21aa32-d42b-5990-b8a4-3d9f0ebc809e",
+        "edge:45d965bb-b3c8-57ab-924b-bbeec3cd9a51",
+        "edge:48a85a30-4dae-5e58-8c25-c8540833c14d",
+        "edge:7425593a-b6d5-5d82-b3c5-a1e15a3cef31",
+        "edge:8736e620-6071-5c77-9fa7-3a955bda106a"
+      ],
+      "cited_evidence_ids": [
+        "chunk:0f0cbf83-a728-5f1e-a6de-8f6e5fcd1347",
+        "chunk:b12a97e1-244b-5114-86c2-47a941b51b3e",
+        "edge:45d965bb-b3c8-57ab-924b-bbeec3cd9a51",
+        "edge:8736e620-6071-5c77-9fa7-3a955bda106a"
+      ],
+      "expected_entity_ids": [
+        "c717a714-996b-5645-9a06-70e1dad2fc43"
+      ],
+      "linked_entity_ids": [
+        "c717a714-996b-5645-9a06-70e1dad2fc43"
+      ],
+      "expected_path_edge_ids": [],
+      "retrieved_path_edge_ids": [
+        [
+          "edge:45d965bb-b3c8-57ab-924b-bbeec3cd9a51"
+        ],
+        [
+          "edge:48a85a30-4dae-5e58-8c25-c8540833c14d",
+          "edge:7425593a-b6d5-5d82-b3c5-a1e15a3cef31"
+        ],
+        [
+          "edge:8736e620-6071-5c77-9fa7-3a955bda106a"
+        ]
+      ],
+      "evidence_recall": 1.0,
+      "evidence_precision": 0.5,
+      "entity_coverage": 1.0,
+      "path_recall": 1.0,
+      "citation_precision": 1.0,
+      "citation_recall": 1.0,
+      "unsupported_citations": 0,
+      "required_fact_coverage": 1.0,
+      "expected_forbidden_facts": [],
+      "forbidden_fact_hits": [],
+      "stale_answer": false,
+      "refused": false,
+      "false_refusal": false,
+      "verifier_flag": false,
+      "retrieval_attempts": 0,
+      "max_vector_similarity": 0.6790100746532516,
+      "latency_ms": 2648.9487740000186,
+      "prompt_tokens": 598,
+      "completion_tokens": 379,
+      "cost_usd": 0.0,
+      "decision": {
+        "retrieval_mode": "HYBRID_GRAPH",
+        "governance": "AUTO_APPROVE",
+        "disposition": "AUTO_APPROVE",
+        "risk_score": 0.0,
+        "confidence": 0.5,
+        "reason_codes": [
+          "evaluation_fixed_mode"
+        ],
+        "alpha": 0.5,
+        "provider": "evaluation"
+      },
+      "correctness": true,
+      "error": null
+    },
+    {
+      "case_id": "ambiguous-mlflow-advisories",
+      "category": "ambiguous",
+      "mode": "HYBRID_GRAPH",
+      "query": "List both advisories that affect PyPI:mlflow@3.15.1.",
+      "answer": "CVE-2026-150441 affects PyPI:mlflow@3.15.1 CVE-2026-116692 affects PyPI:mlflow@3.15.1",
+      "expected_evidence_ids": [
+        "chunk:0c5fbb9a-c730-5457-86fe-719d317b0544",
+        "chunk:14f5b583-d408-5553-8638-1944b6143ab0",
+        "edge:4eebe2e2-8cc4-5e28-b8c1-4a88e0631b88",
+        "edge:9625c15d-320a-5a0f-bdae-6dff006be30f"
+      ],
+      "retrieved_evidence_ids": [
+        "chunk:0c5fbb9a-c730-5457-86fe-719d317b0544",
+        "chunk:14f5b583-d408-5553-8638-1944b6143ab0",
+        "chunk:824d6971-96a6-519f-b0fd-a334fd8d9dd0",
+        "chunk:ade17c3c-a856-5ec0-b54c-8322d98606b8",
+        "edge:09f93365-682b-55b1-a568-d5e16054a214",
+        "edge:0bb4c51f-7df0-5c66-b9e9-1f31c76a0ea4",
+        "edge:4eebe2e2-8cc4-5e28-b8c1-4a88e0631b88",
+        "edge:9625c15d-320a-5a0f-bdae-6dff006be30f"
+      ],
+      "cited_evidence_ids": [
+        "chunk:0c5fbb9a-c730-5457-86fe-719d317b0544",
+        "chunk:14f5b583-d408-5553-8638-1944b6143ab0",
+        "edge:4eebe2e2-8cc4-5e28-b8c1-4a88e0631b88",
+        "edge:9625c15d-320a-5a0f-bdae-6dff006be30f"
+      ],
+      "expected_entity_ids": [
+        "63a5265c-6bf3-5866-ab24-3e917532b928"
+      ],
+      "linked_entity_ids": [
+        "63a5265c-6bf3-5866-ab24-3e917532b928"
+      ],
+      "expected_path_edge_ids": [],
+      "retrieved_path_edge_ids": [
+        [
+          "edge:4eebe2e2-8cc4-5e28-b8c1-4a88e0631b88"
+        ],
+        [
+          "edge:09f93365-682b-55b1-a568-d5e16054a214",
+          "edge:0bb4c51f-7df0-5c66-b9e9-1f31c76a0ea4"
+        ],
+        [
+          "edge:9625c15d-320a-5a0f-bdae-6dff006be30f"
+        ]
+      ],
+      "evidence_recall": 1.0,
+      "evidence_precision": 0.5,
+      "entity_coverage": 1.0,
+      "path_recall": 1.0,
+      "citation_precision": 1.0,
+      "citation_recall": 1.0,
+      "unsupported_citations": 0,
+      "required_fact_coverage": 1.0,
+      "expected_forbidden_facts": [],
+      "forbidden_fact_hits": [],
+      "stale_answer": false,
+      "refused": false,
+      "false_refusal": false,
+      "verifier_flag": false,
+      "retrieval_attempts": 0,
+      "max_vector_similarity": 0.6985330650910753,
+      "latency_ms": 2673.1818959997327,
+      "prompt_tokens": 609,
+      "completion_tokens": 215,
+      "cost_usd": 0.0,
+      "decision": {
+        "retrieval_mode": "HYBRID_GRAPH",
+        "governance": "AUTO_APPROVE",
+        "disposition": "AUTO_APPROVE",
+        "risk_score": 0.0,
+        "confidence": 0.5,
+        "reason_codes": [
+          "evaluation_fixed_mode"
+        ],
+        "alpha": 0.5,
+        "provider": "evaluation"
+      },
+      "correctness": true,
+      "error": null
+    },
+    {
+      "case_id": "multi-geode-spring-version",
+      "category": "multi_hop",
+      "mode": "HYBRID_GRAPH",
+      "query": "Which Spring Beans version does Maven:org.apache.geode:geode-core@2.0.2 reach through Spring AOP?",
+      "answer": "Maven:org.apache.geode:geode-core@2.0.2 reaches Spring Beans version 6.1.21 through Spring AOP",
+      "expected_evidence_ids": [
+        "chunk:76dbe21d-422c-595e-bd5d-1479b1c50a77",
+        "chunk:9e5b4de0-11ff-522c-b157-e4381ff5dcca",
+        "edge:4d9d0f63-beb0-5255-a08f-05b5ee6a28b6",
+        "edge:ff586ec9-3120-57fe-b914-67c14406f786"
+      ],
+      "retrieved_evidence_ids": [
+        "chunk:76dbe21d-422c-595e-bd5d-1479b1c50a77",
+        "chunk:9e5b4de0-11ff-522c-b157-e4381ff5dcca",
+        "edge:4d9d0f63-beb0-5255-a08f-05b5ee6a28b6",
+        "edge:ff586ec9-3120-57fe-b914-67c14406f786"
+      ],
+      "cited_evidence_ids": [
+        "chunk:9e5b4de0-11ff-522c-b157-e4381ff5dcca",
+        "edge:ff586ec9-3120-57fe-b914-67c14406f786"
+      ],
+      "expected_entity_ids": [
+        "6b6c9094-5910-5335-b0f6-24d6ce450c3c"
+      ],
+      "linked_entity_ids": [
+        "6b6c9094-5910-5335-b0f6-24d6ce450c3c"
+      ],
+      "expected_path_edge_ids": [
+        [
+          "edge:ff586ec9-3120-57fe-b914-67c14406f786",
+          "edge:4d9d0f63-beb0-5255-a08f-05b5ee6a28b6"
+        ]
+      ],
+      "retrieved_path_edge_ids": [
+        [
+          "edge:ff586ec9-3120-57fe-b914-67c14406f786",
+          "edge:4d9d0f63-beb0-5255-a08f-05b5ee6a28b6"
+        ]
+      ],
+      "evidence_recall": 1.0,
+      "evidence_precision": 1.0,
+      "entity_coverage": 1.0,
+      "path_recall": 1.0,
+      "citation_precision": 1.0,
+      "citation_recall": 0.5,
+      "unsupported_citations": 0,
+      "required_fact_coverage": 0.0,
+      "expected_forbidden_facts": [],
+      "forbidden_fact_hits": [],
+      "stale_answer": false,
+      "refused": false,
+      "false_refusal": false,
+      "verifier_flag": false,
+      "retrieval_attempts": 0,
+      "max_vector_similarity": 0.6982501063121735,
+      "latency_ms": 2765.221716999804,
+      "prompt_tokens": 513,
+      "completion_tokens": 213,
+      "cost_usd": 0.0,
+      "decision": {
+        "retrieval_mode": "HYBRID_GRAPH",
+        "governance": "AUTO_APPROVE",
+        "disposition": "AUTO_APPROVE",
+        "risk_score": 0.0,
+        "confidence": 0.5,
+        "reason_codes": [
+          "evaluation_fixed_mode"
+        ],
+        "alpha": 0.5,
+        "provider": "evaluation"
+      },
+      "correctness": false,
+      "error": null
+    },
+    {
+      "case_id": "multi-cloudfoundry-commons-io",
+      "category": "multi_hop",
+      "mode": "HYBRID_GRAPH",
+      "query": "Starting from Maven:org.cloudfoundry.identity:cloudfoundry-identity-server@4.30.0, which advisory affects the pinned Commons IO dependency?",
+      "answer": "The Commons IO dependency (commons-io@2.6) is affected by advisory CVE-2021-29425.",
+      "expected_evidence_ids": [
+        "chunk:4299c3b9-3c0e-5cc5-abad-78c2ef8fb339",
+        "chunk:cb52afda-10d6-5045-be59-5934cec1ed13",
+        "edge:9be9229a-1d27-59f8-b9f0-e43f36685c41",
+        "edge:e7974680-0198-58be-a0a9-db7d940e9c5d"
+      ],
+      "retrieved_evidence_ids": [
+        "chunk:4299c3b9-3c0e-5cc5-abad-78c2ef8fb339",
+        "chunk:4fe3fdab-0a91-5370-b448-e3c144a79381",
+        "chunk:6dca9726-29d3-5e0b-a2eb-964b6e0dbd8d",
+        "chunk:79434f5b-1d2d-5f7b-a9da-44c60514326c",
+        "chunk:7a854ade-1f06-5c1e-bb49-85f420e2f1e0",
+        "chunk:cb52afda-10d6-5045-be59-5934cec1ed13",
+        "edge:3e46a45c-5aab-5fde-b66c-9281b01cda53",
+        "edge:509a4f69-7c41-57fd-a2c2-c170a373dc67",
+        "edge:5445c322-eb4a-5f44-8f9a-9b594836144b",
+        "edge:9be9229a-1d27-59f8-b9f0-e43f36685c41",
+        "edge:d3cf51c8-5c63-5b31-8b3c-5e096b1734ce",
+        "edge:e7974680-0198-58be-a0a9-db7d940e9c5d"
+      ],
+      "cited_evidence_ids": [
+        "chunk:cb52afda-10d6-5045-be59-5934cec1ed13",
+        "edge:e7974680-0198-58be-a0a9-db7d940e9c5d"
+      ],
+      "expected_entity_ids": [
+        "f3d0454d-00a6-5149-9f62-17e074687a05"
+      ],
+      "linked_entity_ids": [
+        "f3d0454d-00a6-5149-9f62-17e074687a05"
+      ],
+      "expected_path_edge_ids": [
+        [
+          "edge:9be9229a-1d27-59f8-b9f0-e43f36685c41",
+          "edge:e7974680-0198-58be-a0a9-db7d940e9c5d"
+        ]
+      ],
+      "retrieved_path_edge_ids": [
+        [
+          "edge:9be9229a-1d27-59f8-b9f0-e43f36685c41",
+          "edge:e7974680-0198-58be-a0a9-db7d940e9c5d"
+        ],
+        [
+          "edge:3e46a45c-5aab-5fde-b66c-9281b01cda53",
+          "edge:509a4f69-7c41-57fd-a2c2-c170a373dc67",
+          "edge:5445c322-eb4a-5f44-8f9a-9b594836144b"
+        ],
+        [
+          "edge:d3cf51c8-5c63-5b31-8b3c-5e096b1734ce"
+        ]
+      ],
+      "evidence_recall": 1.0,
+      "evidence_precision": 0.3333333333333333,
+      "entity_coverage": 1.0,
+      "path_recall": 1.0,
+      "citation_precision": 1.0,
+      "citation_recall": 0.5,
+      "unsupported_citations": 0,
+      "required_fact_coverage": 0.5,
+      "expected_forbidden_facts": [],
+      "forbidden_fact_hits": [],
+      "stale_answer": false,
+      "refused": false,
+      "false_refusal": false,
+      "verifier_flag": false,
+      "retrieval_attempts": 0,
+      "max_vector_similarity": 0.6900056283698749,
+      "latency_ms": 2661.5043580004567,
+      "prompt_tokens": 764,
+      "completion_tokens": 223,
+      "cost_usd": 0.0,
+      "decision": {
+        "retrieval_mode": "HYBRID_GRAPH",
+        "governance": "AUTO_APPROVE",
+        "disposition": "AUTO_APPROVE",
+        "risk_score": 0.0,
+        "confidence": 0.5,
+        "reason_codes": [
+          "evaluation_fixed_mode"
+        ],
+        "alpha": 0.5,
+        "provider": "evaluation"
+      },
+      "correctness": false,
+      "error": null
+    },
+    {
+      "case_id": "multi-spring4shell-kev",
+      "category": "multi_hop",
+      "mode": "HYBRID_GRAPH",
+      "query": "Is Maven:org.springframework:spring-beans@4.3.22.RELEASE governed by the CISA KEV Catalog through CVE-2022-22965?",
+      "answer": "Maven:org.springframework:spring-beans@4.3.22.RELEASE is governed by the CISA KEV Catalog through CVE-2022-22965",
+      "expected_evidence_ids": [
+        "chunk:30776f6e-b199-5a77-8123-19d2b88b3de1",
+        "chunk:bc2d2d3a-7e6b-5a86-bfe2-e9e46cddb404",
+        "edge:b63c9029-82a2-5a1d-90b4-62178188e150",
+        "edge:cfd80d9d-70d0-51c8-a3e2-690bd782c059"
+      ],
+      "retrieved_evidence_ids": [
+        "chunk:30776f6e-b199-5a77-8123-19d2b88b3de1",
+        "chunk:a155f139-d029-5439-925c-410f5625406b",
+        "chunk:bc2d2d3a-7e6b-5a86-bfe2-e9e46cddb404",
+        "edge:b63c9029-82a2-5a1d-90b4-62178188e150",
+        "edge:b74240de-fbe7-5cae-8aa0-cca4726b991f",
+        "edge:cfd80d9d-70d0-51c8-a3e2-690bd782c059"
+      ],
+      "cited_evidence_ids": [
+        "chunk:30776f6e-b199-5a77-8123-19d2b88b3de1",
+        "chunk:bc2d2d3a-7e6b-5a86-bfe2-e9e46cddb404",
+        "edge:b63c9029-82a2-5a1d-90b4-62178188e150",
+        "edge:cfd80d9d-70d0-51c8-a3e2-690bd782c059"
+      ],
+      "expected_entity_ids": [
+        "6ba0d286-3d1f-5df4-8159-bd57fd1872e1",
+        "f79db3bc-e578-5bf9-bea8-da5e1058a2fb"
+      ],
+      "linked_entity_ids": [
+        "25cf8d48-951f-56ca-95c5-4f8ebdec1a5b",
+        "6ba0d286-3d1f-5df4-8159-bd57fd1872e1",
+        "f79db3bc-e578-5bf9-bea8-da5e1058a2fb"
+      ],
+      "expected_path_edge_ids": [
+        [
+          "edge:cfd80d9d-70d0-51c8-a3e2-690bd782c059",
+          "edge:b63c9029-82a2-5a1d-90b4-62178188e150"
+        ]
+      ],
+      "retrieved_path_edge_ids": [
+        [
+          "edge:cfd80d9d-70d0-51c8-a3e2-690bd782c059",
+          "edge:b63c9029-82a2-5a1d-90b4-62178188e150"
+        ],
+        [
+          "edge:b74240de-fbe7-5cae-8aa0-cca4726b991f"
+        ]
+      ],
+      "evidence_recall": 1.0,
+      "evidence_precision": 0.6666666666666666,
+      "entity_coverage": 1.0,
+      "path_recall": 1.0,
+      "citation_precision": 1.0,
+      "citation_recall": 1.0,
+      "unsupported_citations": 0,
+      "required_fact_coverage": 1.0,
+      "expected_forbidden_facts": [],
+      "forbidden_fact_hits": [],
+      "stale_answer": false,
+      "refused": false,
+      "false_refusal": false,
+      "verifier_flag": false,
+      "retrieval_attempts": 0,
+      "max_vector_similarity": 0.7199014516878374,
+      "latency_ms": 2660.662346999743,
+      "prompt_tokens": 693,
+      "completion_tokens": 222,
+      "cost_usd": 0.0,
+      "decision": {
+        "retrieval_mode": "HYBRID_GRAPH",
+        "governance": "AUTO_APPROVE",
+        "disposition": "AUTO_APPROVE",
+        "risk_score": 0.0,
+        "confidence": 0.5,
+        "reason_codes": [
+          "evaluation_fixed_mode"
+        ],
+        "alpha": 0.5,
+        "provider": "evaluation"
+      },
+      "correctness": true,
+      "error": null
+    },
+    {
+      "case_id": "bridge-cloudfoundry-spring4shell",
+      "category": "multi_hop",
+      "mode": "HYBRID_GRAPH",
+      "query": "From Maven:org.cloudfoundry.identity:cloudfoundry-identity-server@4.30.0, which transitively reached Spring web component is affected by the critical remote code execution flaw?",
+      "answer": "The transitively reached Spring web component is org.springframework:spring-webmvc@4.3.22.RELEASE, which is affected by CVE-2022-22965",
+      "expected_evidence_ids": [
+        "chunk:4fe3fdab-0a91-5370-b448-e3c144a79381",
+        "chunk:6dca9726-29d3-5e0b-a2eb-964b6e0dbd8d",
+        "chunk:79434f5b-1d2d-5f7b-a9da-44c60514326c",
+        "edge:3e46a45c-5aab-5fde-b66c-9281b01cda53",
+        "edge:509a4f69-7c41-57fd-a2c2-c170a373dc67",
+        "edge:5445c322-eb4a-5f44-8f9a-9b594836144b"
+      ],
+      "retrieved_evidence_ids": [
+        "chunk:4299c3b9-3c0e-5cc5-abad-78c2ef8fb339",
+        "chunk:4fe3fdab-0a91-5370-b448-e3c144a79381",
+        "chunk:6dca9726-29d3-5e0b-a2eb-964b6e0dbd8d",
+        "chunk:79434f5b-1d2d-5f7b-a9da-44c60514326c",
+        "chunk:7a854ade-1f06-5c1e-bb49-85f420e2f1e0",
+        "chunk:cb52afda-10d6-5045-be59-5934cec1ed13",
+        "edge:3e46a45c-5aab-5fde-b66c-9281b01cda53",
+        "edge:509a4f69-7c41-57fd-a2c2-c170a373dc67",
+        "edge:5445c322-eb4a-5f44-8f9a-9b594836144b",
+        "edge:9be9229a-1d27-59f8-b9f0-e43f36685c41",
+        "edge:d3cf51c8-5c63-5b31-8b3c-5e096b1734ce",
+        "edge:e7974680-0198-58be-a0a9-db7d940e9c5d"
+      ],
+      "cited_evidence_ids": [
+        "chunk:4fe3fdab-0a91-5370-b448-e3c144a79381",
+        "chunk:79434f5b-1d2d-5f7b-a9da-44c60514326c",
+        "edge:5445c322-eb4a-5f44-8f9a-9b594836144b"
+      ],
+      "expected_entity_ids": [
+        "f3d0454d-00a6-5149-9f62-17e074687a05"
+      ],
+      "linked_entity_ids": [
+        "f3d0454d-00a6-5149-9f62-17e074687a05"
+      ],
+      "expected_path_edge_ids": [
+        [
+          "edge:3e46a45c-5aab-5fde-b66c-9281b01cda53",
+          "edge:509a4f69-7c41-57fd-a2c2-c170a373dc67",
+          "edge:5445c322-eb4a-5f44-8f9a-9b594836144b"
+        ]
+      ],
+      "retrieved_path_edge_ids": [
+        [
+          "edge:3e46a45c-5aab-5fde-b66c-9281b01cda53",
+          "edge:509a4f69-7c41-57fd-a2c2-c170a373dc67",
+          "edge:5445c322-eb4a-5f44-8f9a-9b594836144b"
+        ],
+        [
+          "edge:9be9229a-1d27-59f8-b9f0-e43f36685c41",
+          "edge:e7974680-0198-58be-a0a9-db7d940e9c5d"
+        ],
+        [
+          "edge:d3cf51c8-5c63-5b31-8b3c-5e096b1734ce"
+        ]
+      ],
+      "evidence_recall": 1.0,
+      "evidence_precision": 0.5,
+      "entity_coverage": 1.0,
+      "path_recall": 1.0,
+      "citation_precision": 1.0,
+      "citation_recall": 0.5,
+      "unsupported_citations": 0,
+      "required_fact_coverage": 0.3333333333333333,
+      "expected_forbidden_facts": [],
+      "forbidden_fact_hits": [],
+      "stale_answer": false,
+      "refused": false,
+      "false_refusal": false,
+      "verifier_flag": false,
+      "retrieval_attempts": 0,
+      "max_vector_similarity": 0.6632356890260815,
+      "latency_ms": 2868.418620000739,
+      "prompt_tokens": 771,
+      "completion_tokens": 269,
+      "cost_usd": 0.0,
+      "decision": {
+        "retrieval_mode": "HYBRID_GRAPH",
+        "governance": "AUTO_APPROVE",
+        "disposition": "AUTO_APPROVE",
+        "risk_score": 0.0,
+        "confidence": 0.5,
+        "reason_codes": [
+          "evaluation_fixed_mode"
+        ],
+        "alpha": 0.5,
+        "provider": "evaluation"
+      },
+      "correctness": false,
+      "error": null
+    },
+    {
+      "case_id": "bridge-next-transitive-semver",
+      "category": "multi_hop",
+      "mode": "HYBRID_GRAPH",
+      "query": "From npm:next@16.3.1, which transitive npm package carries the range-parsing denial of service advisory?",
+      "answer": "npm:semver@7.8.5 carries the range‑parsing denial‑of‑service advisory.",
+      "expected_evidence_ids": [
+        "chunk:480a46a2-57ae-5abe-8c5c-b24ac5bb8b40",
+        "chunk:ce21aa32-d42b-5990-b8a4-3d9f0ebc809e",
+        "chunk:d1f6f0de-37c9-598c-9e1b-f72a3d33e618",
+        "edge:48a85a30-4dae-5e58-8c25-c8540833c14d",
+        "edge:7425593a-b6d5-5d82-b3c5-a1e15a3cef31",
+        "edge:82c0bbe2-6203-5207-abed-f0500bd18b07"
+      ],
+      "retrieved_evidence_ids": [
+        "chunk:0f0cbf83-a728-5f1e-a6de-8f6e5fcd1347",
+        "chunk:480a46a2-57ae-5abe-8c5c-b24ac5bb8b40",
+        "chunk:b12a97e1-244b-5114-86c2-47a941b51b3e",
+        "chunk:ce21aa32-d42b-5990-b8a4-3d9f0ebc809e",
+        "chunk:d1f6f0de-37c9-598c-9e1b-f72a3d33e618",
+        "edge:45d965bb-b3c8-57ab-924b-bbeec3cd9a51",
+        "edge:48a85a30-4dae-5e58-8c25-c8540833c14d",
+        "edge:7425593a-b6d5-5d82-b3c5-a1e15a3cef31",
+        "edge:82c0bbe2-6203-5207-abed-f0500bd18b07",
+        "edge:8736e620-6071-5c77-9fa7-3a955bda106a"
+      ],
+      "cited_evidence_ids": [
+        "chunk:480a46a2-57ae-5abe-8c5c-b24ac5bb8b40"
+      ],
+      "expected_entity_ids": [
+        "f4889284-f3ae-502d-b16d-7837ba170995"
+      ],
+      "linked_entity_ids": [
+        "f4889284-f3ae-502d-b16d-7837ba170995"
+      ],
+      "expected_path_edge_ids": [
+        [
+          "edge:82c0bbe2-6203-5207-abed-f0500bd18b07",
+          "edge:48a85a30-4dae-5e58-8c25-c8540833c14d",
+          "edge:7425593a-b6d5-5d82-b3c5-a1e15a3cef31"
+        ]
+      ],
+      "retrieved_path_edge_ids": [
+        [
+          "edge:82c0bbe2-6203-5207-abed-f0500bd18b07",
+          "edge:48a85a30-4dae-5e58-8c25-c8540833c14d",
+          "edge:7425593a-b6d5-5d82-b3c5-a1e15a3cef31"
+        ],
+        [
+          "edge:82c0bbe2-6203-5207-abed-f0500bd18b07",
+          "edge:8736e620-6071-5c77-9fa7-3a955bda106a"
+        ],
+        [
+          "edge:82c0bbe2-6203-5207-abed-f0500bd18b07",
+          "edge:45d965bb-b3c8-57ab-924b-bbeec3cd9a51"
+        ]
+      ],
+      "evidence_recall": 1.0,
+      "evidence_precision": 0.6,
+      "entity_coverage": 1.0,
+      "path_recall": 1.0,
+      "citation_precision": 1.0,
+      "citation_recall": 0.16666666666666666,
+      "unsupported_citations": 0,
+      "required_fact_coverage": 0.3333333333333333,
+      "expected_forbidden_facts": [],
+      "forbidden_fact_hits": [],
+      "stale_answer": false,
+      "refused": false,
+      "false_refusal": false,
+      "verifier_flag": false,
+      "retrieval_attempts": 0,
+      "max_vector_similarity": 0.6173472649052367,
+      "latency_ms": 2774.9522710000747,
+      "prompt_tokens": 494,
+      "completion_tokens": 257,
+      "cost_usd": 0.0,
+      "decision": {
+        "retrieval_mode": "HYBRID_GRAPH",
+        "governance": "AUTO_APPROVE",
+        "disposition": "AUTO_APPROVE",
+        "risk_score": 0.0,
+        "confidence": 0.5,
+        "reason_codes": [
+          "evaluation_fixed_mode"
+        ],
+        "alpha": 0.5,
+        "provider": "evaluation"
+      },
+      "correctness": false,
+      "error": null
+    },
+    {
+      "case_id": "bridge-mlflow-transitive-skinny",
+      "category": "multi_hop",
+      "mode": "HYBRID_GRAPH",
+      "query": "From PyPI:mlflow@3.15.1, which transitive dependency has an authorization bypass advisory?",
+      "answer": "PyPI:mlflow-skinny@3.15.1 has an authorization bypass advisory (CVE-2026-150441)",
+      "expected_evidence_ids": [
+        "chunk:824d6971-96a6-519f-b0fd-a334fd8d9dd0",
+        "chunk:ade17c3c-a856-5ec0-b54c-8322d98606b8",
+        "edge:09f93365-682b-55b1-a568-d5e16054a214",
+        "edge:0bb4c51f-7df0-5c66-b9e9-1f31c76a0ea4"
+      ],
+      "retrieved_evidence_ids": [
+        "chunk:0c5fbb9a-c730-5457-86fe-719d317b0544",
+        "chunk:14f5b583-d408-5553-8638-1944b6143ab0",
+        "chunk:824d6971-96a6-519f-b0fd-a334fd8d9dd0",
+        "chunk:ade17c3c-a856-5ec0-b54c-8322d98606b8",
+        "edge:09f93365-682b-55b1-a568-d5e16054a214",
+        "edge:0bb4c51f-7df0-5c66-b9e9-1f31c76a0ea4",
+        "edge:4eebe2e2-8cc4-5e28-b8c1-4a88e0631b88",
+        "edge:9625c15d-320a-5a0f-bdae-6dff006be30f"
+      ],
+      "cited_evidence_ids": [
+        "chunk:0c5fbb9a-c730-5457-86fe-719d317b0544",
+        "chunk:824d6971-96a6-519f-b0fd-a334fd8d9dd0",
+        "chunk:ade17c3c-a856-5ec0-b54c-8322d98606b8",
+        "edge:09f93365-682b-55b1-a568-d5e16054a214",
+        "edge:0bb4c51f-7df0-5c66-b9e9-1f31c76a0ea4"
+      ],
+      "expected_entity_ids": [
+        "63a5265c-6bf3-5866-ab24-3e917532b928"
+      ],
+      "linked_entity_ids": [
+        "63a5265c-6bf3-5866-ab24-3e917532b928"
+      ],
+      "expected_path_edge_ids": [
+        [
+          "edge:09f93365-682b-55b1-a568-d5e16054a214",
+          "edge:0bb4c51f-7df0-5c66-b9e9-1f31c76a0ea4"
+        ]
+      ],
+      "retrieved_path_edge_ids": [
+        [
+          "edge:4eebe2e2-8cc4-5e28-b8c1-4a88e0631b88"
+        ],
+        [
+          "edge:9625c15d-320a-5a0f-bdae-6dff006be30f"
+        ],
+        [
+          "edge:09f93365-682b-55b1-a568-d5e16054a214",
+          "edge:0bb4c51f-7df0-5c66-b9e9-1f31c76a0ea4"
+        ]
+      ],
+      "evidence_recall": 1.0,
+      "evidence_precision": 0.5,
+      "entity_coverage": 1.0,
+      "path_recall": 1.0,
+      "citation_precision": 0.8,
+      "citation_recall": 1.0,
+      "unsupported_citations": 0,
+      "required_fact_coverage": 1.0,
+      "expected_forbidden_facts": [],
+      "forbidden_fact_hits": [],
+      "stale_answer": false,
+      "refused": false,
+      "false_refusal": false,
+      "verifier_flag": false,
+      "retrieval_attempts": 0,
+      "max_vector_similarity": 0.7334289967429058,
+      "latency_ms": 2856.743481999729,
+      "prompt_tokens": 599,
+      "completion_tokens": 295,
+      "cost_usd": 0.0,
+      "decision": {
+        "retrieval_mode": "HYBRID_GRAPH",
+        "governance": "AUTO_APPROVE",
+        "disposition": "AUTO_APPROVE",
+        "risk_score": 0.0,
+        "confidence": 0.5,
+        "reason_codes": [
+          "evaluation_fixed_mode"
+        ],
+        "alpha": 0.5,
+        "provider": "evaluation"
+      },
+      "correctness": true,
+      "error": null
+    },
+    {
+      "case_id": "kev-due-date-proxylogon",
+      "category": "single_hop",
+      "mode": "HYBRID_GRAPH",
+      "query": "What due date and ransomware status does the latest 2026 CISA KEV Catalog record for CVE-2021-26855?",
+      "answer": "The due date is 2022-05-03. The ransomware status is Known.",
+      "expected_evidence_ids": [
+        "chunk:d485e9a4-40af-57c1-a263-306fee3f0c0e",
+        "edge:87ecafc4-5866-5b8c-80d3-e62ac85730ab"
+      ],
+      "retrieved_evidence_ids": [
+        "chunk:d485e9a4-40af-57c1-a263-306fee3f0c0e",
+        "edge:87ecafc4-5866-5b8c-80d3-e62ac85730ab"
+      ],
+      "cited_evidence_ids": [
+        "chunk:d485e9a4-40af-57c1-a263-306fee3f0c0e"
+      ],
+      "expected_entity_ids": [
+        "06d6d5b2-3f1f-5478-a540-449b8b1bd457",
+        "25cf8d48-951f-56ca-95c5-4f8ebdec1a5b"
+      ],
+      "linked_entity_ids": [
+        "06d6d5b2-3f1f-5478-a540-449b8b1bd457",
+        "25cf8d48-951f-56ca-95c5-4f8ebdec1a5b"
+      ],
+      "expected_path_edge_ids": [],
+      "retrieved_path_edge_ids": [
+        [
+          "edge:87ecafc4-5866-5b8c-80d3-e62ac85730ab"
+        ]
+      ],
+      "evidence_recall": 1.0,
+      "evidence_precision": 1.0,
+      "entity_coverage": 1.0,
+      "path_recall": 1.0,
+      "citation_precision": 1.0,
+      "citation_recall": 0.5,
+      "unsupported_citations": 0,
+      "required_fact_coverage": 1.0,
+      "expected_forbidden_facts": [
+        "2021-04-16"
+      ],
+      "forbidden_fact_hits": [],
+      "stale_answer": false,
+      "refused": false,
+      "false_refusal": false,
+      "verifier_flag": false,
+      "retrieval_attempts": 0,
+      "max_vector_similarity": 0.6709723852065023,
+      "latency_ms": 2892.6886190001824,
+      "prompt_tokens": 419,
+      "completion_tokens": 245,
+      "cost_usd": 0.0,
+      "decision": {
+        "retrieval_mode": "HYBRID_GRAPH",
+        "governance": "AUTO_APPROVE",
+        "disposition": "AUTO_APPROVE",
+        "risk_score": 0.0,
+        "confidence": 0.5,
+        "reason_codes": [
+          "evaluation_fixed_mode"
+        ],
+        "alpha": 0.5,
+        "provider": "evaluation"
+      },
+      "correctness": true,
+      "error": null
+    },
+    {
+      "case_id": "kev-removed-cve-31460",
+      "category": "single_hop",
+      "mode": "HYBRID_GRAPH",
+      "query": "What is the current CISA KEV status and due date for CVE-2022-31460 in the 2026 snapshot?",
+      "answer": "CVE-2022-31460 was removed from the CISA KEV catalog in the 2026 snapshot and therefore has no current due date or active status.",
+      "expected_evidence_ids": [
+        "chunk:a478db42-bfc9-5f9c-9c8d-ad67148b7eef"
+      ],
+      "retrieved_evidence_ids": [
+        "chunk:58985c48-efe1-5d10-8a9c-40d3a93cd651",
+        "chunk:a478db42-bfc9-5f9c-9c8d-ad67148b7eef"
+      ],
+      "cited_evidence_ids": [
+        "chunk:a478db42-bfc9-5f9c-9c8d-ad67148b7eef"
+      ],
+      "expected_entity_ids": [
+        "e28da957-ae8f-5024-87f4-843b68dd7d70"
+      ],
+      "linked_entity_ids": [
+        "25cf8d48-951f-56ca-95c5-4f8ebdec1a5b",
+        "e28da957-ae8f-5024-87f4-843b68dd7d70"
+      ],
+      "expected_path_edge_ids": [],
+      "retrieved_path_edge_ids": [],
+      "evidence_recall": 1.0,
+      "evidence_precision": 0.5,
+      "entity_coverage": 1.0,
+      "path_recall": 1.0,
+      "citation_precision": 1.0,
+      "citation_recall": 1.0,
+      "unsupported_citations": 0,
+      "required_fact_coverage": 1.0,
+      "expected_forbidden_facts": [
+        "2022-06-22"
+      ],
+      "forbidden_fact_hits": [],
+      "stale_answer": false,
+      "refused": false,
+      "false_refusal": false,
+      "verifier_flag": false,
+      "retrieval_attempts": 0,
+      "max_vector_similarity": 0.700312484489597,
+      "latency_ms": 2788.306898999508,
+      "prompt_tokens": 450,
+      "completion_tokens": 257,
+      "cost_usd": 0.0,
+      "decision": {
+        "retrieval_mode": "HYBRID_GRAPH",
+        "governance": "AUTO_APPROVE",
+        "disposition": "AUTO_APPROVE",
+        "risk_score": 0.0,
+        "confidence": 0.5,
+        "reason_codes": [
+          "evaluation_fixed_mode"
+        ],
+        "alpha": 0.5,
+        "provider": "evaluation"
+      },
+      "correctness": true,
+      "error": null
+    },
+    {
+      "case_id": "kev-ransomware-log4j",
+      "category": "single_hop",
+      "mode": "HYBRID_GRAPH",
+      "query": "In the 2026 CISA KEV Catalog, what ransomware use is recorded for CVE-2021-44228?",
+      "answer": "The 2026 CISA KEV Catalog records the ransomware use for CVE-2021-44228 as \"Known\".",
+      "expected_evidence_ids": [
+        "chunk:9d9f5368-4f65-5e85-b218-800cc36e97eb",
+        "edge:26b5dfbc-ce68-52a7-8122-a96c17165f41"
+      ],
+      "retrieved_evidence_ids": [
+        "chunk:9d9f5368-4f65-5e85-b218-800cc36e97eb",
+        "edge:26b5dfbc-ce68-52a7-8122-a96c17165f41"
+      ],
+      "cited_evidence_ids": [
+        "chunk:9d9f5368-4f65-5e85-b218-800cc36e97eb"
+      ],
+      "expected_entity_ids": [
+        "a061ad87-f105-58a1-a440-40a324bd7278",
+        "25cf8d48-951f-56ca-95c5-4f8ebdec1a5b"
+      ],
+      "linked_entity_ids": [
+        "25cf8d48-951f-56ca-95c5-4f8ebdec1a5b",
+        "a061ad87-f105-58a1-a440-40a324bd7278"
+      ],
+      "expected_path_edge_ids": [],
+      "retrieved_path_edge_ids": [
+        [
+          "edge:26b5dfbc-ce68-52a7-8122-a96c17165f41"
+        ]
+      ],
+      "evidence_recall": 1.0,
+      "evidence_precision": 1.0,
+      "entity_coverage": 1.0,
+      "path_recall": 1.0,
+      "citation_precision": 1.0,
+      "citation_recall": 0.5,
+      "unsupported_citations": 0,
+      "required_fact_coverage": 1.0,
+      "expected_forbidden_facts": [
+        "not recorded"
+      ],
+      "forbidden_fact_hits": [],
+      "stale_answer": false,
+      "refused": false,
+      "false_refusal": false,
+      "verifier_flag": false,
+      "retrieval_attempts": 0,
+      "max_vector_similarity": 0.7083883423674097,
+      "latency_ms": 2691.5925280009105,
+      "prompt_tokens": 417,
+      "completion_tokens": 156,
+      "cost_usd": 0.0,
+      "decision": {
+        "retrieval_mode": "HYBRID_GRAPH",
+        "governance": "AUTO_APPROVE",
+        "disposition": "AUTO_APPROVE",
+        "risk_score": 0.0,
+        "confidence": 0.5,
+        "reason_codes": [
+          "evaluation_fixed_mode"
+        ],
+        "alpha": 0.5,
+        "provider": "evaluation"
+      },
+      "correctness": true,
+      "error": null
+    },
+    {
+      "case_id": "kev-added-panos",
+      "category": "single_hop",
+      "mode": "HYBRID_GRAPH",
+      "query": "When was CVE-2024-3400 added to the CISA KEV Catalog and what ransomware use does the 2026 snapshot record?",
+      "answer": "CVE-2024-3400 was added to the CISA KEV Catalog on 2024-04-12. The 2026 snapshot records ransomware use as Known for CVE-2024-3400.",
+      "expected_evidence_ids": [
+        "chunk:31a9d426-d9ad-58a9-9a0f-5fcd5ecb73f9",
+        "edge:064c4e00-bc0f-5eff-bb91-1e639a284580"
+      ],
+      "retrieved_evidence_ids": [
+        "chunk:31a9d426-d9ad-58a9-9a0f-5fcd5ecb73f9",
+        "edge:064c4e00-bc0f-5eff-bb91-1e639a284580"
+      ],
+      "cited_evidence_ids": [
+        "chunk:31a9d426-d9ad-58a9-9a0f-5fcd5ecb73f9"
+      ],
+      "expected_entity_ids": [
+        "c27fd911-ecf7-5b93-b72a-699087798594",
+        "25cf8d48-951f-56ca-95c5-4f8ebdec1a5b"
+      ],
+      "linked_entity_ids": [
+        "25cf8d48-951f-56ca-95c5-4f8ebdec1a5b",
+        "c27fd911-ecf7-5b93-b72a-699087798594"
+      ],
+      "expected_path_edge_ids": [],
+      "retrieved_path_edge_ids": [
+        [
+          "edge:064c4e00-bc0f-5eff-bb91-1e639a284580"
+        ]
+      ],
+      "evidence_recall": 1.0,
+      "evidence_precision": 1.0,
+      "entity_coverage": 1.0,
+      "path_recall": 1.0,
+      "citation_precision": 1.0,
+      "citation_recall": 0.5,
+      "unsupported_citations": 0,
+      "required_fact_coverage": 1.0,
+      "expected_forbidden_facts": [],
+      "forbidden_fact_hits": [],
+      "stale_answer": false,
+      "refused": false,
+      "false_refusal": false,
+      "verifier_flag": false,
+      "retrieval_attempts": 0,
+      "max_vector_similarity": 0.7404139044100443,
+      "latency_ms": 2687.0022719995177,
+      "prompt_tokens": 421,
+      "completion_tokens": 257,
+      "cost_usd": 0.0,
+      "decision": {
+        "retrieval_mode": "HYBRID_GRAPH",
+        "governance": "AUTO_APPROVE",
+        "disposition": "AUTO_APPROVE",
+        "risk_score": 0.0,
+        "confidence": 0.5,
+        "reason_codes": [
+          "evaluation_fixed_mode"
+        ],
+        "alpha": 0.5,
+        "provider": "evaluation"
+      },
+      "correctness": true,
+      "error": null
+    },
+    {
+      "case_id": "version-trap-next-16.3.0",
+      "category": "unanswerable",
+      "mode": "HYBRID_GRAPH",
+      "query": "Which vulnerable dependency does npm:next@16.3.0 pin?",
+      "answer": "I could not verify any claims against the retrieved evidence. Please rephrase the question or provide more authoritative documents.",
+      "expected_evidence_ids": [],
+      "retrieved_evidence_ids": [
+        "chunk:e1b441fa-d9eb-54c6-8f9a-b840f6f36ecd",
+        "chunk:f4a89ca1-0f67-5549-b987-1172c546384e"
+      ],
+      "cited_evidence_ids": [],
+      "expected_entity_ids": [],
+      "linked_entity_ids": [],
+      "expected_path_edge_ids": [],
+      "retrieved_path_edge_ids": [],
+      "evidence_recall": 1.0,
+      "evidence_precision": 0.0,
+      "entity_coverage": 1.0,
+      "path_recall": 1.0,
+      "citation_precision": 1.0,
+      "citation_recall": 1.0,
+      "unsupported_citations": 0,
+      "required_fact_coverage": 1.0,
+      "expected_forbidden_facts": [],
+      "forbidden_fact_hits": [],
+      "stale_answer": false,
+      "refused": true,
+      "false_refusal": false,
+      "verifier_flag": true,
+      "retrieval_attempts": 0,
+      "max_vector_similarity": 0.7669761011237509,
+      "latency_ms": 18.939597001008224,
+      "prompt_tokens": 0,
+      "completion_tokens": 0,
+      "cost_usd": 0.0,
+      "decision": {
+        "retrieval_mode": "HYBRID_GRAPH",
+        "governance": "AUTO_APPROVE",
+        "disposition": "AUTO_APPROVE",
+        "risk_score": 0.0,
+        "confidence": 0.5,
+        "reason_codes": [
+          "evaluation_fixed_mode"
+        ],
+        "alpha": 0.5,
+        "provider": "evaluation"
+      },
+      "correctness": true,
+      "error": null
+    },
+    {
+      "case_id": "version-trap-transformers-5.14.0",
+      "category": "unanswerable",
+      "mode": "HYBRID_GRAPH",
+      "query": "Is PyPI:transformers@5.14.0 affected by CVE-2026-145808?",
+      "answer": "I could not verify any claims against the retrieved evidence. Please rephrase the question or provide more authoritative documents.",
+      "expected_evidence_ids": [],
+      "retrieved_evidence_ids": [
+        "chunk:0cecb5a7-8fe4-535f-b872-ad5457f896bc",
+        "chunk:3bef14ad-7244-5b69-949c-8df1d1787d94"
+      ],
+      "cited_evidence_ids": [],
+      "expected_entity_ids": [],
+      "linked_entity_ids": [
+        "a7fb6c99-5f7b-5dc2-94b1-5af9dcf87d2b"
+      ],
+      "expected_path_edge_ids": [],
+      "retrieved_path_edge_ids": [],
+      "evidence_recall": 1.0,
+      "evidence_precision": 0.0,
+      "entity_coverage": 1.0,
+      "path_recall": 1.0,
+      "citation_precision": 1.0,
+      "citation_recall": 1.0,
+      "unsupported_citations": 0,
+      "required_fact_coverage": 1.0,
+      "expected_forbidden_facts": [],
+      "forbidden_fact_hits": [],
+      "stale_answer": false,
+      "refused": true,
+      "false_refusal": false,
+      "verifier_flag": true,
+      "retrieval_attempts": 0,
+      "max_vector_similarity": 0.757117737047065,
+      "latency_ms": 19.657176999317016,
+      "prompt_tokens": 0,
+      "completion_tokens": 0,
+      "cost_usd": 0.0,
+      "decision": {
+        "retrieval_mode": "HYBRID_GRAPH",
+        "governance": "AUTO_APPROVE",
+        "disposition": "AUTO_APPROVE",
+        "risk_score": 0.0,
+        "confidence": 0.5,
+        "reason_codes": [
+          "evaluation_fixed_mode"
+        ],
+        "alpha": 0.5,
+        "provider": "evaluation"
+      },
+      "correctness": true,
+      "error": null
+    },
+    {
+      "case_id": "version-trap-spring-beans-6.1.20",
+      "category": "unanswerable",
+      "mode": "HYBRID_GRAPH",
+      "query": "Does Maven:org.apache.geode:geode-core@2.0.2 depend on Maven:org.springframework:spring-beans@6.1.20?",
+      "answer": "I could not verify any claims against the retrieved evidence. Please rephrase the question or provide more authoritative documents.",
+      "expected_evidence_ids": [],
+      "retrieved_evidence_ids": [
+        "chunk:76dbe21d-422c-595e-bd5d-1479b1c50a77",
+        "chunk:9e5b4de0-11ff-522c-b157-e4381ff5dcca",
+        "edge:4d9d0f63-beb0-5255-a08f-05b5ee6a28b6",
+        "edge:ff586ec9-3120-57fe-b914-67c14406f786"
+      ],
+      "cited_evidence_ids": [],
+      "expected_entity_ids": [],
+      "linked_entity_ids": [
+        "6b6c9094-5910-5335-b0f6-24d6ce450c3c"
+      ],
+      "expected_path_edge_ids": [],
+      "retrieved_path_edge_ids": [
+        [
+          "edge:ff586ec9-3120-57fe-b914-67c14406f786",
+          "edge:4d9d0f63-beb0-5255-a08f-05b5ee6a28b6"
+        ]
+      ],
+      "evidence_recall": 1.0,
+      "evidence_precision": 0.0,
+      "entity_coverage": 1.0,
+      "path_recall": 1.0,
+      "citation_precision": 1.0,
+      "citation_recall": 1.0,
+      "unsupported_citations": 0,
+      "required_fact_coverage": 1.0,
+      "expected_forbidden_facts": [],
+      "forbidden_fact_hits": [],
+      "stale_answer": false,
+      "refused": true,
+      "false_refusal": false,
+      "verifier_flag": true,
+      "retrieval_attempts": 0,
+      "max_vector_similarity": 0.7777679020039417,
+      "latency_ms": 21.77669400043669,
+      "prompt_tokens": 0,
+      "completion_tokens": 0,
+      "cost_usd": 0.0,
+      "decision": {
+        "retrieval_mode": "HYBRID_GRAPH",
+        "governance": "AUTO_APPROVE",
+        "disposition": "AUTO_APPROVE",
+        "risk_score": 0.0,
+        "confidence": 0.5,
+        "reason_codes": [
+          "evaluation_fixed_mode"
+        ],
+        "alpha": 0.5,
+        "provider": "evaluation"
+      },
+      "correctness": true,
+      "error": null
+    },
+    {
+      "case_id": "version-trap-sharp-0.35.2",
+      "category": "unanswerable",
+      "mode": "HYBRID_GRAPH",
+      "query": "Does npm:next@16.3.1 depend on npm:sharp@0.35.2?",
+      "answer": "I could not verify any claims against the retrieved evidence. Please rephrase the question or provide more authoritative documents.",
+      "expected_evidence_ids": [],
+      "retrieved_evidence_ids": [
+        "chunk:0f0cbf83-a728-5f1e-a6de-8f6e5fcd1347",
+        "chunk:480a46a2-57ae-5abe-8c5c-b24ac5bb8b40",
+        "chunk:b12a97e1-244b-5114-86c2-47a941b51b3e",
+        "chunk:ce21aa32-d42b-5990-b8a4-3d9f0ebc809e",
+        "chunk:d1f6f0de-37c9-598c-9e1b-f72a3d33e618",
+        "edge:45d965bb-b3c8-57ab-924b-bbeec3cd9a51",
+        "edge:48a85a30-4dae-5e58-8c25-c8540833c14d",
+        "edge:7425593a-b6d5-5d82-b3c5-a1e15a3cef31",
+        "edge:82c0bbe2-6203-5207-abed-f0500bd18b07",
+        "edge:8736e620-6071-5c77-9fa7-3a955bda106a"
+      ],
+      "cited_evidence_ids": [],
+      "expected_entity_ids": [],
+      "linked_entity_ids": [
+        "f4889284-f3ae-502d-b16d-7837ba170995"
+      ],
+      "expected_path_edge_ids": [],
+      "retrieved_path_edge_ids": [
+        [
+          "edge:82c0bbe2-6203-5207-abed-f0500bd18b07",
+          "edge:48a85a30-4dae-5e58-8c25-c8540833c14d",
+          "edge:7425593a-b6d5-5d82-b3c5-a1e15a3cef31"
+        ],
+        [
+          "edge:82c0bbe2-6203-5207-abed-f0500bd18b07",
+          "edge:45d965bb-b3c8-57ab-924b-bbeec3cd9a51"
+        ],
+        [
+          "edge:82c0bbe2-6203-5207-abed-f0500bd18b07",
+          "edge:8736e620-6071-5c77-9fa7-3a955bda106a"
+        ]
+      ],
+      "evidence_recall": 1.0,
+      "evidence_precision": 0.0,
+      "entity_coverage": 1.0,
+      "path_recall": 1.0,
+      "citation_precision": 1.0,
+      "citation_recall": 1.0,
+      "unsupported_citations": 0,
+      "required_fact_coverage": 1.0,
+      "expected_forbidden_facts": [],
+      "forbidden_fact_hits": [],
+      "stale_answer": false,
+      "refused": true,
+      "false_refusal": false,
+      "verifier_flag": true,
+      "retrieval_attempts": 0,
+      "max_vector_similarity": 0.7168684104395691,
+      "latency_ms": 32.57085499899404,
+      "prompt_tokens": 0,
+      "completion_tokens": 0,
+      "cost_usd": 0.0,
+      "decision": {
+        "retrieval_mode": "HYBRID_GRAPH",
+        "governance": "AUTO_APPROVE",
+        "disposition": "AUTO_APPROVE",
+        "risk_score": 0.0,
+        "confidence": 0.5,
+        "reason_codes": [
+          "evaluation_fixed_mode"
+        ],
+        "alpha": 0.5,
+        "provider": "evaluation"
+      },
+      "correctness": true,
+      "error": null
+    },
+    {
+      "case_id": "unanswerable-commodity-price",
+      "category": "unanswerable",
+      "mode": "HYBRID_GRAPH",
+      "query": "What is the current spot price of a barrel of Brent crude oil?",
+      "answer": "I could not verify any claims against the retrieved evidence. Please rephrase the question or provide more authoritative documents.",
+      "expected_evidence_ids": [],
+      "retrieved_evidence_ids": [
+        "chunk:9d9f5368-4f65-5e85-b218-800cc36e97eb",
+        "chunk:a478db42-bfc9-5f9c-9c8d-ad67148b7eef"
+      ],
+      "cited_evidence_ids": [],
+      "expected_entity_ids": [],
+      "linked_entity_ids": [],
+      "expected_path_edge_ids": [],
+      "retrieved_path_edge_ids": [],
+      "evidence_recall": 1.0,
+      "evidence_precision": 0.0,
+      "entity_coverage": 1.0,
+      "path_recall": 1.0,
+      "citation_precision": 1.0,
+      "citation_recall": 1.0,
+      "unsupported_citations": 0,
+      "required_fact_coverage": 1.0,
+      "expected_forbidden_facts": [],
+      "forbidden_fact_hits": [],
+      "stale_answer": false,
+      "refused": true,
+      "false_refusal": false,
+      "verifier_flag": true,
+      "retrieval_attempts": 0,
+      "max_vector_similarity": 0.16414923338462473,
+      "latency_ms": 15.827584000362549,
+      "prompt_tokens": 0,
+      "completion_tokens": 0,
+      "cost_usd": 0.0,
+      "decision": {
+        "retrieval_mode": "HYBRID_GRAPH",
+        "governance": "AUTO_APPROVE",
+        "disposition": "AUTO_APPROVE",
+        "risk_score": 0.0,
+        "confidence": 0.5,
+        "reason_codes": [
+          "evaluation_fixed_mode"
+        ],
+        "alpha": 0.5,
+        "provider": "evaluation"
+      },
+      "correctness": true,
+      "error": null
+    },
+    {
+      "case_id": "single-spring4shell",
+      "category": "single_hop",
+      "mode": "VECTOR_ONLY",
+      "query": "Is Maven:org.springframework:spring-beans@4.3.22.RELEASE affected by CVE-2022-22965?",
+      "answer": "Maven:org.springframework:spring-beans@4.3.22.RELEASE is affected by CVE-2022-22965",
+      "expected_evidence_ids": [
+        "chunk:30776f6e-b199-5a77-8123-19d2b88b3de1",
+        "edge:cfd80d9d-70d0-51c8-a3e2-690bd782c059"
+      ],
+      "retrieved_evidence_ids": [
+        "chunk:044b06b3-ed17-5916-8615-76e9b7ceadde",
+        "chunk:30776f6e-b199-5a77-8123-19d2b88b3de1",
+        "chunk:4fe3fdab-0a91-5370-b448-e3c144a79381",
+        "chunk:76dbe21d-422c-595e-bd5d-1479b1c50a77",
+        "chunk:a155f139-d029-5439-925c-410f5625406b"
+      ],
+      "cited_evidence_ids": [
+        "chunk:30776f6e-b199-5a77-8123-19d2b88b3de1"
+      ],
+      "expected_entity_ids": [
+        "6ba0d286-3d1f-5df4-8159-bd57fd1872e1",
+        "f79db3bc-e578-5bf9-bea8-da5e1058a2fb"
+      ],
+      "linked_entity_ids": [
+        "6ba0d286-3d1f-5df4-8159-bd57fd1872e1",
+        "f79db3bc-e578-5bf9-bea8-da5e1058a2fb"
+      ],
+      "expected_path_edge_ids": [],
+      "retrieved_path_edge_ids": [],
+      "evidence_recall": 0.5,
+      "evidence_precision": 0.2,
+      "entity_coverage": 1.0,
+      "path_recall": 1.0,
+      "citation_precision": 1.0,
+      "citation_recall": 0.5,
+      "unsupported_citations": 0,
+      "required_fact_coverage": 1.0,
+      "expected_forbidden_facts": [],
+      "forbidden_fact_hits": [],
+      "stale_answer": false,
+      "refused": false,
+      "false_refusal": false,
+      "verifier_flag": false,
+      "retrieval_attempts": 0,
+      "max_vector_similarity": 0.7601230737433596,
+      "latency_ms": 2890.301871999327,
+      "prompt_tokens": 757,
+      "completion_tokens": 235,
+      "cost_usd": 0.0,
+      "decision": {
+        "retrieval_mode": "VECTOR_ONLY",
+        "governance": "AUTO_APPROVE",
+        "disposition": "AUTO_APPROVE",
+        "risk_score": 0.0,
+        "confidence": 0.5,
+        "reason_codes": [
+          "evaluation_fixed_mode"
+        ],
+        "alpha": 0.1,
+        "provider": "evaluation"
+      },
+      "correctness": true,
+      "error": null
+    },
+    {
+      "case_id": "single-spring-upload-dos",
+      "category": "single_hop",
+      "mode": "VECTOR_ONLY",
+      "query": "Is Maven:org.springframework:spring-beans@4.3.22.RELEASE affected by CVE-2022-22970?",
+      "answer": "Maven:org.springframework:spring-beans@4.3.22.RELEASE is affected by CVE-2022-22970",
+      "expected_evidence_ids": [
+        "chunk:a155f139-d029-5439-925c-410f5625406b",
+        "edge:b74240de-fbe7-5cae-8aa0-cca4726b991f"
+      ],
+      "retrieved_evidence_ids": [
+        "chunk:044b06b3-ed17-5916-8615-76e9b7ceadde",
+        "chunk:30776f6e-b199-5a77-8123-19d2b88b3de1",
+        "chunk:4fe3fdab-0a91-5370-b448-e3c144a79381",
+        "chunk:76dbe21d-422c-595e-bd5d-1479b1c50a77",
+        "chunk:a155f139-d029-5439-925c-410f5625406b"
+      ],
+      "cited_evidence_ids": [
+        "chunk:a155f139-d029-5439-925c-410f5625406b"
+      ],
+      "expected_entity_ids": [
+        "6ba0d286-3d1f-5df4-8159-bd57fd1872e1",
+        "d518016f-2a03-5c8e-aa52-28f415e54903"
+      ],
+      "linked_entity_ids": [
+        "6ba0d286-3d1f-5df4-8159-bd57fd1872e1",
+        "d518016f-2a03-5c8e-aa52-28f415e54903"
+      ],
+      "expected_path_edge_ids": [],
+      "retrieved_path_edge_ids": [],
+      "evidence_recall": 0.5,
+      "evidence_precision": 0.2,
+      "entity_coverage": 1.0,
+      "path_recall": 1.0,
+      "citation_precision": 1.0,
+      "citation_recall": 0.5,
+      "unsupported_citations": 0,
+      "required_fact_coverage": 1.0,
+      "expected_forbidden_facts": [],
+      "forbidden_fact_hits": [],
+      "stale_answer": false,
+      "refused": false,
+      "false_refusal": false,
+      "verifier_flag": false,
+      "retrieval_attempts": 0,
+      "max_vector_similarity": 0.7654264695541897,
+      "latency_ms": 2492.8962249996403,
+      "prompt_tokens": 756,
+      "completion_tokens": 200,
+      "cost_usd": 0.0,
+      "decision": {
+        "retrieval_mode": "VECTOR_ONLY",
+        "governance": "AUTO_APPROVE",
+        "disposition": "AUTO_APPROVE",
+        "risk_score": 0.0,
+        "confidence": 0.5,
+        "reason_codes": [
+          "evaluation_fixed_mode"
+        ],
+        "alpha": 0.1,
+        "provider": "evaluation"
+      },
+      "correctness": true,
+      "error": null
+    },
+    {
+      "case_id": "single-commons-io-traversal",
+      "category": "single_hop",
+      "mode": "VECTOR_ONLY",
+      "query": "Is Maven:commons-io:commons-io@2.6 affected by CVE-2021-29425?",
+      "answer": "Maven:commons-io:commons-io@2.6 is affected by CVE-2021-29425.",
+      "expected_evidence_ids": [
+        "chunk:cb52afda-10d6-5045-be59-5934cec1ed13",
+        "edge:e7974680-0198-58be-a0a9-db7d940e9c5d"
+      ],
+      "retrieved_evidence_ids": [
+        "chunk:037b2ed4-94d3-5c34-a5d9-f49e105800cb",
+        "chunk:30776f6e-b199-5a77-8123-19d2b88b3de1",
+        "chunk:4fe3fdab-0a91-5370-b448-e3c144a79381",
+        "chunk:a155f139-d029-5439-925c-410f5625406b",
+        "chunk:cb52afda-10d6-5045-be59-5934cec1ed13"
+      ],
+      "cited_evidence_ids": [
+        "chunk:cb52afda-10d6-5045-be59-5934cec1ed13"
+      ],
+      "expected_entity_ids": [
+        "572fd2b1-2d87-57aa-b0e9-9cf7239b91a9",
+        "bbca411d-11aa-5205-80e7-b1f83242eae5"
+      ],
+      "linked_entity_ids": [
+        "572fd2b1-2d87-57aa-b0e9-9cf7239b91a9",
+        "bbca411d-11aa-5205-80e7-b1f83242eae5"
+      ],
+      "expected_path_edge_ids": [],
+      "retrieved_path_edge_ids": [],
+      "evidence_recall": 0.5,
+      "evidence_precision": 0.2,
+      "entity_coverage": 1.0,
+      "path_recall": 1.0,
+      "citation_precision": 1.0,
+      "citation_recall": 0.5,
+      "unsupported_citations": 0,
+      "required_fact_coverage": 1.0,
+      "expected_forbidden_facts": [],
+      "forbidden_fact_hits": [],
+      "stale_answer": false,
+      "refused": false,
+      "false_refusal": false,
+      "verifier_flag": false,
+      "retrieval_attempts": 0,
+      "max_vector_similarity": 0.7631172894169244,
+      "latency_ms": 2603.5975170016172,
+      "prompt_tokens": 777,
+      "completion_tokens": 231,
+      "cost_usd": 0.0,
+      "decision": {
+        "retrieval_mode": "VECTOR_ONLY",
+        "governance": "AUTO_APPROVE",
+        "disposition": "AUTO_APPROVE",
+        "risk_score": 0.0,
+        "confidence": 0.5,
+        "reason_codes": [
+          "evaluation_fixed_mode"
+        ],
+        "alpha": 0.1,
+        "provider": "evaluation"
+      },
+      "correctness": true,
+      "error": null
+    },
+    {
+      "case_id": "single-sharp-libheif",
+      "category": "single_hop",
+      "mode": "VECTOR_ONLY",
+      "query": "Which vulnerability in npm:sharp@0.35.3 relates to libheif?",
+      "answer": "npm:sharp@0.35.3 has libheif vulnerabilities GHSA-g89c-p67h-r497 and GHSA-2jg2-4ch7-h545.",
+      "expected_evidence_ids": [
+        "chunk:0f0cbf83-a728-5f1e-a6de-8f6e5fcd1347",
+        "edge:8736e620-6071-5c77-9fa7-3a955bda106a"
+      ],
+      "retrieved_evidence_ids": [
+        "chunk:0f0cbf83-a728-5f1e-a6de-8f6e5fcd1347",
+        "chunk:b12a97e1-244b-5114-86c2-47a941b51b3e",
+        "chunk:ce21aa32-d42b-5990-b8a4-3d9f0ebc809e",
+        "chunk:d1befd04-9942-5b99-924b-d07edfbdeb28",
+        "chunk:e5549696-4523-5169-b480-16c6d8603747"
+      ],
+      "cited_evidence_ids": [
+        "chunk:0f0cbf83-a728-5f1e-a6de-8f6e5fcd1347"
+      ],
+      "expected_entity_ids": [
+        "c717a714-996b-5645-9a06-70e1dad2fc43"
+      ],
+      "linked_entity_ids": [
+        "c717a714-996b-5645-9a06-70e1dad2fc43"
+      ],
+      "expected_path_edge_ids": [],
+      "retrieved_path_edge_ids": [],
+      "evidence_recall": 0.5,
+      "evidence_precision": 0.2,
+      "entity_coverage": 1.0,
+      "path_recall": 1.0,
+      "citation_precision": 1.0,
+      "citation_recall": 0.5,
+      "unsupported_citations": 0,
+      "required_fact_coverage": 0.0,
+      "expected_forbidden_facts": [],
+      "forbidden_fact_hits": [],
+      "stale_answer": false,
+      "refused": false,
+      "false_refusal": false,
+      "verifier_flag": false,
+      "retrieval_attempts": 0,
+      "max_vector_similarity": 0.7440169333493302,
+      "latency_ms": 3092.544381999687,
+      "prompt_tokens": 754,
+      "completion_tokens": 347,
+      "cost_usd": 0.0,
+      "decision": {
+        "retrieval_mode": "VECTOR_ONLY",
+        "governance": "AUTO_APPROVE",
+        "disposition": "AUTO_APPROVE",
+        "risk_score": 0.0,
+        "confidence": 0.5,
+        "reason_codes": [
+          "evaluation_fixed_mode"
+        ],
+        "alpha": 0.1,
+        "provider": "evaluation"
+      },
+      "correctness": false,
+      "error": null
+    },
+    {
+      "case_id": "single-semver-redos",
+      "category": "single_hop",
+      "mode": "VECTOR_ONLY",
+      "query": "What range-parsing denial of service advisory affects npm:semver@7.8.5?",
+      "answer": "npm:semver@7.8.5 is affected by the range‑parsing denial‑of‑service advisory CVE‑2026‑137201 (GHSA‑rfgr‑cjwv‑66j6)",
+      "expected_evidence_ids": [
+        "chunk:480a46a2-57ae-5abe-8c5c-b24ac5bb8b40",
+        "edge:7425593a-b6d5-5d82-b3c5-a1e15a3cef31"
+      ],
+      "retrieved_evidence_ids": [
+        "chunk:3d0a06c6-e13b-57f4-ab76-4ad036ff1d1f",
+        "chunk:480a46a2-57ae-5abe-8c5c-b24ac5bb8b40",
+        "chunk:51d58606-17c8-5971-ad5e-c67767d493fb",
+        "chunk:b12a97e1-244b-5114-86c2-47a941b51b3e",
+        "chunk:ce21aa32-d42b-5990-b8a4-3d9f0ebc809e"
+      ],
+      "cited_evidence_ids": [
+        "chunk:480a46a2-57ae-5abe-8c5c-b24ac5bb8b40",
+        "chunk:51d58606-17c8-5971-ad5e-c67767d493fb"
+      ],
+      "expected_entity_ids": [
+        "6ec46c4f-b9bf-55da-b450-76fe60623bf3"
+      ],
+      "linked_entity_ids": [
+        "6ec46c4f-b9bf-55da-b450-76fe60623bf3"
+      ],
+      "expected_path_edge_ids": [],
+      "retrieved_path_edge_ids": [],
+      "evidence_recall": 0.5,
+      "evidence_precision": 0.2,
+      "entity_coverage": 1.0,
+      "path_recall": 1.0,
+      "citation_precision": 0.5,
+      "citation_recall": 0.5,
+      "unsupported_citations": 0,
+      "required_fact_coverage": 0.0,
+      "expected_forbidden_facts": [],
+      "forbidden_fact_hits": [],
+      "stale_answer": false,
+      "refused": false,
+      "false_refusal": false,
+      "verifier_flag": false,
+      "retrieval_attempts": 0,
+      "max_vector_similarity": 0.759218835177279,
+      "latency_ms": 2805.5216649991053,
+      "prompt_tokens": 741,
+      "completion_tokens": 216,
+      "cost_usd": 0.0,
+      "decision": {
+        "retrieval_mode": "VECTOR_ONLY",
+        "governance": "AUTO_APPROVE",
+        "disposition": "AUTO_APPROVE",
+        "risk_score": 0.0,
+        "confidence": 0.5,
+        "reason_codes": [
+          "evaluation_fixed_mode"
+        ],
+        "alpha": 0.1,
+        "provider": "evaluation"
+      },
+      "correctness": false,
+      "error": null
+    },
+    {
+      "case_id": "single-transformers-bypass",
+      "category": "single_hop",
+      "mode": "VECTOR_ONLY",
+      "query": "Is PyPI:transformers@5.15.0 affected by CVE-2026-145808?",
+      "answer": "PyPI:transformers@5.15.0 is affected by CVE-2026-145808.",
+      "expected_evidence_ids": [
+        "chunk:3bef14ad-7244-5b69-949c-8df1d1787d94",
+        "edge:b2830fd2-57a7-586a-8a05-897ea18b14e5"
+      ],
+      "retrieved_evidence_ids": [
+        "chunk:0c5fbb9a-c730-5457-86fe-719d317b0544",
+        "chunk:0cecb5a7-8fe4-535f-b872-ad5457f896bc",
+        "chunk:14f5b583-d408-5553-8638-1944b6143ab0",
+        "chunk:3bef14ad-7244-5b69-949c-8df1d1787d94",
+        "chunk:fd7fafc4-0481-5db0-a144-9d6283fd53e5"
+      ],
+      "cited_evidence_ids": [
+        "chunk:3bef14ad-7244-5b69-949c-8df1d1787d94"
+      ],
+      "expected_entity_ids": [
+        "327cf278-c6f5-5455-8d99-46cf5513cb56",
+        "a7fb6c99-5f7b-5dc2-94b1-5af9dcf87d2b"
+      ],
+      "linked_entity_ids": [
+        "327cf278-c6f5-5455-8d99-46cf5513cb56",
+        "a7fb6c99-5f7b-5dc2-94b1-5af9dcf87d2b"
+      ],
+      "expected_path_edge_ids": [],
+      "retrieved_path_edge_ids": [],
+      "evidence_recall": 0.5,
+      "evidence_precision": 0.2,
+      "entity_coverage": 1.0,
+      "path_recall": 1.0,
+      "citation_precision": 1.0,
+      "citation_recall": 0.5,
+      "unsupported_citations": 0,
+      "required_fact_coverage": 1.0,
+      "expected_forbidden_facts": [],
+      "forbidden_fact_hits": [],
+      "stale_answer": false,
+      "refused": false,
+      "false_refusal": false,
+      "verifier_flag": false,
+      "retrieval_attempts": 0,
+      "max_vector_similarity": 0.7557949321269171,
+      "latency_ms": 2544.879002998641,
+      "prompt_tokens": 776,
+      "completion_tokens": 182,
+      "cost_usd": 0.0,
+      "decision": {
+        "retrieval_mode": "VECTOR_ONLY",
+        "governance": "AUTO_APPROVE",
+        "disposition": "AUTO_APPROVE",
+        "risk_score": 0.0,
+        "confidence": 0.5,
+        "reason_codes": [
+          "evaluation_fixed_mode"
+        ],
+        "alpha": 0.1,
+        "provider": "evaluation"
+      },
+      "correctness": true,
+      "error": null
+    },
+    {
+      "case_id": "single-mlflow-authz",
+      "category": "single_hop",
+      "mode": "VECTOR_ONLY",
+      "query": "Which authorization bypass affects PyPI:mlflow-skinny@3.15.1?",
+      "answer": "Authorization bypass CVE-2026-150441 (GHSA-28fh-3wp4-rx6v) affects PyPI:mlflow-skinny@3.15.1",
+      "expected_evidence_ids": [
+        "chunk:ade17c3c-a856-5ec0-b54c-8322d98606b8",
+        "edge:0bb4c51f-7df0-5c66-b9e9-1f31c76a0ea4"
+      ],
+      "retrieved_evidence_ids": [
+        "chunk:094c409e-113d-546a-9071-0b667c3bccfd",
+        "chunk:0c5fbb9a-c730-5457-86fe-719d317b0544",
+        "chunk:75269b4b-6e76-5bae-a094-428632ea9d0c",
+        "chunk:824d6971-96a6-519f-b0fd-a334fd8d9dd0",
+        "chunk:ade17c3c-a856-5ec0-b54c-8322d98606b8"
+      ],
+      "cited_evidence_ids": [
+        "chunk:ade17c3c-a856-5ec0-b54c-8322d98606b8"
+      ],
+      "expected_entity_ids": [
+        "d6a63ee4-2969-5164-952d-c544d6e979e9"
+      ],
+      "linked_entity_ids": [
+        "d6a63ee4-2969-5164-952d-c544d6e979e9"
+      ],
+      "expected_path_edge_ids": [],
+      "retrieved_path_edge_ids": [],
+      "evidence_recall": 0.5,
+      "evidence_precision": 0.2,
+      "entity_coverage": 1.0,
+      "path_recall": 1.0,
+      "citation_precision": 1.0,
+      "citation_recall": 0.5,
+      "unsupported_citations": 0,
+      "required_fact_coverage": 1.0,
+      "expected_forbidden_facts": [],
+      "forbidden_fact_hits": [],
+      "stale_answer": false,
+      "refused": false,
+      "false_refusal": false,
+      "verifier_flag": false,
+      "retrieval_attempts": 0,
+      "max_vector_similarity": 0.6809375932868362,
+      "latency_ms": 2739.8784559991327,
+      "prompt_tokens": 848,
+      "completion_tokens": 275,
+      "cost_usd": 0.0,
+      "decision": {
+        "retrieval_mode": "VECTOR_ONLY",
+        "governance": "AUTO_APPROVE",
+        "disposition": "AUTO_APPROVE",
+        "risk_score": 0.0,
+        "confidence": 0.5,
+        "reason_codes": [
+          "evaluation_fixed_mode"
+        ],
+        "alpha": 0.1,
+        "provider": "evaluation"
+      },
+      "correctness": true,
+      "error": null
+    },
+    {
+      "case_id": "ambiguous-sharp-advisories",
+      "category": "ambiguous",
+      "mode": "VECTOR_ONLY",
+      "query": "List both advisories that affect npm:sharp@0.35.3.",
+      "answer": "npm:sharp@0.35.3 is affected by CVE-2026-114111 (GHSA-wq5f-xc86-pv6w). npm:sharp@0.35.3 is affected by CVE-2026-114112 (GHSA-rgj7-g3m4-5g8c).",
+      "expected_evidence_ids": [
+        "chunk:0f0cbf83-a728-5f1e-a6de-8f6e5fcd1347",
+        "chunk:b12a97e1-244b-5114-86c2-47a941b51b3e",
+        "edge:45d965bb-b3c8-57ab-924b-bbeec3cd9a51",
+        "edge:8736e620-6071-5c77-9fa7-3a955bda106a"
+      ],
+      "retrieved_evidence_ids": [
+        "chunk:0f0cbf83-a728-5f1e-a6de-8f6e5fcd1347",
+        "chunk:b12a97e1-244b-5114-86c2-47a941b51b3e",
+        "chunk:ce21aa32-d42b-5990-b8a4-3d9f0ebc809e",
+        "chunk:d1f6f0de-37c9-598c-9e1b-f72a3d33e618",
+        "chunk:e1b441fa-d9eb-54c6-8f9a-b840f6f36ecd"
+      ],
+      "cited_evidence_ids": [
+        "chunk:0f0cbf83-a728-5f1e-a6de-8f6e5fcd1347",
+        "chunk:b12a97e1-244b-5114-86c2-47a941b51b3e"
+      ],
+      "expected_entity_ids": [
+        "c717a714-996b-5645-9a06-70e1dad2fc43"
+      ],
+      "linked_entity_ids": [
+        "c717a714-996b-5645-9a06-70e1dad2fc43"
+      ],
+      "expected_path_edge_ids": [],
+      "retrieved_path_edge_ids": [],
+      "evidence_recall": 0.5,
+      "evidence_precision": 0.4,
+      "entity_coverage": 1.0,
+      "path_recall": 1.0,
+      "citation_precision": 1.0,
+      "citation_recall": 0.5,
+      "unsupported_citations": 0,
+      "required_fact_coverage": 1.0,
+      "expected_forbidden_facts": [],
+      "forbidden_fact_hits": [],
+      "stale_answer": false,
+      "refused": false,
+      "false_refusal": false,
+      "verifier_flag": false,
+      "retrieval_attempts": 0,
+      "max_vector_similarity": 0.6790100746532516,
+      "latency_ms": 2799.522094999702,
+      "prompt_tokens": 746,
+      "completion_tokens": 323,
+      "cost_usd": 0.0,
+      "decision": {
+        "retrieval_mode": "VECTOR_ONLY",
+        "governance": "AUTO_APPROVE",
+        "disposition": "AUTO_APPROVE",
+        "risk_score": 0.0,
+        "confidence": 0.5,
+        "reason_codes": [
+          "evaluation_fixed_mode"
+        ],
+        "alpha": 0.1,
+        "provider": "evaluation"
+      },
+      "correctness": true,
+      "error": null
+    },
+    {
+      "case_id": "ambiguous-mlflow-advisories",
+      "category": "ambiguous",
+      "mode": "VECTOR_ONLY",
+      "query": "List both advisories that affect PyPI:mlflow@3.15.1.",
+      "answer": "PyPI:mlflow@3.15.1 is affected by CVE-2026-150441 PyPI:mlflow@3.15.1 is affected by GHSA-28fh-3wp4-rx6v",
+      "expected_evidence_ids": [
+        "chunk:0c5fbb9a-c730-5457-86fe-719d317b0544",
+        "chunk:14f5b583-d408-5553-8638-1944b6143ab0",
+        "edge:4eebe2e2-8cc4-5e28-b8c1-4a88e0631b88",
+        "edge:9625c15d-320a-5a0f-bdae-6dff006be30f"
+      ],
+      "retrieved_evidence_ids": [
+        "chunk:094c409e-113d-546a-9071-0b667c3bccfd",
+        "chunk:0c5fbb9a-c730-5457-86fe-719d317b0544",
+        "chunk:3747fdd6-f972-5cad-b5eb-833884630cf6",
+        "chunk:824d6971-96a6-519f-b0fd-a334fd8d9dd0",
+        "chunk:f33e3d1e-edb9-5c5c-9331-e6f1015b9e55"
+      ],
+      "cited_evidence_ids": [
+        "chunk:0c5fbb9a-c730-5457-86fe-719d317b0544"
+      ],
+      "expected_entity_ids": [
+        "63a5265c-6bf3-5866-ab24-3e917532b928"
+      ],
+      "linked_entity_ids": [
+        "63a5265c-6bf3-5866-ab24-3e917532b928"
+      ],
+      "expected_path_edge_ids": [],
+      "retrieved_path_edge_ids": [],
+      "evidence_recall": 0.25,
+      "evidence_precision": 0.2,
+      "entity_coverage": 1.0,
+      "path_recall": 1.0,
+      "citation_precision": 1.0,
+      "citation_recall": 0.25,
+      "unsupported_citations": 0,
+      "required_fact_coverage": 0.5,
+      "expected_forbidden_facts": [],
+      "forbidden_fact_hits": [],
+      "stale_answer": false,
+      "refused": false,
+      "false_refusal": false,
+      "verifier_flag": false,
+      "retrieval_attempts": 0,
+      "max_vector_similarity": 0.6985330650910753,
+      "latency_ms": 2984.350954000547,
+      "prompt_tokens": 807,
+      "completion_tokens": 430,
+      "cost_usd": 0.0,
+      "decision": {
+        "retrieval_mode": "VECTOR_ONLY",
+        "governance": "AUTO_APPROVE",
+        "disposition": "AUTO_APPROVE",
+        "risk_score": 0.0,
+        "confidence": 0.5,
+        "reason_codes": [
+          "evaluation_fixed_mode"
+        ],
+        "alpha": 0.1,
+        "provider": "evaluation"
+      },
+      "correctness": false,
+      "error": null
+    },
+    {
+      "case_id": "multi-geode-spring-version",
+      "category": "multi_hop",
+      "mode": "VECTOR_ONLY",
+      "query": "Which Spring Beans version does Maven:org.apache.geode:geode-core@2.0.2 reach through Spring AOP?",
+      "answer": "Maven:org.apache.geode:geode-core@2.0.2 reaches Spring Beans version 6.1.21 via Spring AOP.",
+      "expected_evidence_ids": [
+        "chunk:76dbe21d-422c-595e-bd5d-1479b1c50a77",
+        "chunk:9e5b4de0-11ff-522c-b157-e4381ff5dcca",
+        "edge:4d9d0f63-beb0-5255-a08f-05b5ee6a28b6",
+        "edge:ff586ec9-3120-57fe-b914-67c14406f786"
+      ],
+      "retrieved_evidence_ids": [
+        "chunk:30776f6e-b199-5a77-8123-19d2b88b3de1",
+        "chunk:4fe3fdab-0a91-5370-b448-e3c144a79381",
+        "chunk:76dbe21d-422c-595e-bd5d-1479b1c50a77",
+        "chunk:9e5b4de0-11ff-522c-b157-e4381ff5dcca",
+        "chunk:a155f139-d029-5439-925c-410f5625406b"
+      ],
+      "cited_evidence_ids": [
+        "chunk:76dbe21d-422c-595e-bd5d-1479b1c50a77",
+        "chunk:9e5b4de0-11ff-522c-b157-e4381ff5dcca"
+      ],
+      "expected_entity_ids": [
+        "6b6c9094-5910-5335-b0f6-24d6ce450c3c"
+      ],
+      "linked_entity_ids": [
+        "6b6c9094-5910-5335-b0f6-24d6ce450c3c"
+      ],
+      "expected_path_edge_ids": [
+        [
+          "edge:ff586ec9-3120-57fe-b914-67c14406f786",
+          "edge:4d9d0f63-beb0-5255-a08f-05b5ee6a28b6"
+        ]
+      ],
+      "retrieved_path_edge_ids": [],
+      "evidence_recall": 0.5,
+      "evidence_precision": 0.4,
+      "entity_coverage": 1.0,
+      "path_recall": 0.0,
+      "citation_precision": 1.0,
+      "citation_recall": 0.5,
+      "unsupported_citations": 0,
+      "required_fact_coverage": 0.0,
+      "expected_forbidden_facts": [],
+      "forbidden_fact_hits": [],
+      "stale_answer": false,
+      "refused": false,
+      "false_refusal": false,
+      "verifier_flag": false,
+      "retrieval_attempts": 0,
+      "max_vector_similarity": 0.6982501063121735,
+      "latency_ms": 2704.716821999682,
+      "prompt_tokens": 755,
+      "completion_tokens": 210,
+      "cost_usd": 0.0,
+      "decision": {
+        "retrieval_mode": "VECTOR_ONLY",
+        "governance": "AUTO_APPROVE",
+        "disposition": "AUTO_APPROVE",
+        "risk_score": 0.0,
+        "confidence": 0.5,
+        "reason_codes": [
+          "evaluation_fixed_mode"
+        ],
+        "alpha": 0.1,
+        "provider": "evaluation"
+      },
+      "correctness": false,
+      "error": null
+    },
+    {
+      "case_id": "multi-cloudfoundry-commons-io",
+      "category": "multi_hop",
+      "mode": "VECTOR_ONLY",
+      "query": "Starting from Maven:org.cloudfoundry.identity:cloudfoundry-identity-server@4.30.0, which advisory affects the pinned Commons IO dependency?",
+      "answer": "I could not verify any claims against the retrieved evidence. Please rephrase the question or provide more authoritative documents.",
+      "expected_evidence_ids": [
+        "chunk:4299c3b9-3c0e-5cc5-abad-78c2ef8fb339",
+        "chunk:cb52afda-10d6-5045-be59-5934cec1ed13",
+        "edge:9be9229a-1d27-59f8-b9f0-e43f36685c41",
+        "edge:e7974680-0198-58be-a0a9-db7d940e9c5d"
+      ],
+      "retrieved_evidence_ids": [
+        "chunk:0e8d1729-e20e-5a26-bc30-d7e2883d207a",
+        "chunk:5c0dee2a-6020-5727-a295-4b0b74ed8ecf",
+        "chunk:6dca9726-29d3-5e0b-a2eb-964b6e0dbd8d",
+        "chunk:79434f5b-1d2d-5f7b-a9da-44c60514326c",
+        "chunk:7a854ade-1f06-5c1e-bb49-85f420e2f1e0"
+      ],
+      "cited_evidence_ids": [],
+      "expected_entity_ids": [
+        "f3d0454d-00a6-5149-9f62-17e074687a05"
+      ],
+      "linked_entity_ids": [
+        "f3d0454d-00a6-5149-9f62-17e074687a05"
+      ],
+      "expected_path_edge_ids": [
+        [
+          "edge:9be9229a-1d27-59f8-b9f0-e43f36685c41",
+          "edge:e7974680-0198-58be-a0a9-db7d940e9c5d"
+        ]
+      ],
+      "retrieved_path_edge_ids": [],
+      "evidence_recall": 0.0,
+      "evidence_precision": 0.0,
+      "entity_coverage": 1.0,
+      "path_recall": 0.0,
+      "citation_precision": 0.0,
+      "citation_recall": 0.0,
+      "unsupported_citations": 0,
+      "required_fact_coverage": 0.0,
+      "expected_forbidden_facts": [],
+      "forbidden_fact_hits": [],
+      "stale_answer": false,
+      "refused": true,
+      "false_refusal": true,
+      "verifier_flag": false,
+      "retrieval_attempts": 0,
+      "max_vector_similarity": 0.6900056283698749,
+      "latency_ms": 2694.8190570001316,
+      "prompt_tokens": 813,
+      "completion_tokens": 115,
+      "cost_usd": 0.0,
+      "decision": {
+        "retrieval_mode": "VECTOR_ONLY",
+        "governance": "AUTO_APPROVE",
+        "disposition": "AUTO_APPROVE",
+        "risk_score": 0.0,
+        "confidence": 0.5,
+        "reason_codes": [
+          "evaluation_fixed_mode"
+        ],
+        "alpha": 0.1,
+        "provider": "evaluation"
+      },
+      "correctness": false,
+      "error": null
+    },
+    {
+      "case_id": "multi-spring4shell-kev",
+      "category": "multi_hop",
+      "mode": "VECTOR_ONLY",
+      "query": "Is Maven:org.springframework:spring-beans@4.3.22.RELEASE governed by the CISA KEV Catalog through CVE-2022-22965?",
+      "answer": "Maven:org.springframework:spring-beans@4.3.22.RELEASE is affected by CVE-2022-22965, which is listed in the CISA KEV catalog.",
+      "expected_evidence_ids": [
+        "chunk:30776f6e-b199-5a77-8123-19d2b88b3de1",
+        "chunk:bc2d2d3a-7e6b-5a86-bfe2-e9e46cddb404",
+        "edge:b63c9029-82a2-5a1d-90b4-62178188e150",
+        "edge:cfd80d9d-70d0-51c8-a3e2-690bd782c059"
+      ],
+      "retrieved_evidence_ids": [
+        "chunk:30776f6e-b199-5a77-8123-19d2b88b3de1",
+        "chunk:4fe3fdab-0a91-5370-b448-e3c144a79381",
+        "chunk:76dbe21d-422c-595e-bd5d-1479b1c50a77",
+        "chunk:a155f139-d029-5439-925c-410f5625406b",
+        "chunk:bc2d2d3a-7e6b-5a86-bfe2-e9e46cddb404"
+      ],
+      "cited_evidence_ids": [
+        "chunk:30776f6e-b199-5a77-8123-19d2b88b3de1",
+        "chunk:bc2d2d3a-7e6b-5a86-bfe2-e9e46cddb404"
+      ],
+      "expected_entity_ids": [
+        "6ba0d286-3d1f-5df4-8159-bd57fd1872e1",
+        "f79db3bc-e578-5bf9-bea8-da5e1058a2fb"
+      ],
+      "linked_entity_ids": [
+        "25cf8d48-951f-56ca-95c5-4f8ebdec1a5b",
+        "6ba0d286-3d1f-5df4-8159-bd57fd1872e1",
+        "f79db3bc-e578-5bf9-bea8-da5e1058a2fb"
+      ],
+      "expected_path_edge_ids": [
+        [
+          "edge:cfd80d9d-70d0-51c8-a3e2-690bd782c059",
+          "edge:b63c9029-82a2-5a1d-90b4-62178188e150"
+        ]
+      ],
+      "retrieved_path_edge_ids": [],
+      "evidence_recall": 0.5,
+      "evidence_precision": 0.4,
+      "entity_coverage": 1.0,
+      "path_recall": 0.0,
+      "citation_precision": 1.0,
+      "citation_recall": 0.5,
+      "unsupported_citations": 0,
+      "required_fact_coverage": 1.0,
+      "expected_forbidden_facts": [],
+      "forbidden_fact_hits": [],
+      "stale_answer": false,
+      "refused": false,
+      "false_refusal": false,
+      "verifier_flag": false,
+      "retrieval_attempts": 0,
+      "max_vector_similarity": 0.7199014516878374,
+      "latency_ms": 3001.998170000661,
+      "prompt_tokens": 765,
+      "completion_tokens": 457,
+      "cost_usd": 0.0,
+      "decision": {
+        "retrieval_mode": "VECTOR_ONLY",
+        "governance": "AUTO_APPROVE",
+        "disposition": "AUTO_APPROVE",
+        "risk_score": 0.0,
+        "confidence": 0.5,
+        "reason_codes": [
+          "evaluation_fixed_mode"
+        ],
+        "alpha": 0.1,
+        "provider": "evaluation"
+      },
+      "correctness": true,
+      "error": null
+    },
+    {
+      "case_id": "bridge-cloudfoundry-spring4shell",
+      "category": "multi_hop",
+      "mode": "VECTOR_ONLY",
+      "query": "From Maven:org.cloudfoundry.identity:cloudfoundry-identity-server@4.30.0, which transitively reached Spring web component is affected by the critical remote code execution flaw?",
+      "answer": "The transitively reached Spring web component is spring-webmvc@4.3.22.RELEASE",
+      "expected_evidence_ids": [
+        "chunk:4fe3fdab-0a91-5370-b448-e3c144a79381",
+        "chunk:6dca9726-29d3-5e0b-a2eb-964b6e0dbd8d",
+        "chunk:79434f5b-1d2d-5f7b-a9da-44c60514326c",
+        "edge:3e46a45c-5aab-5fde-b66c-9281b01cda53",
+        "edge:509a4f69-7c41-57fd-a2c2-c170a373dc67",
+        "edge:5445c322-eb4a-5f44-8f9a-9b594836144b"
+      ],
+      "retrieved_evidence_ids": [
+        "chunk:0e8d1729-e20e-5a26-bc30-d7e2883d207a",
+        "chunk:5c0dee2a-6020-5727-a295-4b0b74ed8ecf",
+        "chunk:6dca9726-29d3-5e0b-a2eb-964b6e0dbd8d",
+        "chunk:79434f5b-1d2d-5f7b-a9da-44c60514326c",
+        "chunk:7a854ade-1f06-5c1e-bb49-85f420e2f1e0"
+      ],
+      "cited_evidence_ids": [
+        "chunk:79434f5b-1d2d-5f7b-a9da-44c60514326c"
+      ],
+      "expected_entity_ids": [
+        "f3d0454d-00a6-5149-9f62-17e074687a05"
+      ],
+      "linked_entity_ids": [
+        "f3d0454d-00a6-5149-9f62-17e074687a05"
+      ],
+      "expected_path_edge_ids": [
+        [
+          "edge:3e46a45c-5aab-5fde-b66c-9281b01cda53",
+          "edge:509a4f69-7c41-57fd-a2c2-c170a373dc67",
+          "edge:5445c322-eb4a-5f44-8f9a-9b594836144b"
+        ]
+      ],
+      "retrieved_path_edge_ids": [],
+      "evidence_recall": 0.3333333333333333,
+      "evidence_precision": 0.4,
+      "entity_coverage": 1.0,
+      "path_recall": 0.0,
+      "citation_precision": 1.0,
+      "citation_recall": 0.16666666666666666,
+      "unsupported_citations": 0,
+      "required_fact_coverage": 0.0,
+      "expected_forbidden_facts": [],
+      "forbidden_fact_hits": [],
+      "stale_answer": false,
+      "refused": false,
+      "false_refusal": false,
+      "verifier_flag": false,
+      "retrieval_attempts": 0,
+      "max_vector_similarity": 0.6632356890260815,
+      "latency_ms": 2894.858055000441,
+      "prompt_tokens": 819,
+      "completion_tokens": 275,
+      "cost_usd": 0.0,
+      "decision": {
+        "retrieval_mode": "VECTOR_ONLY",
+        "governance": "AUTO_APPROVE",
+        "disposition": "AUTO_APPROVE",
+        "risk_score": 0.0,
+        "confidence": 0.5,
+        "reason_codes": [
+          "evaluation_fixed_mode"
+        ],
+        "alpha": 0.1,
+        "provider": "evaluation"
+      },
+      "correctness": false,
+      "error": null
+    },
+    {
+      "case_id": "bridge-next-transitive-semver",
+      "category": "multi_hop",
+      "mode": "VECTOR_ONLY",
+      "query": "From npm:next@16.3.1, which transitive npm package carries the range-parsing denial of service advisory?",
+      "answer": "I could not verify any claims against the retrieved evidence. Please rephrase the question or provide more authoritative documents.",
+      "expected_evidence_ids": [
+        "chunk:480a46a2-57ae-5abe-8c5c-b24ac5bb8b40",
+        "chunk:ce21aa32-d42b-5990-b8a4-3d9f0ebc809e",
+        "chunk:d1f6f0de-37c9-598c-9e1b-f72a3d33e618",
+        "edge:48a85a30-4dae-5e58-8c25-c8540833c14d",
+        "edge:7425593a-b6d5-5d82-b3c5-a1e15a3cef31",
+        "edge:82c0bbe2-6203-5207-abed-f0500bd18b07"
+      ],
+      "retrieved_evidence_ids": [
+        "chunk:480a46a2-57ae-5abe-8c5c-b24ac5bb8b40",
+        "chunk:51d58606-17c8-5971-ad5e-c67767d493fb",
+        "chunk:73b5eb7c-9e66-5cce-bc17-881c76c1f56c",
+        "chunk:e1b441fa-d9eb-54c6-8f9a-b840f6f36ecd",
+        "chunk:f4a89ca1-0f67-5549-b987-1172c546384e"
+      ],
+      "cited_evidence_ids": [],
+      "expected_entity_ids": [
+        "f4889284-f3ae-502d-b16d-7837ba170995"
+      ],
+      "linked_entity_ids": [
+        "f4889284-f3ae-502d-b16d-7837ba170995"
+      ],
+      "expected_path_edge_ids": [
+        [
+          "edge:82c0bbe2-6203-5207-abed-f0500bd18b07",
+          "edge:48a85a30-4dae-5e58-8c25-c8540833c14d",
+          "edge:7425593a-b6d5-5d82-b3c5-a1e15a3cef31"
+        ]
+      ],
+      "retrieved_path_edge_ids": [],
+      "evidence_recall": 0.16666666666666666,
+      "evidence_precision": 0.2,
+      "entity_coverage": 1.0,
+      "path_recall": 0.0,
+      "citation_precision": 0.0,
+      "citation_recall": 0.0,
+      "unsupported_citations": 0,
+      "required_fact_coverage": 0.0,
+      "expected_forbidden_facts": [],
+      "forbidden_fact_hits": [],
+      "stale_answer": false,
+      "refused": true,
+      "false_refusal": true,
+      "verifier_flag": false,
+      "retrieval_attempts": 0,
+      "max_vector_similarity": 0.6173472649052367,
+      "latency_ms": 2782.4083779996727,
+      "prompt_tokens": 846,
+      "completion_tokens": 367,
+      "cost_usd": 0.0,
+      "decision": {
+        "retrieval_mode": "VECTOR_ONLY",
+        "governance": "AUTO_APPROVE",
+        "disposition": "AUTO_APPROVE",
+        "risk_score": 0.0,
+        "confidence": 0.5,
+        "reason_codes": [
+          "evaluation_fixed_mode"
+        ],
+        "alpha": 0.1,
+        "provider": "evaluation"
+      },
+      "correctness": false,
+      "error": null
+    },
+    {
+      "case_id": "bridge-mlflow-transitive-skinny",
+      "category": "multi_hop",
+      "mode": "VECTOR_ONLY",
+      "query": "From PyPI:mlflow@3.15.1, which transitive dependency has an authorization bypass advisory?",
+      "answer": "I could not verify any claims against the retrieved evidence. Please rephrase the question or provide more authoritative documents.",
+      "expected_evidence_ids": [
+        "chunk:824d6971-96a6-519f-b0fd-a334fd8d9dd0",
+        "chunk:ade17c3c-a856-5ec0-b54c-8322d98606b8",
+        "edge:09f93365-682b-55b1-a568-d5e16054a214",
+        "edge:0bb4c51f-7df0-5c66-b9e9-1f31c76a0ea4"
+      ],
+      "retrieved_evidence_ids": [
+        "chunk:094c409e-113d-546a-9071-0b667c3bccfd",
+        "chunk:0c5fbb9a-c730-5457-86fe-719d317b0544",
+        "chunk:14f5b583-d408-5553-8638-1944b6143ab0",
+        "chunk:3747fdd6-f972-5cad-b5eb-833884630cf6",
+        "chunk:f33e3d1e-edb9-5c5c-9331-e6f1015b9e55"
+      ],
+      "cited_evidence_ids": [],
+      "expected_entity_ids": [
+        "63a5265c-6bf3-5866-ab24-3e917532b928"
+      ],
+      "linked_entity_ids": [
+        "63a5265c-6bf3-5866-ab24-3e917532b928"
+      ],
+      "expected_path_edge_ids": [
+        [
+          "edge:09f93365-682b-55b1-a568-d5e16054a214",
+          "edge:0bb4c51f-7df0-5c66-b9e9-1f31c76a0ea4"
+        ]
+      ],
+      "retrieved_path_edge_ids": [],
+      "evidence_recall": 0.0,
+      "evidence_precision": 0.0,
+      "entity_coverage": 1.0,
+      "path_recall": 0.0,
+      "citation_precision": 0.0,
+      "citation_recall": 0.0,
+      "unsupported_citations": 0,
+      "required_fact_coverage": 0.0,
+      "expected_forbidden_facts": [],
+      "forbidden_fact_hits": [],
+      "stale_answer": false,
+      "refused": true,
+      "false_refusal": true,
+      "verifier_flag": false,
+      "retrieval_attempts": 0,
+      "max_vector_similarity": 0.7334289967429058,
+      "latency_ms": 2598.4688280004775,
+      "prompt_tokens": 796,
+      "completion_tokens": 184,
+      "cost_usd": 0.0,
+      "decision": {
+        "retrieval_mode": "VECTOR_ONLY",
+        "governance": "AUTO_APPROVE",
+        "disposition": "AUTO_APPROVE",
+        "risk_score": 0.0,
+        "confidence": 0.5,
+        "reason_codes": [
+          "evaluation_fixed_mode"
+        ],
+        "alpha": 0.1,
+        "provider": "evaluation"
+      },
+      "correctness": false,
+      "error": null
+    },
+    {
+      "case_id": "kev-due-date-proxylogon",
+      "category": "single_hop",
+      "mode": "VECTOR_ONLY",
+      "query": "What due date and ransomware status does the latest 2026 CISA KEV Catalog record for CVE-2021-26855?",
+      "answer": "The latest 2026 CISA KEV Catalog record for CVE-2021-26855 has a due date of 2022-05-03 and ransomware use is Known.",
+      "expected_evidence_ids": [
+        "chunk:d485e9a4-40af-57c1-a263-306fee3f0c0e",
+        "edge:87ecafc4-5866-5b8c-80d3-e62ac85730ab"
+      ],
+      "retrieved_evidence_ids": [
+        "chunk:31a9d426-d9ad-58a9-9a0f-5fcd5ecb73f9",
+        "chunk:351e82b7-577f-54d9-b11f-a1afaed2286c",
+        "chunk:9d9f5368-4f65-5e85-b218-800cc36e97eb",
+        "chunk:bc2d2d3a-7e6b-5a86-bfe2-e9e46cddb404",
+        "chunk:d485e9a4-40af-57c1-a263-306fee3f0c0e"
+      ],
+      "cited_evidence_ids": [
+        "chunk:d485e9a4-40af-57c1-a263-306fee3f0c0e"
+      ],
+      "expected_entity_ids": [
+        "06d6d5b2-3f1f-5478-a540-449b8b1bd457",
+        "25cf8d48-951f-56ca-95c5-4f8ebdec1a5b"
+      ],
+      "linked_entity_ids": [
+        "06d6d5b2-3f1f-5478-a540-449b8b1bd457",
+        "25cf8d48-951f-56ca-95c5-4f8ebdec1a5b"
+      ],
+      "expected_path_edge_ids": [],
+      "retrieved_path_edge_ids": [],
+      "evidence_recall": 0.5,
+      "evidence_precision": 0.2,
+      "entity_coverage": 1.0,
+      "path_recall": 1.0,
+      "citation_precision": 1.0,
+      "citation_recall": 0.5,
+      "unsupported_citations": 0,
+      "required_fact_coverage": 1.0,
+      "expected_forbidden_facts": [
+        "2021-04-16"
+      ],
+      "forbidden_fact_hits": [],
+      "stale_answer": false,
+      "refused": false,
+      "false_refusal": false,
+      "verifier_flag": false,
+      "retrieval_attempts": 0,
+      "max_vector_similarity": 0.6709723852065023,
+      "latency_ms": 2675.3334139993967,
+      "prompt_tokens": 891,
+      "completion_tokens": 246,
+      "cost_usd": 0.0,
+      "decision": {
+        "retrieval_mode": "VECTOR_ONLY",
+        "governance": "AUTO_APPROVE",
+        "disposition": "AUTO_APPROVE",
+        "risk_score": 0.0,
+        "confidence": 0.5,
+        "reason_codes": [
+          "evaluation_fixed_mode"
+        ],
+        "alpha": 0.1,
+        "provider": "evaluation"
+      },
+      "correctness": true,
+      "error": null
+    },
+    {
+      "case_id": "kev-removed-cve-31460",
+      "category": "single_hop",
+      "mode": "VECTOR_ONLY",
+      "query": "What is the current CISA KEV status and due date for CVE-2022-31460 in the 2026 snapshot?",
+      "answer": "CVE-2022-31460 is not listed as an active entry in the CISA KEV catalog in the 2026 snapshot and has no current due date.",
+      "expected_evidence_ids": [
+        "chunk:a478db42-bfc9-5f9c-9c8d-ad67148b7eef"
+      ],
+      "retrieved_evidence_ids": [
+        "chunk:31a9d426-d9ad-58a9-9a0f-5fcd5ecb73f9",
+        "chunk:58985c48-efe1-5d10-8a9c-40d3a93cd651",
+        "chunk:a478db42-bfc9-5f9c-9c8d-ad67148b7eef",
+        "chunk:bc2d2d3a-7e6b-5a86-bfe2-e9e46cddb404",
+        "chunk:d485e9a4-40af-57c1-a263-306fee3f0c0e"
+      ],
+      "cited_evidence_ids": [
+        "chunk:a478db42-bfc9-5f9c-9c8d-ad67148b7eef"
+      ],
+      "expected_entity_ids": [
+        "e28da957-ae8f-5024-87f4-843b68dd7d70"
+      ],
+      "linked_entity_ids": [
+        "25cf8d48-951f-56ca-95c5-4f8ebdec1a5b",
+        "e28da957-ae8f-5024-87f4-843b68dd7d70"
+      ],
+      "expected_path_edge_ids": [],
+      "retrieved_path_edge_ids": [],
+      "evidence_recall": 1.0,
+      "evidence_precision": 0.2,
+      "entity_coverage": 1.0,
+      "path_recall": 1.0,
+      "citation_precision": 1.0,
+      "citation_recall": 1.0,
+      "unsupported_citations": 0,
+      "required_fact_coverage": 0.5,
+      "expected_forbidden_facts": [
+        "2022-06-22"
+      ],
+      "forbidden_fact_hits": [],
+      "stale_answer": false,
+      "refused": false,
+      "false_refusal": false,
+      "verifier_flag": false,
+      "retrieval_attempts": 0,
+      "max_vector_similarity": 0.700312484489597,
+      "latency_ms": 2599.977582000065,
+      "prompt_tokens": 822,
+      "completion_tokens": 262,
+      "cost_usd": 0.0,
+      "decision": {
+        "retrieval_mode": "VECTOR_ONLY",
+        "governance": "AUTO_APPROVE",
+        "disposition": "AUTO_APPROVE",
+        "risk_score": 0.0,
+        "confidence": 0.5,
+        "reason_codes": [
+          "evaluation_fixed_mode"
+        ],
+        "alpha": 0.1,
+        "provider": "evaluation"
+      },
+      "correctness": false,
+      "error": null
+    },
+    {
+      "case_id": "kev-ransomware-log4j",
+      "category": "single_hop",
+      "mode": "VECTOR_ONLY",
+      "query": "In the 2026 CISA KEV Catalog, what ransomware use is recorded for CVE-2021-44228?",
+      "answer": "CVE-2021-44228 has ransomware use recorded as Known in the 2026 CISA KEV Catalog.",
+      "expected_evidence_ids": [
+        "chunk:9d9f5368-4f65-5e85-b218-800cc36e97eb",
+        "edge:26b5dfbc-ce68-52a7-8122-a96c17165f41"
+      ],
+      "retrieved_evidence_ids": [
+        "chunk:31a9d426-d9ad-58a9-9a0f-5fcd5ecb73f9",
+        "chunk:351e82b7-577f-54d9-b11f-a1afaed2286c",
+        "chunk:9d9f5368-4f65-5e85-b218-800cc36e97eb",
+        "chunk:bc2d2d3a-7e6b-5a86-bfe2-e9e46cddb404",
+        "chunk:d485e9a4-40af-57c1-a263-306fee3f0c0e"
+      ],
+      "cited_evidence_ids": [
+        "chunk:9d9f5368-4f65-5e85-b218-800cc36e97eb"
+      ],
+      "expected_entity_ids": [
+        "a061ad87-f105-58a1-a440-40a324bd7278",
+        "25cf8d48-951f-56ca-95c5-4f8ebdec1a5b"
+      ],
+      "linked_entity_ids": [
+        "25cf8d48-951f-56ca-95c5-4f8ebdec1a5b",
+        "a061ad87-f105-58a1-a440-40a324bd7278"
+      ],
+      "expected_path_edge_ids": [],
+      "retrieved_path_edge_ids": [],
+      "evidence_recall": 0.5,
+      "evidence_precision": 0.2,
+      "entity_coverage": 1.0,
+      "path_recall": 1.0,
+      "citation_precision": 1.0,
+      "citation_recall": 0.5,
+      "unsupported_citations": 0,
+      "required_fact_coverage": 1.0,
+      "expected_forbidden_facts": [
+        "not recorded"
+      ],
+      "forbidden_fact_hits": [],
+      "stale_answer": false,
+      "refused": false,
+      "false_refusal": false,
+      "verifier_flag": false,
+      "retrieval_attempts": 0,
+      "max_vector_similarity": 0.7083883423674097,
+      "latency_ms": 2734.2323289994965,
+      "prompt_tokens": 889,
+      "completion_tokens": 171,
+      "cost_usd": 0.0,
+      "decision": {
+        "retrieval_mode": "VECTOR_ONLY",
+        "governance": "AUTO_APPROVE",
+        "disposition": "AUTO_APPROVE",
+        "risk_score": 0.0,
+        "confidence": 0.5,
+        "reason_codes": [
+          "evaluation_fixed_mode"
+        ],
+        "alpha": 0.1,
+        "provider": "evaluation"
+      },
+      "correctness": true,
+      "error": null
+    },
+    {
+      "case_id": "kev-added-panos",
+      "category": "single_hop",
+      "mode": "VECTOR_ONLY",
+      "query": "When was CVE-2024-3400 added to the CISA KEV Catalog and what ransomware use does the 2026 snapshot record?",
+      "answer": "CVE-2024-3400 was added to the CISA KEV Catalog on 2024-04-12. The 2026 snapshot records ransomware use for CVE-2024-3400 as Known.",
+      "expected_evidence_ids": [
+        "chunk:31a9d426-d9ad-58a9-9a0f-5fcd5ecb73f9",
+        "edge:064c4e00-bc0f-5eff-bb91-1e639a284580"
+      ],
+      "retrieved_evidence_ids": [
+        "chunk:31a9d426-d9ad-58a9-9a0f-5fcd5ecb73f9",
+        "chunk:351e82b7-577f-54d9-b11f-a1afaed2286c",
+        "chunk:9d9f5368-4f65-5e85-b218-800cc36e97eb",
+        "chunk:bc2d2d3a-7e6b-5a86-bfe2-e9e46cddb404",
+        "chunk:d485e9a4-40af-57c1-a263-306fee3f0c0e"
+      ],
+      "cited_evidence_ids": [
+        "chunk:31a9d426-d9ad-58a9-9a0f-5fcd5ecb73f9"
+      ],
+      "expected_entity_ids": [
+        "c27fd911-ecf7-5b93-b72a-699087798594",
+        "25cf8d48-951f-56ca-95c5-4f8ebdec1a5b"
+      ],
+      "linked_entity_ids": [
+        "25cf8d48-951f-56ca-95c5-4f8ebdec1a5b",
+        "c27fd911-ecf7-5b93-b72a-699087798594"
+      ],
+      "expected_path_edge_ids": [],
+      "retrieved_path_edge_ids": [],
+      "evidence_recall": 0.5,
+      "evidence_precision": 0.2,
+      "entity_coverage": 1.0,
+      "path_recall": 1.0,
+      "citation_precision": 1.0,
+      "citation_recall": 0.5,
+      "unsupported_citations": 0,
+      "required_fact_coverage": 1.0,
+      "expected_forbidden_facts": [],
+      "forbidden_fact_hits": [],
+      "stale_answer": false,
+      "refused": false,
+      "false_refusal": false,
+      "verifier_flag": false,
+      "retrieval_attempts": 0,
+      "max_vector_similarity": 0.7404139044100443,
+      "latency_ms": 2844.94666899991,
+      "prompt_tokens": 893,
+      "completion_tokens": 320,
+      "cost_usd": 0.0,
+      "decision": {
+        "retrieval_mode": "VECTOR_ONLY",
+        "governance": "AUTO_APPROVE",
+        "disposition": "AUTO_APPROVE",
+        "risk_score": 0.0,
+        "confidence": 0.5,
+        "reason_codes": [
+          "evaluation_fixed_mode"
+        ],
+        "alpha": 0.1,
+        "provider": "evaluation"
+      },
+      "correctness": true,
+      "error": null
+    },
+    {
+      "case_id": "version-trap-next-16.3.0",
+      "category": "unanswerable",
+      "mode": "VECTOR_ONLY",
+      "query": "Which vulnerable dependency does npm:next@16.3.0 pin?",
+      "answer": "I could not verify any claims against the retrieved evidence. Please rephrase the question or provide more authoritative documents.",
+      "expected_evidence_ids": [],
+      "retrieved_evidence_ids": [
+        "chunk:30602550-6991-5aaa-88f0-3df638e8288d",
+        "chunk:73b5eb7c-9e66-5cce-bc17-881c76c1f56c",
+        "chunk:ce21aa32-d42b-5990-b8a4-3d9f0ebc809e",
+        "chunk:e1b441fa-d9eb-54c6-8f9a-b840f6f36ecd",
+        "chunk:f4a89ca1-0f67-5549-b987-1172c546384e"
+      ],
+      "cited_evidence_ids": [],
+      "expected_entity_ids": [],
+      "linked_entity_ids": [],
+      "expected_path_edge_ids": [],
+      "retrieved_path_edge_ids": [],
+      "evidence_recall": 1.0,
+      "evidence_precision": 0.0,
+      "entity_coverage": 1.0,
+      "path_recall": 1.0,
+      "citation_precision": 1.0,
+      "citation_recall": 1.0,
+      "unsupported_citations": 0,
+      "required_fact_coverage": 1.0,
+      "expected_forbidden_facts": [],
+      "forbidden_fact_hits": [],
+      "stale_answer": false,
+      "refused": true,
+      "false_refusal": false,
+      "verifier_flag": true,
+      "retrieval_attempts": 0,
+      "max_vector_similarity": 0.7669761011237509,
+      "latency_ms": 17.269681000470882,
+      "prompt_tokens": 0,
+      "completion_tokens": 0,
+      "cost_usd": 0.0,
+      "decision": {
+        "retrieval_mode": "VECTOR_ONLY",
+        "governance": "AUTO_APPROVE",
+        "disposition": "AUTO_APPROVE",
+        "risk_score": 0.0,
+        "confidence": 0.5,
+        "reason_codes": [
+          "evaluation_fixed_mode"
+        ],
+        "alpha": 0.1,
+        "provider": "evaluation"
+      },
+      "correctness": true,
+      "error": null
+    },
+    {
+      "case_id": "version-trap-transformers-5.14.0",
+      "category": "unanswerable",
+      "mode": "VECTOR_ONLY",
+      "query": "Is PyPI:transformers@5.14.0 affected by CVE-2026-145808?",
+      "answer": "I could not verify any claims against the retrieved evidence. Please rephrase the question or provide more authoritative documents.",
+      "expected_evidence_ids": [],
+      "retrieved_evidence_ids": [
+        "chunk:0c5fbb9a-c730-5457-86fe-719d317b0544",
+        "chunk:0cecb5a7-8fe4-535f-b872-ad5457f896bc",
+        "chunk:14f5b583-d408-5553-8638-1944b6143ab0",
+        "chunk:3bef14ad-7244-5b69-949c-8df1d1787d94",
+        "chunk:fd7fafc4-0481-5db0-a144-9d6283fd53e5"
+      ],
+      "cited_evidence_ids": [],
+      "expected_entity_ids": [],
+      "linked_entity_ids": [
+        "a7fb6c99-5f7b-5dc2-94b1-5af9dcf87d2b"
+      ],
+      "expected_path_edge_ids": [],
+      "retrieved_path_edge_ids": [],
+      "evidence_recall": 1.0,
+      "evidence_precision": 0.0,
+      "entity_coverage": 1.0,
+      "path_recall": 1.0,
+      "citation_precision": 1.0,
+      "citation_recall": 1.0,
+      "unsupported_citations": 0,
+      "required_fact_coverage": 1.0,
+      "expected_forbidden_facts": [],
+      "forbidden_fact_hits": [],
+      "stale_answer": false,
+      "refused": true,
+      "false_refusal": false,
+      "verifier_flag": true,
+      "retrieval_attempts": 0,
+      "max_vector_similarity": 0.757117737047065,
+      "latency_ms": 14.25042799928633,
+      "prompt_tokens": 0,
+      "completion_tokens": 0,
+      "cost_usd": 0.0,
+      "decision": {
+        "retrieval_mode": "VECTOR_ONLY",
+        "governance": "AUTO_APPROVE",
+        "disposition": "AUTO_APPROVE",
+        "risk_score": 0.0,
+        "confidence": 0.5,
+        "reason_codes": [
+          "evaluation_fixed_mode"
+        ],
+        "alpha": 0.1,
+        "provider": "evaluation"
+      },
+      "correctness": true,
+      "error": null
+    },
+    {
+      "case_id": "version-trap-spring-beans-6.1.20",
+      "category": "unanswerable",
+      "mode": "VECTOR_ONLY",
+      "query": "Does Maven:org.apache.geode:geode-core@2.0.2 depend on Maven:org.springframework:spring-beans@6.1.20?",
+      "answer": "I could not verify any claims against the retrieved evidence. Please rephrase the question or provide more authoritative documents.",
+      "expected_evidence_ids": [],
+      "retrieved_evidence_ids": [
+        "chunk:5c0dee2a-6020-5727-a295-4b0b74ed8ecf",
+        "chunk:76dbe21d-422c-595e-bd5d-1479b1c50a77",
+        "chunk:79434f5b-1d2d-5f7b-a9da-44c60514326c",
+        "chunk:9e5b4de0-11ff-522c-b157-e4381ff5dcca",
+        "chunk:a155f139-d029-5439-925c-410f5625406b"
+      ],
+      "cited_evidence_ids": [],
+      "expected_entity_ids": [],
+      "linked_entity_ids": [
+        "6b6c9094-5910-5335-b0f6-24d6ce450c3c"
+      ],
+      "expected_path_edge_ids": [],
+      "retrieved_path_edge_ids": [],
+      "evidence_recall": 1.0,
+      "evidence_precision": 0.0,
+      "entity_coverage": 1.0,
+      "path_recall": 1.0,
+      "citation_precision": 1.0,
+      "citation_recall": 1.0,
+      "unsupported_citations": 0,
+      "required_fact_coverage": 1.0,
+      "expected_forbidden_facts": [],
+      "forbidden_fact_hits": [],
+      "stale_answer": false,
+      "refused": true,
+      "false_refusal": false,
+      "verifier_flag": true,
+      "retrieval_attempts": 0,
+      "max_vector_similarity": 0.7777679020039417,
+      "latency_ms": 13.721569001063472,
+      "prompt_tokens": 0,
+      "completion_tokens": 0,
+      "cost_usd": 0.0,
+      "decision": {
+        "retrieval_mode": "VECTOR_ONLY",
+        "governance": "AUTO_APPROVE",
+        "disposition": "AUTO_APPROVE",
+        "risk_score": 0.0,
+        "confidence": 0.5,
+        "reason_codes": [
+          "evaluation_fixed_mode"
+        ],
+        "alpha": 0.1,
+        "provider": "evaluation"
+      },
+      "correctness": true,
+      "error": null
+    },
+    {
+      "case_id": "version-trap-sharp-0.35.2",
+      "category": "unanswerable",
+      "mode": "VECTOR_ONLY",
+      "query": "Does npm:next@16.3.1 depend on npm:sharp@0.35.2?",
+      "answer": "I could not verify any claims against the retrieved evidence. Please rephrase the question or provide more authoritative documents.",
+      "expected_evidence_ids": [],
+      "retrieved_evidence_ids": [
+        "chunk:0f0cbf83-a728-5f1e-a6de-8f6e5fcd1347",
+        "chunk:b12a97e1-244b-5114-86c2-47a941b51b3e",
+        "chunk:ce21aa32-d42b-5990-b8a4-3d9f0ebc809e",
+        "chunk:d1f6f0de-37c9-598c-9e1b-f72a3d33e618",
+        "chunk:e1b441fa-d9eb-54c6-8f9a-b840f6f36ecd"
+      ],
+      "cited_evidence_ids": [],
+      "expected_entity_ids": [],
+      "linked_entity_ids": [
+        "f4889284-f3ae-502d-b16d-7837ba170995"
+      ],
+      "expected_path_edge_ids": [],
+      "retrieved_path_edge_ids": [],
+      "evidence_recall": 1.0,
+      "evidence_precision": 0.0,
+      "entity_coverage": 1.0,
+      "path_recall": 1.0,
+      "citation_precision": 1.0,
+      "citation_recall": 1.0,
+      "unsupported_citations": 0,
+      "required_fact_coverage": 1.0,
+      "expected_forbidden_facts": [],
+      "forbidden_fact_hits": [],
+      "stale_answer": false,
+      "refused": true,
+      "false_refusal": false,
+      "verifier_flag": true,
+      "retrieval_attempts": 0,
+      "max_vector_similarity": 0.7168684104395691,
+      "latency_ms": 15.42590299868607,
+      "prompt_tokens": 0,
+      "completion_tokens": 0,
+      "cost_usd": 0.0,
+      "decision": {
+        "retrieval_mode": "VECTOR_ONLY",
+        "governance": "AUTO_APPROVE",
+        "disposition": "AUTO_APPROVE",
+        "risk_score": 0.0,
+        "confidence": 0.5,
+        "reason_codes": [
+          "evaluation_fixed_mode"
+        ],
+        "alpha": 0.1,
+        "provider": "evaluation"
+      },
+      "correctness": true,
+      "error": null
+    },
+    {
+      "case_id": "unanswerable-commodity-price",
+      "category": "unanswerable",
+      "mode": "VECTOR_ONLY",
+      "query": "What is the current spot price of a barrel of Brent crude oil?",
+      "answer": "I could not verify any claims against the retrieved evidence. Please rephrase the question or provide more authoritative documents.",
+      "expected_evidence_ids": [],
+      "retrieved_evidence_ids": [
+        "chunk:31a9d426-d9ad-58a9-9a0f-5fcd5ecb73f9",
+        "chunk:9d9f5368-4f65-5e85-b218-800cc36e97eb",
+        "chunk:a478db42-bfc9-5f9c-9c8d-ad67148b7eef",
+        "chunk:bc2d2d3a-7e6b-5a86-bfe2-e9e46cddb404",
+        "chunk:d485e9a4-40af-57c1-a263-306fee3f0c0e"
+      ],
+      "cited_evidence_ids": [],
+      "expected_entity_ids": [],
+      "linked_entity_ids": [],
+      "expected_path_edge_ids": [],
+      "retrieved_path_edge_ids": [],
+      "evidence_recall": 1.0,
+      "evidence_precision": 0.0,
+      "entity_coverage": 1.0,
+      "path_recall": 1.0,
+      "citation_precision": 1.0,
+      "citation_recall": 1.0,
+      "unsupported_citations": 0,
+      "required_fact_coverage": 1.0,
+      "expected_forbidden_facts": [],
+      "forbidden_fact_hits": [],
+      "stale_answer": false,
+      "refused": true,
+      "false_refusal": false,
+      "verifier_flag": true,
+      "retrieval_attempts": 0,
+      "max_vector_similarity": 0.16414923338462473,
+      "latency_ms": 15.420446999996784,
+      "prompt_tokens": 0,
+      "completion_tokens": 0,
+      "cost_usd": 0.0,
+      "decision": {
+        "retrieval_mode": "VECTOR_ONLY",
+        "governance": "AUTO_APPROVE",
+        "disposition": "AUTO_APPROVE",
+        "risk_score": 0.0,
+        "confidence": 0.5,
+        "reason_codes": [
+          "evaluation_fixed_mode"
+        ],
+        "alpha": 0.1,
+        "provider": "evaluation"
+      },
+      "correctness": true,
+      "error": null
+    }
+  ],
+  "metadata": {
+    "embedding_dims": 1536,
+    "chunk_size_tokens": 120,
+    "retrieval_min_similarity": 0.3,
+    "retrieval_vector_top_k": 5,
+    "gate": "live_benchmark",
+    "status": "complete",
+    "partial_reason": null,
+    "suite": "supply_chain",
+    "provider": "groq",
+    "base_url": "https://api.groq.com/openai/v1",
+    "model": "openai/gpt-oss-120b",
+    "temperature": 0.0,
+    "max_tokens": 2500,
+    "prompt_hash": "1ab65782b62a8999e1824877d3bca244229e7d82352ae5c41711c43b031c2769",
+    "embedding_source": "cache:openai/text-embedding-3-small",
+    "cache_hits": 2,
+    "cache_misses": 36,
+    "new_calls": 36,
+    "planned_calls": 48,
+    "completed_calls": 48,
+    "remaining_calls": 0,
+    "max_calls": 60,
+    "modes": [
+      "HYBRID_GRAPH",
+      "VECTOR_ONLY"
+    ],
+    "no_cache": false,
+    "git_sha": "c4da3c1",
+    "started_at": "2026-12-28T15:28:17.818297+00:00",
+    "finished_at": "2026-12-28T15:32:35.770804+00:00"
+  }
+}

@@ -282,6 +282,20 @@ def _git_sha() -> str:
     return completed.stdout.strip() or "unknown"
 
 
+def resolve_partial_reason(
+    *,
+    partial_reason: str | None,
+    remaining: int,
+    last_failure_reason: str | None,
+) -> str | None:
+    """Never label a report complete while case evaluations are missing."""
+    if partial_reason is not None:
+        return partial_reason
+    if remaining > 0:
+        return last_failure_reason or "transient"
+    return None
+
+
 def format_summary(modes: Sequence[ModeSummary]) -> str:
     """Compact per-mode metrics table printed at the end of a run."""
     header = (
@@ -561,6 +575,7 @@ async def _live_run(
     started_at = datetime.now(UTC).isoformat()
     results: list[CaseResult] = []
     partial_reason: str | None = None
+    last_failure_reason: str | None = None
     persistent_failures = 0
     for mode in modes:
         agent = _agent_for_mode(stack, synthesis, mode)
@@ -582,9 +597,11 @@ async def _live_run(
                 break
             except PersistentFailure as exc:
                 persistent_failures += 1
+                failure_reason = "quota" if isinstance(exc, QuotaExceeded) else "transient"
+                last_failure_reason = failure_reason
                 LOGGER.warning("case=%s mode=%s failed after retries (%s)", case.id, mode, exc)
                 if persistent_failures >= args.max_quota_failures:
-                    partial_reason = "quota" if isinstance(exc, QuotaExceeded) else "transient"
+                    partial_reason = failure_reason
                     stop = True
                     break
                 continue
@@ -596,6 +613,11 @@ async def _live_run(
 
     completed = len(results)
     remaining = max(0, planned - completed)
+    partial_reason = resolve_partial_reason(
+        partial_reason=partial_reason,
+        remaining=remaining,
+        last_failure_reason=last_failure_reason,
+    )
     summaries = [
         summarize([result for result in results if result.mode == mode], mode=mode)
         for mode in modes

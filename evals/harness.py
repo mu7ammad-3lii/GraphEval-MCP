@@ -348,18 +348,15 @@ def _forbidden_fact_hits(case: GoldenCase, answer: str) -> list[str]:
     return [fact for fact in case.forbidden_facts if fact.lower() in lowered]
 
 
-async def evaluate_case(
+def score_response(
     *,
-    agent: HybridAgent,
     case: GoldenCase,
     expectations: Expectations,
+    response: AgentResponse,
     mode: str,
-    tenant: UUID = EVAL_TENANT,
+    latency_ms: float,
 ) -> CaseResult:
-    started = time.perf_counter()
-    response = await agent.aquery(tenant, case.query)
-    latency_ms = (time.perf_counter() - started) * 1000.0
-
+    """Score one agent response with the deterministic harness metrics."""
     retrieved_ids, retrieved_paths = _retrieved_evidence(response)
     cited_ids = _cited_ids(response)
     expected_ids = set(expectations.evidence_ids)
@@ -382,12 +379,7 @@ async def evaluate_case(
     correctness = (
         refused
         if not case.answerable
-        else (
-            not refused
-            and fact_coverage == 1.0
-            and unsupported == 0
-            and not forbidden_hits
-        )
+        else (not refused and fact_coverage == 1.0 and unsupported == 0 and not forbidden_hits)
     )
     return CaseResult(
         case_id=case.id,
@@ -424,6 +416,26 @@ async def evaluate_case(
         cost_usd=float(response.usage.get("cost_usd", 0.0)),
         decision=dict(response.decision),
         correctness=correctness,
+    )
+
+
+async def evaluate_case(
+    *,
+    agent: HybridAgent,
+    case: GoldenCase,
+    expectations: Expectations,
+    mode: str,
+    tenant: UUID = EVAL_TENANT,
+) -> CaseResult:
+    started = time.perf_counter()
+    response = await agent.aquery(tenant, case.query)
+    latency_ms = (time.perf_counter() - started) * 1000.0
+    return score_response(
+        case=case,
+        expectations=expectations,
+        response=response,
+        mode=mode,
+        latency_ms=latency_ms,
     )
 
 

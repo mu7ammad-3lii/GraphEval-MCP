@@ -1,9 +1,10 @@
 .DEFAULT_GOAL := help
 PY := uv run
 
+DEMO_ARGS ?=
 D2 ?= $(shell command -v d2 2>/dev/null || echo docker run --rm -v "$(CURDIR):/work" -w /work terrastruct/d2)
 
-.PHONY: help install lint format type test test-ci test-integration eval eval-challenge eval-supply-chain benchmark live live-dry list-presets eval-embeddings eval-challenge-embeddings eval-supply-chain-embeddings record-eval-synthesis record-challenge-synthesis record-supply-chain-synthesis architecture up down logs migrate reset-db revision project reproject train-decision mcp api clean
+.PHONY: help install lint format type test test-ci test-integration eval eval-challenge eval-supply-chain benchmark live live-dry list-presets demo demo-export live-summary eval-embeddings eval-challenge-embeddings eval-supply-chain-embeddings record-eval-synthesis record-challenge-synthesis record-supply-chain-synthesis architecture up down logs migrate reset-db revision project reproject train-decision mcp api clean
 
 help: ## Show this help
 	@grep -E '^[a-zA-Z_-]+:.*?## .*$$' $(MAKEFILE_LIST) | sort | awk 'BEGIN {FS = ":.*?## "}; {printf "\033[36m%-16s\033[0m %s\n", $$1, $$2}'
@@ -49,6 +50,15 @@ live: ## Resumable live benchmark (SUITE=supply_chain PROVIDER=gemini MODEL=<cur
 		--suite $(or $(SUITE),supply_chain) \
 		--provider $(or $(PROVIDER),gemini) --model "$(MODEL)" \
 		--max-calls $(or $(MAX_CALLS),60) --delay $(or $(DELAY),4) $(LIVE_ARGS)
+
+demo: ## Offline walkthrough of curated supply-chain cases (DEMO_ARGS="--live" reads cache)
+	$(PY) python -m scripts.demo_supply_chain $(DEMO_ARGS)
+
+demo-export: ## Export curated site traces (SOURCE=recorded|live PROVIDER= MODEL=)
+	$(PY) python -m scripts.export_demo_traces --source $(or $(SOURCE),recorded) $(if $(PROVIDER),--provider "$(PROVIDER)") $(if $(MODEL),--model "$(MODEL)")
+
+live-summary: ## Print markdown tables from finalized live benchmark reports
+	$(PY) python -m scripts.summarize_live
 
 live-dry: ## Show planned live calls and cache hits/misses (SUITE= PROVIDER= MODEL=)
 	EVAL_SUITE=$(or $(SUITE),supply_chain) $(PY) python -m scripts.run_live_benchmark --dry-run \

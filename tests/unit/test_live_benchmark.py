@@ -4,12 +4,14 @@ from __future__ import annotations
 
 import asyncio
 import json
+import types
 from collections.abc import Sequence
 from pathlib import Path
 
 import pytest
 from evals.config import live_synthesis_settings
 from evals.live_cache import (
+    CacheMissError,
     CallCapReached,
     LiveCache,
     ResumableSynthesis,
@@ -17,6 +19,7 @@ from evals.live_cache import (
     model_slug,
     prompt_hash,
 )
+from evals.models import CaseResult
 from evals.providers import (
     DROPPED_PROVIDERS,
     PROVIDER_PRESETS,
@@ -343,6 +346,23 @@ def test_resumable_synthesis_enforces_hard_call_cap_but_allows_cache_hits(
     assert synth.new_calls == 1
 
 
+def test_resumable_synthesis_cache_only_mode_never_calls_delegate(tmp_path: Path) -> None:
+    cache = make_cache(tmp_path)
+    item = evidence()
+    asyncio.run(ResumableSynthesis(CountingSynthesis(), cache=cache).synthesize("q", [item]))
+
+    delegate = CountingSynthesis()
+    cache_only = ResumableSynthesis(delegate, cache=make_cache(tmp_path), cache_only=True)
+    hit = asyncio.run(cache_only.synthesize("q", [item]))
+    assert hit.answer == "Alpha is linked."
+    assert delegate.calls == []
+    assert cache_only.cache_hits == 1
+
+    with pytest.raises(CacheMissError, match="no cached synthesis"):
+        asyncio.run(cache_only.synthesize("uncached query", [item]))
+    assert delegate.calls == []
+
+
 def test_resumable_synthesis_tracks_per_case_cache_hits(tmp_path: Path) -> None:
     cache = make_cache(tmp_path)
     item = evidence()
@@ -387,6 +407,105 @@ def test_error_classification_and_retry_after() -> None:
     assert runner.retry_delay_seconds(DummyError(), 1, rng=lambda: 0.0) == 30.0
     assert runner.retry_delay_seconds(RuntimeError("x"), 2, rng=lambda: 1.0) == 10.0
     assert runner.retry_delay_seconds(RuntimeError("x"), 10, rng=lambda: 1.0) == 60.0
+
+
+def test_partial_reason_is_set_when_any_case_is_missing() -> None:
+    assert (
+        runner.resolve_partial_reason(partial_reason=None, remaining=0, last_failure_reason=None)
+        is None
+    )
+    assert (
+        runner.resolve_partial_reason(partial_reason=None, remaining=1, last_failure_reason="quota")
+        == "quota"
+    )
+    assert (
+        runner.resolve_partial_reason(partial_reason=None, remaining=2, last_failure_reason=None)
+        == "transient"
+    )
+    assert (
+        runner.resolve_partial_reason(
+            partial_reason="max_calls", remaining=5, last_failure_reason="quota"
+        )
+        == "max_calls"
+    )
+
+
+def test_live_run_marks_partial_when_failure_is_below_stop_threshold(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    cases = [
+        types.SimpleNamespace(id="case-1", query="First?"),
+        types.SimpleNamespace(id="case-2", query="Second?"),
+    ]
+
+    class FakeSynthesis:
+        cache_hits = 0
+        cache_misses = 0
+        new_calls = 0
+        case_had_cache_hit = False
+        case_cache_hit_ms = 0.0
+
+        def begin_case(self) -> None:
+            pass
+
+    captured: dict[str, object] = {}
+
+    def fake_write_report(**kwargs: object) -> None:
+        captured.update(kwargs)
+
+    async def fake_evaluate_with_retry(**kwargs: object) -> CaseResult:
+        if kwargs["case"] is cases[0]:
+            raise runner.QuotaExceeded("quota")
+        case = kwargs["case"]
+        return CaseResult(
+            case_id=case.id,
+            category="single_hop",
+            mode=kwargs["mode"],
+            query=case.query,
+            answer="ok",
+            correctness=True,
+        )
+
+    monkeypatch.setattr(runner, "LangChainSynthesis", lambda settings: None)
+    monkeypatch.setattr(runner, "ResumableSynthesis", lambda *args, **kwargs: FakeSynthesis())
+    monkeypatch.setattr(runner, "write_report", fake_write_report)
+    monkeypatch.setattr(runner, "_agent_for_mode", lambda stack, synthesis, mode: None)
+    monkeypatch.setattr(runner, "evaluate_with_retry", fake_evaluate_with_retry)
+
+    exit_code = asyncio.run(
+        runner._live_run(
+            args=types.SimpleNamespace(
+                max_quota_failures=2,
+                retries=2,
+                max_calls=10,
+                delay=0.0,
+                no_cache=False,
+                out=tmp_path / "report.json",
+            ),
+            stack=object(),
+            paths_corpus_hash="abc",
+            suite="acme",
+            cases=cases,
+            expectations={"case-1": object(), "case-2": object()},
+            modes=("HYBRID_GRAPH",),
+            settings=types.SimpleNamespace(
+                llm_model="model", llm_temperature=0.0, llm_max_tokens=10
+            ),
+            cache=types.SimpleNamespace(),
+            provider="groq",
+            base_url="https://example.test/v1",
+            prompt_digest="a" * 64,
+            planned=2,
+        )
+    )
+
+    assert exit_code == 3
+    metadata = captured["metadata"]
+    assert isinstance(metadata, dict)
+    assert metadata["status"] == "partial"
+    assert metadata["partial_reason"] == "quota"
+    assert metadata["completed_calls"] == 1
+    assert metadata["remaining_calls"] == 1
 
 
 def test_cli_list_presets_and_config_errors(

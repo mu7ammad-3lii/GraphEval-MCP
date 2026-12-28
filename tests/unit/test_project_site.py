@@ -215,10 +215,20 @@ def test_site_is_a_full_case_study_with_verified_metrics() -> None:
         "0.804",
         "0.923",
         "1.000",
+        "Three deterministic suites",
+        "Live synthesis, cached embeddings",
+        "LIVE · NOT CI GATE",
+        "supply_chain_ci.json",
+        "docs/case-study-supply-chain.md",
+        "openai/gpt-oss-120b",
+        "gemini-3.1-flash-lite",
+        "nvidia/nemotron-3-nano-omni-30b-a3b-reasoning",
     ]
     for snippet in required_content:
         assert snippet in html, f"missing case-study content: {snippet}"
 
     assert html.count('class="metric-value"') == 5
+    assert "Two deterministic suites" not in html
+    assert html.count('class="eval-card') >= 4
     assert "0 unsupported citations" in html.lower()
     assert "https://mu7ammad-3lii.github.io/assets/" not in html

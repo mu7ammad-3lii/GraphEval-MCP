@@ -39,6 +39,10 @@ class CallCapReached(RuntimeError):
     """Raised before a new live call would exceed the configured call cap."""
 
 
+class CacheMissError(RuntimeError):
+    """Raised in cache-only mode when the requested synthesis is not cached."""
+
+
 def model_slug(model: str) -> str:
     """Filesystem-safe identifier for a provider model id."""
     slug = _SAFE_NAME.sub("_", model.strip()).strip("_")
@@ -185,17 +189,20 @@ class ResumableSynthesis:
         use_cache: bool = True,
         delay_seconds: float = 0.0,
         max_new_calls: int | None = None,
+        cache_only: bool = False,
     ) -> None:
         self._delegate = delegate
         self._cache = cache
         self._use_cache = use_cache
         self._delay_seconds = delay_seconds
         self._max_new_calls = max_new_calls
+        self._cache_only = cache_only
         self.cache_hits = 0
         self.cache_misses = 0
         self._case_cache_hit_ms = 0.0
         self._case_had_cache_hit = False
         self._case_had_live_call = False
+        self._case_recorded_at: str | None = None
 
     @property
     def model(self) -> str:
@@ -219,11 +226,17 @@ class ResumableSynthesis:
     def case_had_live_call(self) -> bool:
         return self._case_had_live_call
 
+    @property
+    def case_recorded_at(self) -> str | None:
+        """ISO timestamp of the latest cached response seen during the current case."""
+        return self._case_recorded_at
+
     def begin_case(self) -> None:
         """Reset per-case counters before evaluating one case/mode."""
         self._case_cache_hit_ms = 0.0
         self._case_had_cache_hit = False
         self._case_had_live_call = False
+        self._case_recorded_at = None
 
     def _key(self, query: str, evidence: Sequence[EvidenceItem]) -> str:
         return live_cache_key(
@@ -243,7 +256,15 @@ class ResumableSynthesis:
                 self.cache_hits += 1
                 self._case_had_cache_hit = True
                 self._case_cache_hit_ms += float(entry.get("latency_ms", 0.0))
+                self._case_recorded_at = str(entry.get("recorded_at") or "") or None
                 return result_from_entry(self._cache.model, entry)
+
+        if self._cache_only:
+            raise CacheMissError(
+                f"no cached synthesis for model {self._cache.model!r} "
+                f"(query: {query[:80]!r}); run the live benchmark first or export "
+                "from recorded fixtures"
+            )
 
         if self._max_new_calls is not None and self.cache_misses >= self._max_new_calls:
             raise CallCapReached(
@@ -254,6 +275,8 @@ class ResumableSynthesis:
         started = time.perf_counter()
         result = await self._delegate.synthesize(query, evidence)
         latency_ms = (time.perf_counter() - started) * 1000.0
+        recorded_at = datetime.now(UTC).isoformat()
+        self._case_recorded_at = recorded_at
         self._cache.put(
             key,
             {
@@ -265,7 +288,7 @@ class ResumableSynthesis:
                 "prompt_tokens": result.prompt_tokens,
                 "completion_tokens": result.completion_tokens,
                 "latency_ms": round(latency_ms, 3),
-                "recorded_at": datetime.now(UTC).isoformat(),
+                "recorded_at": recorded_at,
                 "attempts": 1,
             },
         )

@@ -156,7 +156,7 @@
 
   <div class="ticker" aria-hidden="true">
     <div class="ticker-track">
-      <div class="ticker-group"><span class="ticker-item">Hybrid GraphRAG</span><span class="ticker-item">PostgreSQL + pgvector</span><span class="ticker-item">Neo4j 5</span><span class="ticker-item">Transactional outbox</span><span class="ticker-item">MCP tooling</span><span class="ticker-item">LangGraph agent</span><span class="ticker-item">Deterministic verification</span><span class="ticker-item">Acme Cloud suite</span><span class="ticker-item">Vault challenge suite</span></div>
+      <div class="ticker-group"><span class="ticker-item">Hybrid GraphRAG</span><span class="ticker-item">PostgreSQL + pgvector</span><span class="ticker-item">Neo4j 5</span><span class="ticker-item">Transactional outbox</span><span class="ticker-item">MCP tooling</span><span class="ticker-item">LangGraph agent</span><span class="ticker-item">Deterministic verification</span><span class="ticker-item">Acme Cloud suite</span><span class="ticker-item">Vault challenge suite</span><span class="ticker-item">Supply-chain suite</span></div>
     </div>
   </div>
 
@@ -167,7 +167,7 @@
         <div class="metric">
           <p class="metric-value">1.000</p>
           <p class="metric-label">Evidence &amp; path recall</p>
-          <p class="metric-detail">Both deterministic suites recover every expected evidence item and every multi-hop path.</p>
+          <p class="metric-detail">All three deterministic suites recover every expected evidence item and every multi-hop path.</p>
         </div>
         <div class="metric">
           <p class="metric-value">0.721</p>
@@ -493,11 +493,11 @@
             <span class="project-cat">Evaluation</span>
           </div>
           <h3 class="project-title">Evidence-driven evaluation</h3>
-          <p class="project-desc">Committed replay fixtures make retrieval, citation, and refusal behavior testable without an API key.</p>
+          <p class="project-desc">Committed replay fixtures keep CI deterministic, while a resumable runner benchmarks free-tier hosted models over cached embeddings.</p>
           <ul class="project-inside">
-            <li>Acme Cloud regression suite plus a 35-document HashiCorp Vault challenge suite.</li>
+            <li>Acme Cloud regression suite, a 35-document HashiCorp Vault challenge suite, and a supply-chain CVE/version-trap suite.</li>
             <li>Hybrid GraphRAG compared with vector-only; gates enforce recall, coverage, refusal, and zero unsupported citations.</li>
-            <li>Synthesis recordings are keyed by model, query, and sorted evidence IDs.</li>
+            <li>Synthesis recordings are keyed by model, query, and sorted evidence IDs; live runs resume from a local cache and never gate CI.</li>
           </ul>
           <ul class="tag-list" aria-label="Evaluation stack">
             <li class="tag">pytest</li>
@@ -510,14 +510,61 @@
     </div>
   </section>
 
+  <section class="section demo-section" id="demo" aria-labelledby="demo-title">
+    <div class="container">
+      <div class="section-heading section-heading--split">
+        <div>
+          <p class="kicker">03 / Replay demo</p>
+          <h2 id="demo-title">Watch it think.</h2>
+        </div>
+        <p>A recorded trace, step by step: the question, the retrieved evidence, the graph paths, and the citation check that decides what survives.</p>
+      </div>
+      <div class="demo-shell" data-demo data-demo-src="assets/demo-traces.json">
+        <div class="demo-toolbar" data-demo-controls hidden>
+          <div class="demo-field">
+            <span class="demo-field-label" id="demo-case-label">Recorded case</span>
+            <div class="demo-cases" role="group" aria-labelledby="demo-case-label" data-demo-cases></div>
+          </div>
+          <div class="demo-field demo-field--mode">
+            <span class="demo-field-label" id="demo-mode-label">Retrieval</span>
+            <div class="demo-modes" role="group" aria-labelledby="demo-mode-label" data-demo-modes></div>
+          </div>
+        </div>
+        <p class="demo-provenance" data-demo-provenance hidden></p>
+        <ol class="demo-stepper" aria-label="Trace steps" data-demo-stepper hidden></ol>
+        <div class="demo-panels" data-demo-panels></div>
+        <p class="demo-status" role="status" data-demo-status hidden></p>
+        <noscript>
+          <div class="demo-fallback">
+            <!-- demo-fallback:start -->
+<p class="demo-fallback-kicker">Recorded trace · supply-chain · HYBRID_GRAPH</p>
+<h3 class="demo-fallback-title">Transitive Spring4Shell exposure through Cloud Foundry</h3>
+<p class="demo-fallback-query">From Maven:org.cloudfoundry.identity:cloudfoundry-identity-server@4.30.0, which transitively reached Spring web component is affected by the critical remote code execution flaw?</p>
+<p class="demo-fallback-answer"><strong>Answer:</strong> Maven:org.cloudfoundry.identity:cloudfoundry-identity-server@4.30.0 transitively depends on Maven:org.springframework:spring-webmvc@4.3.22.RELEASE. Maven:org.springframework:spring-webmvc@4.3.22.RELEASE is affected by the critical remote code execution flaw CVE-2022-22965.</p>
+<ul class="demo-fallback-metrics"><li><span>Evidence recall</span><strong>1.000</strong></li><li><span>Fact coverage</span><strong>0.667</strong></li><li><span>Citation precision</span><strong>1.000</strong></li><li><span>Citation recall</span><strong>1.000</strong></li><li><span>Correctness</span><strong>fail</strong></li></ul>
+<p class="demo-fallback-note">Recorded live trace from gemini · gemini-3.1-flash-lite on 2026-12-28; embeddings from cached openai/text-embedding-3-small. Reproduce locally: make demo. <a class="text-link" href="assets/demo-traces.json">Open the full trace JSON</a> for every step, or enable JavaScript to step through it.</p>
+<!-- demo-fallback:end -->
+          </div>
+        </noscript>
+      </div>
+      <div class="eval-foot demo-foot">
+        <p>Traces come from the same evaluation harness that produces the benchmark reports. Live traces use recorded model synthesis over cached embeddings; fixture traces replay the committed recordings. Reproduce the walkthrough locally with <code>make demo</code>.</p>
+        <div class="eval-links">
+          <a class="text-link" href="assets/demo-traces.json" target="_blank" rel="noopener noreferrer">Trace data <svg class="icon" aria-hidden="true" focusable="false"><use href="#i-arrow-up-right"></use></svg></a>
+          <a class="text-link" href="https://github.com/mu7ammad-3lii/GraphEval-MCP/blob/main/evals/results/live/README.md" target="_blank" rel="noopener noreferrer">Live run notes <svg class="icon" aria-hidden="true" focusable="false"><use href="#i-arrow-up-right"></use></svg></a>
+        </div>
+      </div>
+    </div>
+  </section>
+
   <section class="section" id="benchmarks" aria-labelledby="benchmarks-title">
     <div class="container">
       <div class="section-heading section-heading--split">
         <div>
-          <p class="kicker">03 / Evaluation</p>
+          <p class="kicker">04 / Evaluation</p>
           <h2 id="benchmarks-title">Proof, not a prompt deck.</h2>
         </div>
-        <p>Two deterministic suites, committed replay fixtures, and vector-only as the baseline.</p>
+        <p>Three deterministic suites, committed replay fixtures, and live synthesis over cached embeddings from three free-tier models.</p>
       </div>
       <div class="delta-grid">
         <div class="delta-card">
@@ -592,13 +639,83 @@
           </div>
           <p class="eval-note">Vector-only posts higher citation precision because it cites far fewer items; its citation recall is only 0.379 and evidence recall 0.469.</p>
         </article>
+        <article class="eval-card eval-card--wide">
+          <div class="eval-card-head">
+            <div>
+              <h3>Supply-chain</h3>
+              <p class="eval-sub">16 documents (5 pinned dependency graphs, 9 OSV advisories, 2 CISA KEV snapshots)<br>24 retrieval / refusal cases per mode + 2 governance cases</p>
+            </div>
+            <span class="eval-badge">HYBRID vs VECTOR</span>
+          </div>
+          <div class="table-wrap">
+            <table class="eval-table">
+              <caption class="sr-only">Supply-chain metrics: Hybrid GraphRAG compared with vector-only retrieval</caption>
+              <thead>
+                <tr><th scope="col">Metric</th><th scope="col" class="hybrid">Hybrid</th><th scope="col">Vector-only</th></tr>
+              </thead>
+              <tbody>
+                <tr><td>Evidence recall</td><td class="hybrid">1.000</td><td class="vector">0.434</td></tr>
+                <tr><td>Evidence precision</td><td class="hybrid">0.685</td><td class="vector">0.221</td></tr>
+                <tr><td>Path recall</td><td class="hybrid">1.000</td><td class="vector">0.000</td></tr>
+                <tr><td>Citation precision</td><td class="hybrid">0.989</td><td class="vector">0.807</td></tr>
+                <tr><td>Citation recall</td><td class="hybrid">0.921</td><td class="vector">0.434</td></tr>
+                <tr><td>Required-fact coverage</td><td class="hybrid">1.000</td><td class="vector">0.833</td></tr>
+                <tr><td>Refusal accuracy / false refusals</td><td class="hybrid">1.000 / 0.000</td><td class="vector">1.000 / 0.105</td></tr>
+                <tr><td>Stale answers / forbidden-fact hits</td><td class="hybrid">0 / 0</td><td class="vector">0 / 0</td></tr>
+                <tr><td>Unsupported citations</td><td class="hybrid">0</td><td class="vector">0</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <p class="eval-note">Hybrid caps every expected path and version trap; vector-only misses all three transitive bridge paths, false-refuses on two answerable cases, and has a false-refusal rate of 0.105. See the <a class="text-link" href="https://github.com/mu7ammad-3lii/GraphEval-MCP/blob/main/docs/case-study-supply-chain.md" target="_blank" rel="noopener noreferrer">supply-chain case study</a>.</p>
+        </article>
       </div>
+      <article class="eval-card live-eval">
+        <div class="eval-card-head">
+          <div>
+            <h3>Live synthesis, cached embeddings</h3>
+            <p class="eval-sub">Free-tier hosted models · 2026-12-28 · same retrieval/refusal golden cases over cached embeddings<br><code>gemini/gemini-3.1-flash-lite</code> · <code>nvidia/nemotron-3-nano-omni-30b-a3b-reasoning</code> · <code>openai/gpt-oss-120b</code></p>
+          </div>
+          <span class="eval-badge">LIVE · NOT CI GATE</span>
+        </div>
+        <div class="table-wrap">
+          <table class="eval-table">
+            <caption class="sr-only">Live benchmark results: hosted-model synthesis over cached embeddings</caption>
+            <thead>
+              <tr><th scope="col">Model · suite</th><th scope="col">Mode</th><th scope="col">Correct</th><th scope="col">Fact cov</th><th scope="col">Cit. P / R</th><th scope="col">p50 ms</th></tr>
+            </thead>
+            <tbody>
+                <tr><td><code>gemini / gemini-3.1-flash-lite</code><span class="live-suite">Acme Cloud</span></td><td class="hybrid">Hybrid</td><td>27/28 · 0.964</td><td>0.979</td><td>0.896 / 0.972</td><td>6,672</td></tr>
+                <tr><td><code>gemini / gemini-3.1-flash-lite</code><span class="live-suite">Acme Cloud</span></td><td class="vector">Vector-only</td><td>27/28 · 0.964</td><td>0.979</td><td>1.000 / 0.428</td><td>7,298</td></tr>
+                <tr><td><code>nvidia / nvidia/nemotron-3-nano-omni-30b-a3b-reasoning</code><span class="live-suite">Acme Cloud</span></td><td class="hybrid">Hybrid</td><td>25/28 · 0.893</td><td>0.938</td><td>1.000 / 0.802</td><td>14,543</td></tr>
+                <tr><td><code>nvidia / nvidia/nemotron-3-nano-omni-30b-a3b-reasoning</code><span class="live-suite">Acme Cloud</span></td><td class="vector">Vector-only</td><td>26/28 · 0.929</td><td>0.958</td><td>0.979 / 0.366</td><td>10,652</td></tr>
+                <tr><td><code>groq / openai/gpt-oss-120b</code><span class="live-suite">Acme Cloud</span></td><td class="hybrid">Hybrid</td><td>24/28 · 0.857</td><td>0.917</td><td>0.979 / 0.847</td><td>692</td></tr>
+                <tr><td><code>groq / openai/gpt-oss-120b</code><span class="live-suite">Acme Cloud</span></td><td class="vector">Vector-only</td><td>24/28 · 0.857</td><td>0.917</td><td>0.979 / 0.382</td><td>683</td></tr>
+                <tr><td><code>gemini / gemini-3.1-flash-lite</code><span class="live-suite">Vault Challenge</span></td><td class="hybrid">Hybrid</td><td>10/13 · 0.769</td><td>0.909</td><td>0.886 / 0.799</td><td>6,672</td></tr>
+                <tr><td><code>gemini / gemini-3.1-flash-lite</code><span class="live-suite">Vault Challenge</span></td><td class="vector">Vector-only</td><td>7/13 · 0.538</td><td>0.545</td><td>0.242 / 0.127</td><td>7,688</td></tr>
+                <tr><td><code>nvidia / nvidia/nemotron-3-nano-omni-30b-a3b-reasoning</code><span class="live-suite">Vault Challenge</span></td><td class="hybrid">Hybrid</td><td>8/13 · 0.615</td><td>0.682</td><td>0.818 / 0.642</td><td>10,254</td></tr>
+                <tr><td><code>nvidia / nvidia/nemotron-3-nano-omni-30b-a3b-reasoning</code><span class="live-suite">Vault Challenge</span></td><td class="vector">Vector-only</td><td>5/13 · 0.385</td><td>0.273</td><td>0.273 / 0.081</td><td>13,646</td></tr>
+                <tr><td><code>groq / openai/gpt-oss-120b</code><span class="live-suite">Vault Challenge</span></td><td class="hybrid">Hybrid</td><td>8/13 · 0.615</td><td>0.742</td><td>0.826 / 0.702</td><td>2,757</td></tr>
+                <tr><td><code>groq / openai/gpt-oss-120b</code><span class="live-suite">Vault Challenge</span></td><td class="vector">Vector-only</td><td>6/13 · 0.462</td><td>0.394</td><td>0.318 / 0.127</td><td>2,673</td></tr>
+                <tr><td><code>gemini / gemini-3.1-flash-lite</code><span class="live-suite">Supply-chain</span></td><td class="hybrid">Hybrid</td><td>21/24 · 0.875</td><td>0.895</td><td>1.000 / 0.842</td><td>1,937</td></tr>
+                <tr><td><code>gemini / gemini-3.1-flash-lite</code><span class="live-suite">Supply-chain</span></td><td class="vector">Vector-only</td><td>18/24 · 0.750</td><td>0.763</td><td>0.860 / 0.434</td><td>6,662</td></tr>
+                <tr><td><code>nvidia / nvidia/nemotron-3-nano-omni-30b-a3b-reasoning</code><span class="live-suite">Supply-chain</span></td><td class="hybrid">Hybrid</td><td>19/24 · 0.792</td><td>0.816</td><td>1.000 / 0.632</td><td>11,534</td></tr>
+                <tr><td><code>nvidia / nvidia/nemotron-3-nano-omni-30b-a3b-reasoning</code><span class="live-suite">Supply-chain</span></td><td class="vector">Vector-only</td><td>16/24 · 0.667</td><td>0.579</td><td>0.754 / 0.404</td><td>13,186</td></tr>
+                <tr><td><code>groq / openai/gpt-oss-120b</code><span class="live-suite">Supply-chain</span></td><td class="hybrid">Hybrid</td><td>18/24 · 0.750</td><td>0.746</td><td>0.989 / 0.614</td><td>2,661</td></tr>
+                <tr><td><code>groq / openai/gpt-oss-120b</code><span class="live-suite">Supply-chain</span></td><td class="vector">Vector-only</td><td>15/24 · 0.625</td><td>0.579</td><td>0.816 / 0.417</td><td>2,700</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="eval-note">Each model answered each query live on 2026-12-28; embeddings came from the committed <code>openai/text-embedding-3-small</code> cache, so no embedding API calls were made. All 9 reports are complete. Across every model and mode, refusal accuracy is 1.000 and unsupported citations are 0. The deterministic verifier checks citations and hard facts, not natural-language entailment, so all three models still omit the intermediate <code>cloudfoundry-identity-model@4.30.0</code> fact on the flagship supply-chain bridge case in hybrid mode. Full confidence intervals and worst failures are in the README.</p>
+      </article>
       <div class="eval-foot">
-        <p>Deterministic replay with cached embeddings and recorded synthesis from <code>upstage/solar-mini-4-5:free</code>. These gates prove deterministic pipeline behavior; they are not a hosted-model uptime claim. Latency and token counts live in the committed reports.</p>
+        <p>Deterministic replay uses cached embeddings and committed synthesis recordings from <code>upstage/solar-mini-4-5:free</code> (Acme Cloud and Vault Challenge) and <code>nvidia/nemotron-3.5-super-vl:free</code> (supply-chain). These gates prove deterministic pipeline behavior; they are not a hosted-model uptime claim. Latency and token counts live in the committed reports. Live results above are not a CI gate.</p>
         <div class="eval-links">
           <a class="text-link" href="https://github.com/mu7ammad-3lii/GraphEval-MCP/blob/main/docs/evaluation.md" target="_blank" rel="noopener noreferrer">Methodology <svg class="icon" aria-hidden="true" focusable="false"><use href="#i-arrow-up-right"></use></svg></a>
+          <a class="text-link" href="https://github.com/mu7ammad-3lii/GraphEval-MCP/blob/main/docs/case-study-supply-chain.md" target="_blank" rel="noopener noreferrer">Supply-chain case study <svg class="icon" aria-hidden="true" focusable="false"><use href="#i-arrow-up-right"></use></svg></a>
           <a class="text-link" href="https://github.com/mu7ammad-3lii/GraphEval-MCP/blob/main/evals/results/vault_ci.json" target="_blank" rel="noopener noreferrer">Vault report <svg class="icon" aria-hidden="true" focusable="false"><use href="#i-arrow-up-right"></use></svg></a>
           <a class="text-link" href="https://github.com/mu7ammad-3lii/GraphEval-MCP/blob/main/evals/results/ci.json" target="_blank" rel="noopener noreferrer">Acme report <svg class="icon" aria-hidden="true" focusable="false"><use href="#i-arrow-up-right"></use></svg></a>
+          <a class="text-link" href="https://github.com/mu7ammad-3lii/GraphEval-MCP/blob/main/evals/results/supply_chain_ci.json" target="_blank" rel="noopener noreferrer">Supply-chain report <svg class="icon" aria-hidden="true" focusable="false"><use href="#i-arrow-up-right"></use></svg></a>
+          <a class="text-link" href="https://github.com/mu7ammad-3lii/GraphEval-MCP/blob/main/evals/results/live/README.md" target="_blank" rel="noopener noreferrer">Live reports <svg class="icon" aria-hidden="true" focusable="false"><use href="#i-arrow-up-right"></use></svg></a>
         </div>
       </div>
     </div>
@@ -608,7 +725,7 @@
     <div class="container">
       <div class="section-heading section-heading--split">
         <div>
-          <p class="kicker">04 / Run it</p>
+          <p class="kicker">05 / Run it</p>
           <h2 id="quickstart-title">Local stack. Offline gates.</h2>
         </div>
         <p>Bring up Postgres, Neo4j, and Redis with Docker Compose, then run the deterministic suites without an LLM key.</p>
@@ -626,9 +743,11 @@ make migrate
 uv run python -m scripts.apply_neo4j_schema
 make train-decision
 
-make test-ci          <span class="code-comment"># lint, types, unit tests</span>
-make eval             <span class="code-comment"># deterministic Acme gate</span>
-make eval-challenge   <span class="code-comment"># deterministic Vault gate</span></code></pre>
+make test-ci             <span class="code-comment"># lint, types, unit tests</span>
+make eval                <span class="code-comment"># deterministic Acme gate</span>
+make eval-challenge      <span class="code-comment"># deterministic Vault gate</span>
+make eval-supply-chain   <span class="code-comment"># deterministic supply-chain gate</span>
+make demo                <span class="code-comment"># offline trace walkthrough</span></code></pre>
           </div>
         </div>
         <div class="quick-cards">
@@ -750,7 +869,12 @@ make eval-challenge   <span class="code-comment"># deterministic Vault gate</spa
       <span class="cmd-item-text"><span class="cmd-item-label">Capabilities</span><span class="cmd-item-hint">Retrieval, verification, governance, evaluation</span></span>
       <span class="cmd-item-group">Section</span>
     </div>
-    <div class="cmd-item" id="cmd-item-4" role="option" aria-selected="false" data-keywords="benchmarks evaluation results metrics vault acme vector" data-href="#benchmarks">
+    <div class="cmd-item" id="cmd-item-demo" role="option" aria-selected="false" data-keywords="demo trace walkthrough supply chain cve replay evidence citations graph path" data-href="#demo">
+      <span class="cmd-item-icon"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-command"></use></svg></span>
+      <span class="cmd-item-text"><span class="cmd-item-label">Replay demo</span><span class="cmd-item-hint">Step-by-step trace walkthrough</span></span>
+      <span class="cmd-item-group">Section</span>
+    </div>
+    <div class="cmd-item" id="cmd-item-4" role="option" aria-selected="false" data-keywords="benchmarks evaluation results metrics vault acme supply chain vector" data-href="#benchmarks">
       <span class="cmd-item-icon"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-database"></use></svg></span>
       <span class="cmd-item-text"><span class="cmd-item-label">Benchmarks</span><span class="cmd-item-hint">Hybrid GraphRAG vs vector-only</span></span>
       <span class="cmd-item-group">Section</span>
@@ -818,5 +942,6 @@ make eval-challenge   <span class="code-comment"># deterministic Vault gate</spa
 </dialog>
 <div id="toast" class="toast" role="status" aria-live="polite" aria-atomic="true"></div>
 <script src="assets/app.js" defer></script>
+<script src="assets/demo.js" defer></script>
 </body>
 </html>

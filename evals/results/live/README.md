@@ -23,6 +23,22 @@ What the numbers mean:
 - **Run one job at a time.** Every invocation resets and re-ingests its suite in
   the shared Postgres/Neo4j stack.
 
+## Finalized runs (2026-12-28)
+
+Nine complete reports cover three suites (`acme`, `vault`, `supply_chain`) x
+three free-tier models:
+
+- `gemini/gemini-3.1-flash-lite` (preset `gemini`)
+- `nvidia/nemotron-3-nano-omni-30b-a3b-reasoning` (preset `nvidia`)
+- `openai/gpt-oss-120b` (preset `groq`)
+
+All runs used both retrieval modes at temperature `0.0`. Each report records
+the provider, model, prompt hash, embedding source (`cache:`), cache counters,
+and timestamps in `metadata`; finalized files have `status: "complete"` and
+`remaining_calls: 0`. Generate the README/site tables with
+`uv run python -m scripts.summarize_live` (or `make live-summary`); it skips
+partial reports and reports them on stderr.
+
 Do not hand-edit these files. Regenerating or replacing a report with another
 model requires a new run and a new file name (`<suite>__<provider>__<model-slug>.json`).
 Keep the caches and intermediate files out of git.

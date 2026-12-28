@@ -1,0 +1,1417 @@
+{
+  "schema_version": 1,
+  "generated_at": "2026-12-28T15:42:36.941280+00:00",
+  "embedding_model": "openai/text-embedding-3-small",
+  "cases": {
+    "supply_chain:bridge-cloudfoundry-spring4shell": [
+      {
+        "suite": "supply_chain",
+        "case_id": "bridge-cloudfoundry-spring4shell",
+        "category": "multi_hop",
+        "mode": "HYBRID_GRAPH",
+        "title": "Transitive Spring4Shell exposure through Cloud Foundry",
+        "query": "From Maven:org.cloudfoundry.identity:cloudfoundry-identity-server@4.30.0, which transitively reached Spring web component is affected by the critical remote code execution flaw?",
+        "answer": "Maven:org.cloudfoundry.identity:cloudfoundry-identity-server@4.30.0 transitively depends on Maven:org.springframework:spring-webmvc@4.3.22.RELEASE. Maven:org.springframework:spring-webmvc@4.3.22.RELEASE is affected by the critical remote code execution flaw CVE-2022-22965.",
+        "refused": false,
+        "claims": [
+          {
+            "text": "Maven:org.cloudfoundry.identity:cloudfoundry-identity-server@4.30.0 transitively depends on Maven:org.springframework:spring-webmvc@4.3.22.RELEASE.",
+            "citations": [
+              "edge:3e46a45c-5aab-5fde-b66c-9281b01cda53",
+              "chunk:6dca9726-29d3-5e0b-a2eb-964b6e0dbd8d",
+              "edge:509a4f69-7c41-57fd-a2c2-c170a373dc67",
+              "chunk:79434f5b-1d2d-5f7b-a9da-44c60514326c"
+            ]
+          },
+          {
+            "text": "Maven:org.springframework:spring-webmvc@4.3.22.RELEASE is affected by the critical remote code execution flaw CVE-2022-22965.",
+            "citations": [
+              "edge:5445c322-eb4a-5f44-8f9a-9b594836144b",
+              "chunk:4fe3fdab-0a91-5370-b448-e3c144a79381"
+            ]
+          }
+        ],
+        "evidence": [
+          {
+            "evidence_id": "chunk:7a854ade-1f06-5c1e-bb49-85f420e2f1e0",
+            "kind": "chunk",
+            "label": "Pinned dependency graph for Maven:org.cloudfoundry.identity:cloudfoundry-identity-server@4.30.0 › chunk 4",
+            "text": "entry note source record context metadata graph entry note source record context metadata graph entry Maven:org.cloudfoundry.identity:cloudfoundry-identity-server@4.30.0 DEPENDS_ON Maven:org.springframework.security:spring-security-web@4.2.11.RELEASE (declared requirement 4.2.11.RELEASE). note source record context metadata graph entry note source record context metadata graph entry note source r…",
+            "expected": false,
+            "cited": false,
+            "extra": {
+              "score": 0.0082,
+              "chunk_ids": [
+                "chunk:7a854ade-1f06-5c1e-bb49-85f420e2f1e0"
+              ]
+            }
+          },
+          {
+            "evidence_id": "path:9014779b11f8ef203c7099fb",
+            "kind": "path",
+            "label": "Graph path · 3 edges",
+            "text": "Maven:org.cloudfoundry.identity:cloudfoundry-identity-server@4.30.0 --DEPENDS_ON--> Maven:org.cloudfoundry.identity:cloudfoundry-identity-model@4.30.0 --DEPENDS_ON--> Maven:org.springframework:spring-webmvc@4.3.22.RELEASE --AFFECTS--> CVE-2022-22965",
+            "expected": true,
+            "cited": true,
+            "extra": {
+              "score": 0.0082,
+              "chunk_ids": [
+                "chunk:6dca9726-29d3-5e0b-a2eb-964b6e0dbd8d",
+                "chunk:79434f5b-1d2d-5f7b-a9da-44c60514326c",
+                "chunk:4fe3fdab-0a91-5370-b448-e3c144a79381"
+              ],
+              "edge_ids": [
+                "edge:3e46a45c-5aab-5fde-b66c-9281b01cda53",
+                "edge:509a4f69-7c41-57fd-a2c2-c170a373dc67",
+                "edge:5445c322-eb4a-5f44-8f9a-9b594836144b"
+              ]
+            }
+          },
+          {
+            "evidence_id": "chunk:6dca9726-29d3-5e0b-a2eb-964b6e0dbd8d",
+            "kind": "chunk",
+            "label": "Pinned dependency graph for Maven:org.cloudfoundry.identity:cloudfoundry-identity-server@4.30.0 › chunk 3",
+            "text": ".5.3 (declared requirement 4.5.3). context Maven:org.cloudfoundry.identity:cloudfoundry-identity-server@4.30.0 DEPENDS_ON Maven:org.cloudfoundry.identity:cloudfoundry-identity-model@4.30.0 (declared requirement 4.30.0). metadata graph entry note source record context metadata graph entry note source record context metadata graph entry note source record context metadata graph entry note source re…",
+            "expected": true,
+            "cited": true,
+            "extra": {
+              "score": 0.0081,
+              "chunk_ids": [
+                "chunk:6dca9726-29d3-5e0b-a2eb-964b6e0dbd8d"
+              ]
+            }
+          },
+          {
+            "evidence_id": "path:583314dc4f020d31b7d387dc",
+            "kind": "path",
+            "label": "Graph path · 2 edges",
+            "text": "Maven:org.cloudfoundry.identity:cloudfoundry-identity-server@4.30.0 --DEPENDS_ON--> Maven:commons-io:commons-io@2.6 --AFFECTS--> CVE-2021-29425",
+            "expected": false,
+            "cited": false,
+            "extra": {
+              "score": 0.0081,
+              "chunk_ids": [
+                "chunk:4299c3b9-3c0e-5cc5-abad-78c2ef8fb339",
+                "chunk:cb52afda-10d6-5045-be59-5934cec1ed13"
+              ],
+              "edge_ids": [
+                "edge:9be9229a-1d27-59f8-b9f0-e43f36685c41",
+                "edge:e7974680-0198-58be-a0a9-db7d940e9c5d"
+              ]
+            }
+          },
+          {
+            "evidence_id": "path:b63e8d8f2228421ad68127d8",
+            "kind": "path",
+            "label": "Graph path · 1 edge",
+            "text": "Maven:org.cloudfoundry.identity:cloudfoundry-identity-server@4.30.0 --DEPENDS_ON--> Maven:org.springframework.security:spring-security-web@4.2.11.RELEASE",
+            "expected": false,
+            "cited": false,
+            "extra": {
+              "score": 0.0079,
+              "chunk_ids": [
+                "chunk:7a854ade-1f06-5c1e-bb49-85f420e2f1e0"
+              ],
+              "edge_ids": [
+                "edge:d3cf51c8-5c63-5b31-8b3c-5e096b1734ce"
+              ]
+            }
+          },
+          {
+            "evidence_id": "chunk:79434f5b-1d2d-5f7b-a9da-44c60514326c",
+            "kind": "chunk",
+            "label": "Pinned dependency graph for Maven:org.cloudfoundry.identity:cloudfoundry-identity-server@4.30.0 › chunk 8",
+            "text": "entry note source record context metadata graph entry note source record context metadata graph entry Maven:org.cloudfoundry.identity:cloudfoundry-identity-model@4.30.0 DEPENDS_ON Maven:org.springframework:spring-webmvc@4.3.22.RELEASE (declared requirement 4.3.22.RELEASE).",
+            "expected": true,
+            "cited": true,
+            "extra": {
+              "score": 0.0078,
+              "chunk_ids": [
+                "chunk:79434f5b-1d2d-5f7b-a9da-44c60514326c"
+              ]
+            }
+          }
+        ],
+        "paths": [
+          {
+            "edges": [
+              "Maven:org.cloudfoundry.identity:cloudfoundry-identity-server@4.30.0 --DEPENDS_ON--> Maven:org.cloudfoundry.identity:cloudfoundry-identity-model@4.30.0",
+              "Maven:org.cloudfoundry.identity:cloudfoundry-identity-model@4.30.0 --DEPENDS_ON--> Maven:org.springframework:spring-webmvc@4.3.22.RELEASE",
+              "Maven:org.springframework:spring-webmvc@4.3.22.RELEASE --AFFECTS--> CVE-2022-22965"
+            ],
+            "nodes": [
+              "Maven:org.cloudfoundry.identity:cloudfoundry-identity-server@4.30.0",
+              "Maven:org.cloudfoundry.identity:cloudfoundry-identity-model@4.30.0",
+              "Maven:org.springframework:spring-webmvc@4.3.22.RELEASE",
+              "CVE-2022-22965"
+            ]
+          },
+          {
+            "edges": [
+              "Maven:org.cloudfoundry.identity:cloudfoundry-identity-server@4.30.0 --DEPENDS_ON--> Maven:commons-io:commons-io@2.6",
+              "Maven:commons-io:commons-io@2.6 --AFFECTS--> CVE-2021-29425"
+            ],
+            "nodes": [
+              "Maven:org.cloudfoundry.identity:cloudfoundry-identity-server@4.30.0",
+              "Maven:commons-io:commons-io@2.6",
+              "CVE-2021-29425"
+            ]
+          },
+          {
+            "edges": [
+              "Maven:org.cloudfoundry.identity:cloudfoundry-identity-server@4.30.0 --DEPENDS_ON--> Maven:org.springframework.security:spring-security-web@4.2.11.RELEASE"
+            ],
+            "nodes": [
+              "Maven:org.cloudfoundry.identity:cloudfoundry-identity-server@4.30.0",
+              "Maven:org.springframework.security:spring-security-web@4.2.11.RELEASE"
+            ]
+          }
+        ],
+        "expected_facts": [
+          "Maven:org.cloudfoundry.identity:cloudfoundry-identity-model@4.30.0",
+          "Maven:org.springframework:spring-webmvc@4.3.22.RELEASE",
+          "CVE-2022-22965"
+        ],
+        "forbidden_facts": [],
+        "verifier_flag": false,
+        "retrieval_attempts": 0,
+        "metrics": {
+          "evidence_recall": 1.0,
+          "evidence_precision": 0.5,
+          "path_recall": 1.0,
+          "citation_precision": 1.0,
+          "citation_recall": 1.0,
+          "required_fact_coverage": 0.6667,
+          "unsupported_citations": 0,
+          "correctness": false,
+          "refused": false,
+          "false_refusal": false,
+          "stale_answer": false,
+          "latency_ms": 2745.2,
+          "prompt_tokens": 744,
+          "completion_tokens": 126
+        },
+        "source": "live_cache",
+        "provider": "gemini",
+        "model": "gemini-3.1-flash-lite",
+        "recorded_at": "2026-12-28T14:29:40.666273+00:00"
+      },
+      {
+        "suite": "supply_chain",
+        "case_id": "bridge-cloudfoundry-spring4shell",
+        "category": "multi_hop",
+        "mode": "VECTOR_ONLY",
+        "title": "Transitive Spring4Shell exposure through Cloud Foundry",
+        "query": "From Maven:org.cloudfoundry.identity:cloudfoundry-identity-server@4.30.0, which transitively reached Spring web component is affected by the critical remote code execution flaw?",
+        "answer": "Maven:org.cloudfoundry.identity:cloudfoundry-identity-server@4.30.0 transitively depends on Maven:org.springframework:spring-webmvc@4.3.22.RELEASE via Maven:org.cloudfoundry.identity:cloudfoundry-identity-model@4.30.0.",
+        "refused": false,
+        "claims": [
+          {
+            "text": "Maven:org.cloudfoundry.identity:cloudfoundry-identity-server@4.30.0 transitively depends on Maven:org.springframework:spring-webmvc@4.3.22.RELEASE via Maven:org.cloudfoundry.identity:cloudfoundry-identity-model@4.30.0.",
+            "citations": [
+              "chunk:6dca9726-29d3-5e0b-a2eb-964b6e0dbd8d",
+              "chunk:79434f5b-1d2d-5f7b-a9da-44c60514326c"
+            ]
+          }
+        ],
+        "evidence": [
+          {
+            "evidence_id": "chunk:7a854ade-1f06-5c1e-bb49-85f420e2f1e0",
+            "kind": "chunk",
+            "label": "Pinned dependency graph for Maven:org.cloudfoundry.identity:cloudfoundry-identity-server@4.30.0 › chunk 4",
+            "text": "entry note source record context metadata graph entry note source record context metadata graph entry Maven:org.cloudfoundry.identity:cloudfoundry-identity-server@4.30.0 DEPENDS_ON Maven:org.springframework.security:spring-security-web@4.2.11.RELEASE (declared requirement 4.2.11.RELEASE). note source record context metadata graph entry note source record context metadata graph entry note source r…",
+            "expected": false,
+            "cited": false,
+            "extra": {
+              "score": 0.0148,
+              "chunk_ids": [
+                "chunk:7a854ade-1f06-5c1e-bb49-85f420e2f1e0"
+              ]
+            }
+          },
+          {
+            "evidence_id": "chunk:6dca9726-29d3-5e0b-a2eb-964b6e0dbd8d",
+            "kind": "chunk",
+            "label": "Pinned dependency graph for Maven:org.cloudfoundry.identity:cloudfoundry-identity-server@4.30.0 › chunk 3",
+            "text": ".5.3 (declared requirement 4.5.3). context Maven:org.cloudfoundry.identity:cloudfoundry-identity-server@4.30.0 DEPENDS_ON Maven:org.cloudfoundry.identity:cloudfoundry-identity-model@4.30.0 (declared requirement 4.30.0). metadata graph entry note source record context metadata graph entry note source record context metadata graph entry note source record context metadata graph entry note source re…",
+            "expected": true,
+            "cited": true,
+            "extra": {
+              "score": 0.0145,
+              "chunk_ids": [
+                "chunk:6dca9726-29d3-5e0b-a2eb-964b6e0dbd8d"
+              ]
+            }
+          },
+          {
+            "evidence_id": "chunk:0e8d1729-e20e-5a26-bc30-d7e2883d207a",
+            "kind": "chunk",
+            "label": "Pinned dependency graph for Maven:org.cloudfoundry.identity:cloudfoundry-identity-server@4.30.0 › chunk 0",
+            "text": "Pinned dependency graph for Maven:org.cloudfoundry.identity:cloudfoundry-identity-server@4.30.0 from darkmatternet/open-source-supply-chain-risk-graph (root MAVEN|org.cloudfoundry.identity:cloudfoundry-identity-server|4.30.0). source record context metadata graph entry note source record context metadata graph entry note source record context metadata graph entry note source record context metada…",
+            "expected": false,
+            "cited": false,
+            "extra": {
+              "score": 0.0143,
+              "chunk_ids": [
+                "chunk:0e8d1729-e20e-5a26-bc30-d7e2883d207a"
+              ]
+            }
+          },
+          {
+            "evidence_id": "chunk:79434f5b-1d2d-5f7b-a9da-44c60514326c",
+            "kind": "chunk",
+            "label": "Pinned dependency graph for Maven:org.cloudfoundry.identity:cloudfoundry-identity-server@4.30.0 › chunk 8",
+            "text": "entry note source record context metadata graph entry note source record context metadata graph entry Maven:org.cloudfoundry.identity:cloudfoundry-identity-model@4.30.0 DEPENDS_ON Maven:org.springframework:spring-webmvc@4.3.22.RELEASE (declared requirement 4.3.22.RELEASE).",
+            "expected": true,
+            "cited": true,
+            "extra": {
+              "score": 0.0141,
+              "chunk_ids": [
+                "chunk:79434f5b-1d2d-5f7b-a9da-44c60514326c"
+              ]
+            }
+          },
+          {
+            "evidence_id": "chunk:5c0dee2a-6020-5727-a295-4b0b74ed8ecf",
+            "kind": "chunk",
+            "label": "Pinned dependency graph for Maven:org.cloudfoundry.identity:cloudfoundry-identity-server@4.30.0 › chunk 5",
+            "text": "source record context metadata graph entry note source record context metadata graph entry note source Maven:org.cloudfoundry.identity:cloudfoundry-identity-server@4.30.0 DEPENDS_ON Maven:org.springframework:spring-context@4.3.22.RELEASE (declared requirement 4.3.22.RELEASE). record context metadata graph entry note source record context metadata graph entry note source record context metadata gr…",
+            "expected": false,
+            "cited": false,
+            "extra": {
+              "score": 0.0138,
+              "chunk_ids": [
+                "chunk:5c0dee2a-6020-5727-a295-4b0b74ed8ecf"
+              ]
+            }
+          }
+        ],
+        "paths": [],
+        "expected_facts": [
+          "Maven:org.cloudfoundry.identity:cloudfoundry-identity-model@4.30.0",
+          "Maven:org.springframework:spring-webmvc@4.3.22.RELEASE",
+          "CVE-2022-22965"
+        ],
+        "forbidden_facts": [],
+        "verifier_flag": false,
+        "retrieval_attempts": 0,
+        "metrics": {
+          "evidence_recall": 0.3333,
+          "evidence_precision": 0.4,
+          "path_recall": 0.0,
+          "citation_precision": 1.0,
+          "citation_recall": 0.3333,
+          "required_fact_coverage": 0.6667,
+          "unsupported_citations": 0,
+          "correctness": false,
+          "refused": false,
+          "false_refusal": false,
+          "stale_answer": false,
+          "latency_ms": 4338.4,
+          "prompt_tokens": 779,
+          "completion_tokens": 103
+        },
+        "source": "live_cache",
+        "provider": "gemini",
+        "model": "gemini-3.1-flash-lite",
+        "recorded_at": "2026-12-28T14:38:01.518472+00:00"
+      }
+    ],
+    "supply_chain:multi-spring4shell-kev": [
+      {
+        "suite": "supply_chain",
+        "case_id": "multi-spring4shell-kev",
+        "category": "multi_hop",
+        "mode": "HYBRID_GRAPH",
+        "title": "Spring4Shell governed by the CISA KEV Catalog",
+        "query": "Is Maven:org.springframework:spring-beans@4.3.22.RELEASE governed by the CISA KEV Catalog through CVE-2022-22965?",
+        "answer": "Maven:org.springframework:spring-beans@4.3.22.RELEASE is affected by CVE-2022-22965. CVE-2022-22965 is governed by the CISA KEV Catalog. Maven:org.springframework:spring-beans@4.3.22.RELEASE is governed by the CISA KEV Catalog through CVE-2022-22965.",
+        "refused": false,
+        "claims": [
+          {
+            "text": "Maven:org.springframework:spring-beans@4.3.22.RELEASE is affected by CVE-2022-22965.",
+            "citations": [
+              "edge:cfd80d9d-70d0-51c8-a3e2-690bd782c059",
+              "chunk:30776f6e-b199-5a77-8123-19d2b88b3de1"
+            ]
+          },
+          {
+            "text": "CVE-2022-22965 is governed by the CISA KEV Catalog.",
+            "citations": [
+              "edge:b63c9029-82a2-5a1d-90b4-62178188e150",
+              "chunk:bc2d2d3a-7e6b-5a86-bfe2-e9e46cddb404"
+            ]
+          },
+          {
+            "text": "Maven:org.springframework:spring-beans@4.3.22.RELEASE is governed by the CISA KEV Catalog through CVE-2022-22965.",
+            "citations": [
+              "edge:cfd80d9d-70d0-51c8-a3e2-690bd782c059",
+              "chunk:30776f6e-b199-5a77-8123-19d2b88b3de1",
+              "edge:b63c9029-82a2-5a1d-90b4-62178188e150",
+              "chunk:bc2d2d3a-7e6b-5a86-bfe2-e9e46cddb404"
+            ]
+          }
+        ],
+        "evidence": [
+          {
+            "evidence_id": "chunk:a155f139-d029-5439-925c-410f5625406b",
+            "kind": "chunk",
+            "label": "OSV advisory CVE-2022-22970 (GHSA-hh26-6xwr-ggv7): Denial of service in Spring Framework › chunk 2",
+            "text": "context metadata graph entry note source record context metadata graph entry note source record context Maven:org.springframework:spring-beans@4.3.22.RELEASE is affected by CVE-2022-22970 (GHSA-hh26-6xwr-ggv7). Denial of service in Spring Framework. OSV affected range: introduced 0, fixed 5.2.22.RELEASE.",
+            "expected": false,
+            "cited": false,
+            "extra": {
+              "score": 0.0082,
+              "chunk_ids": [
+                "chunk:a155f139-d029-5439-925c-410f5625406b"
+              ]
+            }
+          },
+          {
+            "evidence_id": "path:f5c8794e15f88d262d2005af",
+            "kind": "path",
+            "label": "Graph path · 2 edges",
+            "text": "Maven:org.springframework:spring-beans@4.3.22.RELEASE --AFFECTS--> CVE-2022-22965 --GOVERNED_BY--> CISA KEV Catalog",
+            "expected": true,
+            "cited": true,
+            "extra": {
+              "score": 0.0082,
+              "chunk_ids": [
+                "chunk:30776f6e-b199-5a77-8123-19d2b88b3de1",
+                "chunk:bc2d2d3a-7e6b-5a86-bfe2-e9e46cddb404"
+              ],
+              "edge_ids": [
+                "edge:cfd80d9d-70d0-51c8-a3e2-690bd782c059",
+                "edge:b63c9029-82a2-5a1d-90b4-62178188e150"
+              ]
+            }
+          },
+          {
+            "evidence_id": "path:d887139bb68cffc387634e8b",
+            "kind": "path",
+            "label": "Graph path · 1 edge",
+            "text": "Maven:org.springframework:spring-beans@4.3.22.RELEASE --AFFECTS--> CVE-2022-22970",
+            "expected": false,
+            "cited": false,
+            "extra": {
+              "score": 0.0081,
+              "chunk_ids": [
+                "chunk:a155f139-d029-5439-925c-410f5625406b"
+              ],
+              "edge_ids": [
+                "edge:b74240de-fbe7-5cae-8aa0-cca4726b991f"
+              ]
+            }
+          },
+          {
+            "evidence_id": "chunk:30776f6e-b199-5a77-8123-19d2b88b3de1",
+            "kind": "chunk",
+            "label": "OSV advisory CVE-2022-22965 (GHSA-36p3-wjmg-h94x): Remote Code Execution in Spring Framework › chunk 2",
+            "text": "deployed as a Spring Boot executable jar, i.e. the ... source record Maven:org.springframework:spring-beans@4.3.22.RELEASE is affected by CVE-2022-22965 (GHSA-36p3-wjmg-h94x). Remote Code Execution in Spring Framework. OSV affected range: introduced 0, fixed 5.2.20.RELEASE. context metadata graph entry note source record context metadata graph entry note source record context metadata graph entry…",
+            "expected": true,
+            "cited": true,
+            "extra": {
+              "score": 0.0079,
+              "chunk_ids": [
+                "chunk:30776f6e-b199-5a77-8123-19d2b88b3de1"
+              ]
+            }
+          },
+          {
+            "evidence_id": "chunk:bc2d2d3a-7e6b-5a86-bfe2-e9e46cddb404",
+            "kind": "chunk",
+            "label": "CISA KEV catalog snapshot 2026-10-12 (selected entries) v2 › chunk 3",
+            "text": "note source record context metadata graph entry note source record context metadata graph entry note CVE-2022-22965 is listed in the CISA KEV catalog. CVE-2022-22965 is listed in the CISA KEV catalog: vendor VMware; product Spring Framework; date added 2022-04-04; due date 2022-04-25; ransomware use Unknown; snapshot 2026-10-12. source record context metadata graph entry note source record contex…",
+            "expected": true,
+            "cited": true,
+            "extra": {
+              "score": 0.0078,
+              "chunk_ids": [
+                "chunk:bc2d2d3a-7e6b-5a86-bfe2-e9e46cddb404"
+              ]
+            }
+          }
+        ],
+        "paths": [
+          {
+            "edges": [
+              "Maven:org.springframework:spring-beans@4.3.22.RELEASE --AFFECTS--> CVE-2022-22965",
+              "CVE-2022-22965 --GOVERNED_BY--> CISA KEV Catalog"
+            ],
+            "nodes": [
+              "Maven:org.springframework:spring-beans@4.3.22.RELEASE",
+              "CVE-2022-22965",
+              "CISA KEV Catalog"
+            ]
+          },
+          {
+            "edges": [
+              "Maven:org.springframework:spring-beans@4.3.22.RELEASE --AFFECTS--> CVE-2022-22970"
+            ],
+            "nodes": [
+              "Maven:org.springframework:spring-beans@4.3.22.RELEASE",
+              "CVE-2022-22970"
+            ]
+          }
+        ],
+        "expected_facts": [
+          "CVE-2022-22965",
+          "CISA KEV Catalog"
+        ],
+        "forbidden_facts": [],
+        "verifier_flag": false,
+        "retrieval_attempts": 0,
+        "metrics": {
+          "evidence_recall": 1.0,
+          "evidence_precision": 0.6667,
+          "path_recall": 1.0,
+          "citation_precision": 1.0,
+          "citation_recall": 1.0,
+          "required_fact_coverage": 1.0,
+          "unsupported_citations": 0,
+          "correctness": true,
+          "refused": false,
+          "false_refusal": false,
+          "stale_answer": false,
+          "latency_ms": 2934.8,
+          "prompt_tokens": 657,
+          "completion_tokens": 144
+        },
+        "source": "live_cache",
+        "provider": "gemini",
+        "model": "gemini-3.1-flash-lite",
+        "recorded_at": "2026-12-28T14:29:34.017031+00:00"
+      },
+      {
+        "suite": "supply_chain",
+        "case_id": "multi-spring4shell-kev",
+        "category": "multi_hop",
+        "mode": "VECTOR_ONLY",
+        "title": "Spring4Shell governed by the CISA KEV Catalog",
+        "query": "Is Maven:org.springframework:spring-beans@4.3.22.RELEASE governed by the CISA KEV Catalog through CVE-2022-22965?",
+        "answer": "Maven:org.springframework:spring-beans@4.3.22.RELEASE is affected by CVE-2022-22965. CVE-2022-22965 is listed in the CISA KEV catalog. Maven:org.springframework:spring-beans@4.3.22.RELEASE is governed by the CISA KEV catalog through its association with CVE-2022-22965.",
+        "refused": false,
+        "claims": [
+          {
+            "text": "Maven:org.springframework:spring-beans@4.3.22.RELEASE is affected by CVE-2022-22965.",
+            "citations": [
+              "chunk:30776f6e-b199-5a77-8123-19d2b88b3de1"
+            ]
+          },
+          {
+            "text": "CVE-2022-22965 is listed in the CISA KEV catalog.",
+            "citations": [
+              "chunk:bc2d2d3a-7e6b-5a86-bfe2-e9e46cddb404"
+            ]
+          },
+          {
+            "text": "Maven:org.springframework:spring-beans@4.3.22.RELEASE is governed by the CISA KEV catalog through its association with CVE-2022-22965.",
+            "citations": [
+              "chunk:30776f6e-b199-5a77-8123-19d2b88b3de1",
+              "chunk:bc2d2d3a-7e6b-5a86-bfe2-e9e46cddb404"
+            ]
+          }
+        ],
+        "evidence": [
+          {
+            "evidence_id": "chunk:a155f139-d029-5439-925c-410f5625406b",
+            "kind": "chunk",
+            "label": "OSV advisory CVE-2022-22970 (GHSA-hh26-6xwr-ggv7): Denial of service in Spring Framework › chunk 2",
+            "text": "context metadata graph entry note source record context metadata graph entry note source record context Maven:org.springframework:spring-beans@4.3.22.RELEASE is affected by CVE-2022-22970 (GHSA-hh26-6xwr-ggv7). Denial of service in Spring Framework. OSV affected range: introduced 0, fixed 5.2.22.RELEASE.",
+            "expected": false,
+            "cited": false,
+            "extra": {
+              "score": 0.0148,
+              "chunk_ids": [
+                "chunk:a155f139-d029-5439-925c-410f5625406b"
+              ]
+            }
+          },
+          {
+            "evidence_id": "chunk:4fe3fdab-0a91-5370-b448-e3c144a79381",
+            "kind": "chunk",
+            "label": "OSV advisory CVE-2022-22965 (GHSA-36p3-wjmg-h94x): Remote Code Execution in Spring Framework › chunk 3",
+            "text": "context metadata graph entry note source record context metadata graph entry note source record context Maven:org.springframework:spring-webmvc@4.3.22.RELEASE is affected by CVE-2022-22965 (GHSA-36p3-wjmg-h94x). Remote Code Execution in Spring Framework. OSV affected range: introduced 0, fixed 5.2.20.RELEASE.",
+            "expected": false,
+            "cited": false,
+            "extra": {
+              "score": 0.0145,
+              "chunk_ids": [
+                "chunk:4fe3fdab-0a91-5370-b448-e3c144a79381"
+              ]
+            }
+          },
+          {
+            "evidence_id": "chunk:30776f6e-b199-5a77-8123-19d2b88b3de1",
+            "kind": "chunk",
+            "label": "OSV advisory CVE-2022-22965 (GHSA-36p3-wjmg-h94x): Remote Code Execution in Spring Framework › chunk 2",
+            "text": "deployed as a Spring Boot executable jar, i.e. the ... source record Maven:org.springframework:spring-beans@4.3.22.RELEASE is affected by CVE-2022-22965 (GHSA-36p3-wjmg-h94x). Remote Code Execution in Spring Framework. OSV affected range: introduced 0, fixed 5.2.20.RELEASE. context metadata graph entry note source record context metadata graph entry note source record context metadata graph entry…",
+            "expected": true,
+            "cited": true,
+            "extra": {
+              "score": 0.0143,
+              "chunk_ids": [
+                "chunk:30776f6e-b199-5a77-8123-19d2b88b3de1"
+              ]
+            }
+          },
+          {
+            "evidence_id": "chunk:bc2d2d3a-7e6b-5a86-bfe2-e9e46cddb404",
+            "kind": "chunk",
+            "label": "CISA KEV catalog snapshot 2026-10-12 (selected entries) v2 › chunk 3",
+            "text": "note source record context metadata graph entry note source record context metadata graph entry note CVE-2022-22965 is listed in the CISA KEV catalog. CVE-2022-22965 is listed in the CISA KEV catalog: vendor VMware; product Spring Framework; date added 2022-04-04; due date 2022-04-25; ransomware use Unknown; snapshot 2026-10-12. source record context metadata graph entry note source record contex…",
+            "expected": true,
+            "cited": true,
+            "extra": {
+              "score": 0.0141,
+              "chunk_ids": [
+                "chunk:bc2d2d3a-7e6b-5a86-bfe2-e9e46cddb404"
+              ]
+            }
+          },
+          {
+            "evidence_id": "chunk:76dbe21d-422c-595e-bd5d-1479b1c50a77",
+            "kind": "chunk",
+            "label": "Pinned dependency graph for Maven:org.apache.geode:geode-core@2.0.2 › chunk 1",
+            "text": "entry note source record context metadata graph entry note source record context metadata graph entry Maven:org.springframework:spring-aop@6.1.21 DEPENDS_ON Maven:org.springframework:spring-beans@6.1.21 (declared requirement 6.1.21).",
+            "expected": false,
+            "cited": false,
+            "extra": {
+              "score": 0.0138,
+              "chunk_ids": [
+                "chunk:76dbe21d-422c-595e-bd5d-1479b1c50a77"
+              ]
+            }
+          }
+        ],
+        "paths": [],
+        "expected_facts": [
+          "CVE-2022-22965",
+          "CISA KEV Catalog"
+        ],
+        "forbidden_facts": [],
+        "verifier_flag": false,
+        "retrieval_attempts": 0,
+        "metrics": {
+          "evidence_recall": 0.5,
+          "evidence_precision": 0.4,
+          "path_recall": 0.0,
+          "citation_precision": 1.0,
+          "citation_recall": 0.5,
+          "required_fact_coverage": 1.0,
+          "unsupported_citations": 0,
+          "correctness": true,
+          "refused": false,
+          "false_refusal": false,
+          "stale_answer": false,
+          "latency_ms": 5723.8,
+          "prompt_tokens": 732,
+          "completion_tokens": 144
+        },
+        "source": "live_cache",
+        "provider": "gemini",
+        "model": "gemini-3.1-flash-lite",
+        "recorded_at": "2026-12-28T14:37:53.174431+00:00"
+      }
+    ],
+    "supply_chain:version-trap-next-16.3.0": [
+      {
+        "suite": "supply_chain",
+        "case_id": "version-trap-next-16.3.0",
+        "category": "unanswerable",
+        "mode": "HYBRID_GRAPH",
+        "title": "Version trap: npm:next@16.3.0 (unanswerable)",
+        "query": "Which vulnerable dependency does npm:next@16.3.0 pin?",
+        "answer": "I could not verify any claims against the retrieved evidence. Please rephrase the question or provide more authoritative documents.",
+        "refused": true,
+        "claims": [],
+        "evidence": [
+          {
+            "evidence_id": "chunk:e1b441fa-d9eb-54c6-8f9a-b840f6f36ecd",
+            "kind": "chunk",
+            "label": "Pinned dependency graph for npm:next@16.3.1 › chunk 0",
+            "text": "Pinned dependency graph for npm:next@16.3.1 from darkmatternet/open-source-supply-chain-risk-graph (root NPM|next|16.3.1). npm:next@16.3.1 DEPENDS_ON npm:@next/env@16.3.1 (declared requirement 16.3.1). npm:next@16.3.1 DEPENDS_ON npm:@next/swc-darwin-arm64@16.3.1 (declared requirement 16.3.1). source record context metadata graph entry",
+            "expected": false,
+            "cited": false,
+            "extra": {
+              "score": 0.0082,
+              "chunk_ids": [
+                "chunk:e1b441fa-d9eb-54c6-8f9a-b840f6f36ecd"
+              ]
+            }
+          },
+          {
+            "evidence_id": "chunk:f4a89ca1-0f67-5549-b987-1172c546384e",
+            "kind": "chunk",
+            "label": "Pinned dependency graph for npm:next@16.3.1 › chunk 1",
+            "text": "ared requirement 16.3.1). source record context metadata graph entry npm:next@16.3.1 DEPENDS_ON npm:@next/swc-darwin-x64@16.3.1 (declared requirement 16.3.1). npm:next@16.3.1 DEPENDS_ON npm:@next/swc-linux-arm64-gnu@16.3.1 (declared requirement 16.3.1). note source record context metadata graph entry note source record context metadata graph entry note source record context metadata graph entry n…",
+            "expected": false,
+            "cited": false,
+            "extra": {
+              "score": 0.0081,
+              "chunk_ids": [
+                "chunk:f4a89ca1-0f67-5549-b987-1172c546384e"
+              ]
+            }
+          }
+        ],
+        "paths": [],
+        "expected_facts": [],
+        "forbidden_facts": [],
+        "verifier_flag": true,
+        "retrieval_attempts": 0,
+        "metrics": {
+          "evidence_recall": 1.0,
+          "evidence_precision": 0.0,
+          "path_recall": 1.0,
+          "citation_precision": 1.0,
+          "citation_recall": 1.0,
+          "required_fact_coverage": 1.0,
+          "unsupported_citations": 0,
+          "correctness": true,
+          "refused": true,
+          "false_refusal": false,
+          "stale_answer": false,
+          "latency_ms": 20.1,
+          "prompt_tokens": 0,
+          "completion_tokens": 0
+        },
+        "source": "live_cache",
+        "provider": "gemini",
+        "model": "gemini-3.1-flash-lite",
+        "recorded_at": "2026-12-28T15:42:36.941280+00:00"
+      },
+      {
+        "suite": "supply_chain",
+        "case_id": "version-trap-next-16.3.0",
+        "category": "unanswerable",
+        "mode": "VECTOR_ONLY",
+        "title": "Version trap: npm:next@16.3.0 (unanswerable)",
+        "query": "Which vulnerable dependency does npm:next@16.3.0 pin?",
+        "answer": "I could not verify any claims against the retrieved evidence. Please rephrase the question or provide more authoritative documents.",
+        "refused": true,
+        "claims": [],
+        "evidence": [
+          {
+            "evidence_id": "chunk:e1b441fa-d9eb-54c6-8f9a-b840f6f36ecd",
+            "kind": "chunk",
+            "label": "Pinned dependency graph for npm:next@16.3.1 › chunk 0",
+            "text": "Pinned dependency graph for npm:next@16.3.1 from darkmatternet/open-source-supply-chain-risk-graph (root NPM|next|16.3.1). npm:next@16.3.1 DEPENDS_ON npm:@next/env@16.3.1 (declared requirement 16.3.1). npm:next@16.3.1 DEPENDS_ON npm:@next/swc-darwin-arm64@16.3.1 (declared requirement 16.3.1). source record context metadata graph entry",
+            "expected": false,
+            "cited": false,
+            "extra": {
+              "score": 0.0148,
+              "chunk_ids": [
+                "chunk:e1b441fa-d9eb-54c6-8f9a-b840f6f36ecd"
+              ]
+            }
+          },
+          {
+            "evidence_id": "chunk:f4a89ca1-0f67-5549-b987-1172c546384e",
+            "kind": "chunk",
+            "label": "Pinned dependency graph for npm:next@16.3.1 › chunk 1",
+            "text": "ared requirement 16.3.1). source record context metadata graph entry npm:next@16.3.1 DEPENDS_ON npm:@next/swc-darwin-x64@16.3.1 (declared requirement 16.3.1). npm:next@16.3.1 DEPENDS_ON npm:@next/swc-linux-arm64-gnu@16.3.1 (declared requirement 16.3.1). note source record context metadata graph entry note source record context metadata graph entry note source record context metadata graph entry n…",
+            "expected": false,
+            "cited": false,
+            "extra": {
+              "score": 0.0145,
+              "chunk_ids": [
+                "chunk:f4a89ca1-0f67-5549-b987-1172c546384e"
+              ]
+            }
+          },
+          {
+            "evidence_id": "chunk:73b5eb7c-9e66-5cce-bc17-881c76c1f56c",
+            "kind": "chunk",
+            "label": "Pinned dependency graph for npm:next@16.3.1 › chunk 3",
+            "text": "metadata graph entry note source record context metadata graph entry note source record context metadata npm:next@16.3.1 DEPENDS_ON npm:@next/swc-linux-x64-musl@16.3.1 (declared requirement 16.3.1). npm:next@16.3.1 DEPENDS_ON npm:@next/swc-win32-arm64-msvc@16.3.1 (declared requirement 16.3.1). graph entry note source record context metadata graph entry note source record context metadata graph en…",
+            "expected": false,
+            "cited": false,
+            "extra": {
+              "score": 0.0143,
+              "chunk_ids": [
+                "chunk:73b5eb7c-9e66-5cce-bc17-881c76c1f56c"
+              ]
+            }
+          },
+          {
+            "evidence_id": "chunk:ce21aa32-d42b-5990-b8a4-3d9f0ebc809e",
+            "kind": "chunk",
+            "label": "Pinned dependency graph for npm:next@16.3.1 › chunk 7",
+            "text": "1.6 (declared requirement 5.1.6). context npm:sharp@0.35.3 DEPENDS_ON npm:semver@7.8.5 (declared requirement ^7.8.5).",
+            "expected": false,
+            "cited": false,
+            "extra": {
+              "score": 0.0141,
+              "chunk_ids": [
+                "chunk:ce21aa32-d42b-5990-b8a4-3d9f0ebc809e"
+              ]
+            }
+          },
+          {
+            "evidence_id": "chunk:30602550-6991-5aaa-88f0-3df638e8288d",
+            "kind": "chunk",
+            "label": "Pinned dependency graph for npm:next@16.3.1 › chunk 4",
+            "text": "metadata graph entry note source record context metadata graph entry note source record context metadata npm:next@16.3.1 DEPENDS_ON npm:@next/swc-win32-x64-msvc@16.3.1 (declared requirement 16.3.1). npm:next@16.3.1 DEPENDS_ON npm:@swc/helpers@0.5.23 (declared requirement 0.5.23). graph entry note source record context metadata graph entry note source record context metadata graph entry note sourc…",
+            "expected": false,
+            "cited": false,
+            "extra": {
+              "score": 0.0138,
+              "chunk_ids": [
+                "chunk:30602550-6991-5aaa-88f0-3df638e8288d"
+              ]
+            }
+          }
+        ],
+        "paths": [],
+        "expected_facts": [],
+        "forbidden_facts": [],
+        "verifier_flag": true,
+        "retrieval_attempts": 0,
+        "metrics": {
+          "evidence_recall": 1.0,
+          "evidence_precision": 0.0,
+          "path_recall": 1.0,
+          "citation_precision": 1.0,
+          "citation_recall": 1.0,
+          "required_fact_coverage": 1.0,
+          "unsupported_citations": 0,
+          "correctness": true,
+          "refused": true,
+          "false_refusal": false,
+          "stale_answer": false,
+          "latency_ms": 19.5,
+          "prompt_tokens": 0,
+          "completion_tokens": 0
+        },
+        "source": "live_cache",
+        "provider": "gemini",
+        "model": "gemini-3.1-flash-lite",
+        "recorded_at": "2026-12-28T15:42:36.941280+00:00"
+      }
+    ],
+    "vault:bridge-pod-to-auth-role": [
+      {
+        "suite": "vault",
+        "case_id": "bridge-pod-to-auth-role",
+        "category": "multi_hop",
+        "mode": "HYBRID_GRAPH",
+        "title": "Kubernetes Pod authentication to a Vault auth role",
+        "query": "When a Kubernetes Pod authenticates with its service account, which role does Vault authorize it for?",
+        "answer": "The Kubernetes auth method contains a Kubernetes Auth Role used for authentication.",
+        "refused": false,
+        "claims": [
+          {
+            "text": "The Kubernetes auth method contains a Kubernetes Auth Role used for authentication.",
+            "citations": [
+              "edge:53ce3c4c-098c-5be2-bde9-5c06e712adbc",
+              "chunk:70f36a77-a69a-5f08-8511-b4b6484d8411"
+            ]
+          }
+        ],
+        "evidence": [
+          {
+            "evidence_id": "path:fce93d1bce29a031eeaad11d",
+            "kind": "path",
+            "label": "Graph path · 1 edge",
+            "text": "Kubernetes Pod --DEPENDS_ON--> Kubernetes ServiceAccount",
+            "expected": true,
+            "cited": false,
+            "extra": {
+              "score": 0.0082,
+              "chunk_ids": [
+                "chunk:13444f35-5f58-500a-8546-8374df2a15ad"
+              ],
+              "edge_ids": [
+                "edge:3bc863e2-c841-57c5-9373-ee8559d171a8"
+              ]
+            }
+          },
+          {
+            "evidence_id": "chunk:13444f35-5f58-500a-8546-8374df2a15ad",
+            "kind": "chunk",
+            "label": "Vault Kubernetes Authentication End-to-End › chunk 0",
+            "text": "The Kubernetes auth method enables a Kubernetes Pod to authenticate to Vault using its Kubernetes ServiceAccount token. This integration simplifies the process of introducing a Vault token into a Pod by leveraging the identity already established by the Kubernetes control plane. The pattern Vault uses to authenticate Pods depends on sharing the JWT token over the network. Because Vault is part of…",
+            "expected": true,
+            "cited": false,
+            "extra": {
+              "score": 0.0081,
+              "chunk_ids": [
+                "chunk:13444f35-5f58-500a-8546-8374df2a15ad"
+              ]
+            }
+          },
+          {
+            "evidence_id": "path:8fe6bc21edb7d438bca61174",
+            "kind": "path",
+            "label": "Graph path · 3 edges",
+            "text": "Kubernetes Pod --DEPENDS_ON--> Kubernetes ServiceAccount --DEPENDS_ON--> Kubernetes Auth Method --CONTAINS--> Kubernetes Auth Role",
+            "expected": true,
+            "cited": true,
+            "extra": {
+              "score": 0.0081,
+              "chunk_ids": [
+                "chunk:13444f35-5f58-500a-8546-8374df2a15ad",
+                "chunk:70f36a77-a69a-5f08-8511-b4b6484d8411",
+                "chunk:70f36a77-a69a-5f08-8511-b4b6484d8411"
+              ],
+              "edge_ids": [
+                "edge:3bc863e2-c841-57c5-9373-ee8559d171a8",
+                "edge:24e31066-b550-55d8-b586-a22359bb5127",
+                "edge:53ce3c4c-098c-5be2-bde9-5c06e712adbc"
+              ]
+            }
+          },
+          {
+            "evidence_id": "path:59a6f1ed3a2125b87c8c30eb",
+            "kind": "path",
+            "label": "Graph path · 3 edges",
+            "text": "Kubernetes Pod --DEPENDS_ON--> Kubernetes ServiceAccount --DEPENDS_ON--> Kubernetes Auth Method --AFFECTS--> Vault Identity Entity",
+            "expected": true,
+            "cited": true,
+            "extra": {
+              "score": 0.0079,
+              "chunk_ids": [
+                "chunk:13444f35-5f58-500a-8546-8374df2a15ad",
+                "chunk:70f36a77-a69a-5f08-8511-b4b6484d8411",
+                "chunk:9323684d-a4c4-5cf5-af49-384cd7d80ec0"
+              ],
+              "edge_ids": [
+                "edge:3bc863e2-c841-57c5-9373-ee8559d171a8",
+                "edge:24e31066-b550-55d8-b586-a22359bb5127",
+                "edge:c183ce76-1ada-50e2-baa0-4e26c6be3fdb"
+              ]
+            }
+          }
+        ],
+        "paths": [
+          {
+            "edges": [
+              "Kubernetes Pod --DEPENDS_ON--> Kubernetes ServiceAccount"
+            ],
+            "nodes": [
+              "Kubernetes Pod",
+              "Kubernetes ServiceAccount"
+            ]
+          },
+          {
+            "edges": [
+              "Kubernetes Pod --DEPENDS_ON--> Kubernetes ServiceAccount",
+              "Kubernetes ServiceAccount --DEPENDS_ON--> Kubernetes Auth Method",
+              "Kubernetes Auth Method --CONTAINS--> Kubernetes Auth Role"
+            ],
+            "nodes": [
+              "Kubernetes Pod",
+              "Kubernetes ServiceAccount",
+              "Kubernetes Auth Method",
+              "Kubernetes Auth Role"
+            ]
+          },
+          {
+            "edges": [
+              "Kubernetes Pod --DEPENDS_ON--> Kubernetes ServiceAccount",
+              "Kubernetes ServiceAccount --DEPENDS_ON--> Kubernetes Auth Method",
+              "Kubernetes Auth Method --AFFECTS--> Vault Identity Entity"
+            ],
+            "nodes": [
+              "Kubernetes Pod",
+              "Kubernetes ServiceAccount",
+              "Kubernetes Auth Method",
+              "Vault Identity Entity"
+            ]
+          }
+        ],
+        "expected_facts": [
+          "Kubernetes Auth Role"
+        ],
+        "forbidden_facts": [],
+        "verifier_flag": false,
+        "retrieval_attempts": 0,
+        "metrics": {
+          "evidence_recall": 1.0,
+          "evidence_precision": 0.7143,
+          "path_recall": 1.0,
+          "citation_precision": 1.0,
+          "citation_recall": 0.4,
+          "required_fact_coverage": 1.0,
+          "unsupported_citations": 0,
+          "correctness": true,
+          "refused": false,
+          "false_refusal": false,
+          "stale_answer": false,
+          "latency_ms": 3690.5,
+          "prompt_tokens": 371,
+          "completion_tokens": 40
+        },
+        "source": "live_cache",
+        "provider": "gemini",
+        "model": "gemini-3.1-flash-lite",
+        "recorded_at": "2026-12-28T14:39:28.654467+00:00"
+      },
+      {
+        "suite": "vault",
+        "case_id": "bridge-pod-to-auth-role",
+        "category": "multi_hop",
+        "mode": "VECTOR_ONLY",
+        "title": "Kubernetes Pod authentication to a Vault auth role",
+        "query": "When a Kubernetes Pod authenticates with its service account, which role does Vault authorize it for?",
+        "answer": "Vault authorizes a Pod for a named role that binds a specific Kubernetes ServiceAccount in a specific namespace to a set of Vault policies and a token time-to-live.",
+        "refused": false,
+        "claims": [
+          {
+            "text": "Vault authorizes a Pod for a named role that binds a specific Kubernetes ServiceAccount in a specific namespace to a set of Vault policies and a token time-to-live.",
+            "citations": [
+              "chunk:97a30404-a178-53f4-888d-262a284b38ca"
+            ]
+          }
+        ],
+        "evidence": [
+          {
+            "evidence_id": "chunk:c2a97ef2-bda2-5a56-9421-d6fc8ed89acd",
+            "kind": "chunk",
+            "label": "Vault Kubernetes Authentication End-to-End › chunk 3",
+            "text": ". At runtime, the Pod presents its ServiceAccount JWT to Vault via the auth/kubernetes/login endpoint, either through the CLI or the API. Vault validates the token by calling the Kubernetes TokenReview API. If the token is valid and matches the role constraints, Vault issues a Vault Token. The response includes the client token, an accessor, the associated policies, metadata identifying the servi…",
+            "expected": false,
+            "cited": false,
+            "extra": {
+              "score": 0.0148,
+              "chunk_ids": [
+                "chunk:c2a97ef2-bda2-5a56-9421-d6fc8ed89acd"
+              ]
+            }
+          },
+          {
+            "evidence_id": "chunk:13444f35-5f58-500a-8546-8374df2a15ad",
+            "kind": "chunk",
+            "label": "Vault Kubernetes Authentication End-to-End › chunk 0",
+            "text": "The Kubernetes auth method enables a Kubernetes Pod to authenticate to Vault using its Kubernetes ServiceAccount token. This integration simplifies the process of introducing a Vault token into a Pod by leveraging the identity already established by the Kubernetes control plane. The pattern Vault uses to authenticate Pods depends on sharing the JWT token over the network. Because Vault is part of…",
+            "expected": true,
+            "cited": false,
+            "extra": {
+              "score": 0.0145,
+              "chunk_ids": [
+                "chunk:13444f35-5f58-500a-8546-8374df2a15ad"
+              ]
+            }
+          },
+          {
+            "evidence_id": "chunk:19b5584c-5aa8-5372-a1f8-43934764d785",
+            "kind": "chunk",
+            "label": "Kubernetes Secrets Engine Evaluation Reference › chunk 2",
+            "text": "tokens, and optionally service accounts, roles, and role bindings. These permissions are granted through a Kubernetes role or cluster role attached to the Vault service account with a role binding or cluster role binding. A minimal cluster role can allow creation of service account tokens, while broader roles can manage tokens, service accounts, bindings, and roles. Label-based namespace scoping…",
+            "expected": false,
+            "cited": false,
+            "extra": {
+              "score": 0.0143,
+              "chunk_ids": [
+                "chunk:19b5584c-5aa8-5372-a1f8-43934764d785"
+              ]
+            }
+          },
+          {
+            "evidence_id": "chunk:97a30404-a178-53f4-888d-262a284b38ca",
+            "kind": "chunk",
+            "label": "Vault Kubernetes Authentication End-to-End › chunk 2",
+            "text": "expired. Once the method is enabled and configured, the operator creates a named role. This role binds a specific Kubernetes ServiceAccount in a specific namespace to a set of Vault policies and a token time-to-live. For example, a role can authorize the myapp service account in the default namespace and assign it the default policy. The role definition includes parameters such as bound_service_a…",
+            "expected": false,
+            "cited": true,
+            "extra": {
+              "score": 0.0141,
+              "chunk_ids": [
+                "chunk:97a30404-a178-53f4-888d-262a284b38ca"
+              ]
+            }
+          },
+          {
+            "evidence_id": "chunk:d10d0fb9-f8db-56cd-b2e3-708cf59ac290",
+            "kind": "chunk",
+            "label": "Vault Kubernetes Authentication End-to-End › chunk 1",
+            "text": "with Vault using a Kubernetes Service Account Token. An operator begins by enabling the auth method at the default /kubernetes path. Next, Vault must be configured to communicate with the Kubernetes cluster using the /config endpoint. This requires the Kubernetes host address and TCP port, typically validated via kubectl cluster-info, along with a CA certificate. For clusters running Kubernetes v…",
+            "expected": false,
+            "cited": false,
+            "extra": {
+              "score": 0.0138,
+              "chunk_ids": [
+                "chunk:d10d0fb9-f8db-56cd-b2e3-708cf59ac290"
+              ]
+            }
+          }
+        ],
+        "paths": [],
+        "expected_facts": [
+          "Kubernetes Auth Role"
+        ],
+        "forbidden_facts": [],
+        "verifier_flag": false,
+        "retrieval_attempts": 0,
+        "metrics": {
+          "evidence_recall": 0.2,
+          "evidence_precision": 0.2,
+          "path_recall": 0.0,
+          "citation_precision": 0.0,
+          "citation_recall": 0.0,
+          "required_fact_coverage": 0.0,
+          "unsupported_citations": 0,
+          "correctness": false,
+          "refused": false,
+          "false_refusal": false,
+          "stale_answer": false,
+          "latency_ms": 5060.9,
+          "prompt_tokens": 808,
+          "completion_tokens": 61
+        },
+        "source": "live_cache",
+        "provider": "gemini",
+        "model": "gemini-3.1-flash-lite",
+        "recorded_at": "2026-12-28T14:40:53.704882+00:00"
+      }
+    ],
+    "acme:multi-gateway-ledger-retention": [
+      {
+        "suite": "acme",
+        "case_id": "multi-gateway-ledger-retention",
+        "category": "multi_hop",
+        "mode": "HYBRID_GRAPH",
+        "title": "Acme Gateway to ledger retention policy",
+        "query": "Which retention policy governs the ledger used by Acme Gateway?",
+        "answer": "The ledger used by Acme Gateway is governed by the Retention Policy,.",
+        "refused": false,
+        "claims": [
+          {
+            "text": "The ledger used by Acme Gateway is governed by the Retention Policy,.",
+            "citations": [
+              "edge:d5241b73-292f-5270-bedf-ac74c355269a",
+              "chunk:a60ad54d-17c4-5b46-8c52-fd52d520c465",
+              "edge:d4ff3dda-d6c4-54a0-93a2-bb9d10f22334",
+              "chunk:c5ecf2e1-12fd-57c2-9cf9-cce0185325f9",
+              "edge:1fa0d5d5-e40b-5dab-9c43-3da6ff440883",
+              "chunk:4778cbd3-432f-55f0-89a0-20d0e8852d16",
+              "edge:56d32102-dfa2-5e09-afcc-e5b42db7eabc",
+              "edge:ae1d9f18-e9ab-5969-a3e9-2f350eb6182c",
+              "chunk:79a436f4-dd4c-56f7-9667-bfa3c9d997f8"
+            ]
+          }
+        ],
+        "evidence": [
+          {
+            "evidence_id": "chunk:4778cbd3-432f-55f0-89a0-20d0e8852d16",
+            "kind": "chunk",
+            "label": "Acme Ledger governance › chunk 0",
+            "text": "Acme Ledger is governed by the Retention Policy for seven-year retention and by the Encryption Policy for AES-256 encryption at rest. The ledger stores account balances and journal entries.",
+            "expected": true,
+            "cited": true,
+            "extra": {
+              "score": 0.0082,
+              "chunk_ids": [
+                "chunk:4778cbd3-432f-55f0-89a0-20d0e8852d16"
+              ]
+            }
+          },
+          {
+            "evidence_id": "path:6c1bed806fccfae71e824dfb",
+            "kind": "path",
+            "label": "Graph path · 3 edges",
+            "text": "Acme Gateway --DEPENDS_ON--> Acme API --DEPENDS_ON--> Acme Ledger --GOVERNED_BY--> Retention Policy",
+            "expected": true,
+            "cited": true,
+            "extra": {
+              "score": 0.0082,
+              "chunk_ids": [
+                "chunk:a60ad54d-17c4-5b46-8c52-fd52d520c465",
+                "chunk:c5ecf2e1-12fd-57c2-9cf9-cce0185325f9",
+                "chunk:4778cbd3-432f-55f0-89a0-20d0e8852d16"
+              ],
+              "edge_ids": [
+                "edge:d5241b73-292f-5270-bedf-ac74c355269a",
+                "edge:d4ff3dda-d6c4-54a0-93a2-bb9d10f22334",
+                "edge:1fa0d5d5-e40b-5dab-9c43-3da6ff440883"
+              ]
+            }
+          },
+          {
+            "evidence_id": "path:82c17104c01de37d9483f976",
+            "kind": "path",
+            "label": "Graph path · 3 edges",
+            "text": "Acme Gateway --DEPENDS_ON--> Fraud Engine --DEPENDS_ON--> Acme Ledger --GOVERNED_BY--> Retention Policy",
+            "expected": true,
+            "cited": true,
+            "extra": {
+              "score": 0.0081,
+              "chunk_ids": [
+                "chunk:a60ad54d-17c4-5b46-8c52-fd52d520c465",
+                "chunk:79a436f4-dd4c-56f7-9667-bfa3c9d997f8",
+                "chunk:4778cbd3-432f-55f0-89a0-20d0e8852d16"
+              ],
+              "edge_ids": [
+                "edge:56d32102-dfa2-5e09-afcc-e5b42db7eabc",
+                "edge:ae1d9f18-e9ab-5969-a3e9-2f350eb6182c",
+                "edge:1fa0d5d5-e40b-5dab-9c43-3da6ff440883"
+              ]
+            }
+          },
+          {
+            "evidence_id": "chunk:c5ecf2e1-12fd-57c2-9cf9-cce0185325f9",
+            "kind": "chunk",
+            "label": "Acme API overview › chunk 0",
+            "text": "Acme API is the public entry point for account and billing requests. It depends on Acme Auth for token validation and on Acme Ledger for balances.",
+            "expected": true,
+            "cited": true,
+            "extra": {
+              "score": 0.0079,
+              "chunk_ids": [
+                "chunk:c5ecf2e1-12fd-57c2-9cf9-cce0185325f9"
+              ]
+            }
+          },
+          {
+            "evidence_id": "path:013168b48f966f3c45357beb",
+            "kind": "path",
+            "label": "Graph path · 3 edges",
+            "text": "Acme Gateway --DEPENDS_ON--> Fraud Engine --DEPENDS_ON--> Customer Record --GOVERNED_BY--> Retention Policy",
+            "expected": true,
+            "cited": true,
+            "extra": {
+              "score": 0.0079,
+              "chunk_ids": [
+                "chunk:a60ad54d-17c4-5b46-8c52-fd52d520c465",
+                "chunk:79a436f4-dd4c-56f7-9667-bfa3c9d997f8",
+                "chunk:bb95363e-0409-5ccc-9765-b5e8b4cee8aa"
+              ],
+              "edge_ids": [
+                "edge:56d32102-dfa2-5e09-afcc-e5b42db7eabc",
+                "edge:1f34c071-ae5b-5d0c-9dcf-49ef10abea13",
+                "edge:4651f7e3-c85c-5fad-9eb8-c3df5af14542"
+              ]
+            }
+          },
+          {
+            "evidence_id": "chunk:bb95363e-0409-5ccc-9765-b5e8b4cee8aa",
+            "kind": "chunk",
+            "label": "Customer record governance › chunk 0",
+            "text": "Customer Record is governed by the Retention Policy for customer data retention and by the Access Policy for least-privilege access.",
+            "expected": false,
+            "cited": false,
+            "extra": {
+              "score": 0.0078,
+              "chunk_ids": [
+                "chunk:bb95363e-0409-5ccc-9765-b5e8b4cee8aa"
+              ]
+            }
+          },
+          {
+            "evidence_id": "path:7b0306b5defce54f479300d3",
+            "kind": "path",
+            "label": "Graph path · 1 edge",
+            "text": "Acme Ledger --GOVERNED_BY--> Encryption Policy",
+            "expected": true,
+            "cited": true,
+            "extra": {
+              "score": 0.0078,
+              "chunk_ids": [
+                "chunk:4778cbd3-432f-55f0-89a0-20d0e8852d16"
+              ],
+              "edge_ids": [
+                "edge:f5dddef6-ee5c-5b33-ba82-594d49a3348b"
+              ]
+            }
+          }
+        ],
+        "paths": [
+          {
+            "edges": [
+              "Acme Gateway --DEPENDS_ON--> Acme API",
+              "Acme API --DEPENDS_ON--> Acme Ledger",
+              "Acme Ledger --GOVERNED_BY--> Retention Policy"
+            ],
+            "nodes": [
+              "Acme Gateway",
+              "Acme API",
+              "Acme Ledger",
+              "Retention Policy"
+            ]
+          },
+          {
+            "edges": [
+              "Acme Gateway --DEPENDS_ON--> Fraud Engine",
+              "Fraud Engine --DEPENDS_ON--> Acme Ledger",
+              "Acme Ledger --GOVERNED_BY--> Retention Policy"
+            ],
+            "nodes": [
+              "Acme Gateway",
+              "Fraud Engine",
+              "Acme Ledger",
+              "Retention Policy"
+            ]
+          },
+          {
+            "edges": [
+              "Acme Gateway --DEPENDS_ON--> Fraud Engine",
+              "Fraud Engine --DEPENDS_ON--> Customer Record",
+              "Customer Record --GOVERNED_BY--> Retention Policy"
+            ],
+            "nodes": [
+              "Acme Gateway",
+              "Fraud Engine",
+              "Customer Record",
+              "Retention Policy"
+            ]
+          },
+          {
+            "edges": [
+              "Acme Ledger --GOVERNED_BY--> Encryption Policy"
+            ],
+            "nodes": [
+              "Acme Ledger",
+              "Encryption Policy"
+            ]
+          }
+        ],
+        "expected_facts": [
+          "Acme Ledger",
+          "Retention Policy"
+        ],
+        "forbidden_facts": [],
+        "verifier_flag": false,
+        "retrieval_attempts": 0,
+        "metrics": {
+          "evidence_recall": 1.0,
+          "evidence_precision": 0.4615,
+          "path_recall": 1.0,
+          "citation_precision": 0.6667,
+          "citation_recall": 1.0,
+          "required_fact_coverage": 0.5,
+          "unsupported_citations": 0,
+          "correctness": false,
+          "refused": false,
+          "false_refusal": false,
+          "stale_answer": false,
+          "latency_ms": 3184.3,
+          "prompt_tokens": 371,
+          "completion_tokens": 44
+        },
+        "source": "live_cache",
+        "provider": "gemini",
+        "model": "gemini-3.1-flash-lite",
+        "recorded_at": "2026-12-28T14:44:34.183104+00:00"
+      },
+      {
+        "suite": "acme",
+        "case_id": "multi-gateway-ledger-retention",
+        "category": "multi_hop",
+        "mode": "VECTOR_ONLY",
+        "title": "Acme Gateway to ledger retention policy",
+        "query": "Which retention policy governs the ledger used by Acme Gateway?",
+        "answer": "Acme Ledger is governed by the Retention Policy for seven-year retention.",
+        "refused": false,
+        "claims": [
+          {
+            "text": "Acme Ledger is governed by the Retention Policy for seven-year retention.",
+            "citations": [
+              "chunk:4778cbd3-432f-55f0-89a0-20d0e8852d16"
+            ]
+          }
+        ],
+        "evidence": [
+          {
+            "evidence_id": "chunk:4778cbd3-432f-55f0-89a0-20d0e8852d16",
+            "kind": "chunk",
+            "label": "Acme Ledger governance › chunk 0",
+            "text": "Acme Ledger is governed by the Retention Policy for seven-year retention and by the Encryption Policy for AES-256 encryption at rest. The ledger stores account balances and journal entries.",
+            "expected": true,
+            "cited": true,
+            "extra": {
+              "score": 0.0148,
+              "chunk_ids": [
+                "chunk:4778cbd3-432f-55f0-89a0-20d0e8852d16"
+              ]
+            }
+          },
+          {
+            "evidence_id": "chunk:b30c4d1c-04fb-5a7e-889a-537fa5102cf6",
+            "kind": "chunk",
+            "label": "Acme Auth sessions › chunk 0",
+            "text": "Acme Auth validates sessions and stores refresh tokens in Acme Ledger. The auth service also enforces token expiry.",
+            "expected": false,
+            "cited": false,
+            "extra": {
+              "score": 0.0145,
+              "chunk_ids": [
+                "chunk:b30c4d1c-04fb-5a7e-889a-537fa5102cf6"
+              ]
+            }
+          },
+          {
+            "evidence_id": "chunk:c5ecf2e1-12fd-57c2-9cf9-cce0185325f9",
+            "kind": "chunk",
+            "label": "Acme API overview › chunk 0",
+            "text": "Acme API is the public entry point for account and billing requests. It depends on Acme Auth for token validation and on Acme Ledger for balances.",
+            "expected": true,
+            "cited": false,
+            "extra": {
+              "score": 0.0143,
+              "chunk_ids": [
+                "chunk:c5ecf2e1-12fd-57c2-9cf9-cce0185325f9"
+              ]
+            }
+          },
+          {
+            "evidence_id": "chunk:bb95363e-0409-5ccc-9765-b5e8b4cee8aa",
+            "kind": "chunk",
+            "label": "Customer record governance › chunk 0",
+            "text": "Customer Record is governed by the Retention Policy for customer data retention and by the Access Policy for least-privilege access.",
+            "expected": false,
+            "cited": false,
+            "extra": {
+              "score": 0.0141,
+              "chunk_ids": [
+                "chunk:bb95363e-0409-5ccc-9765-b5e8b4cee8aa"
+              ]
+            }
+          },
+          {
+            "evidence_id": "chunk:8ee9fc48-5e15-54d5-933e-68c1d286940e",
+            "kind": "chunk",
+            "label": "Billing service › chunk 0",
+            "text": "Billing Service depends on Acme Ledger for invoices and contains Customer Record entries for billing contacts.",
+            "expected": false,
+            "cited": false,
+            "extra": {
+              "score": 0.0138,
+              "chunk_ids": [
+                "chunk:8ee9fc48-5e15-54d5-933e-68c1d286940e"
+              ]
+            }
+          }
+        ],
+        "paths": [],
+        "expected_facts": [
+          "Acme Ledger",
+          "Retention Policy"
+        ],
+        "forbidden_facts": [],
+        "verifier_flag": false,
+        "retrieval_attempts": 0,
+        "metrics": {
+          "evidence_recall": 0.3333,
+          "evidence_precision": 0.4,
+          "path_recall": 0.0,
+          "citation_precision": 1.0,
+          "citation_recall": 0.1667,
+          "required_fact_coverage": 1.0,
+          "unsupported_citations": 0,
+          "correctness": true,
+          "refused": false,
+          "false_refusal": false,
+          "stale_answer": false,
+          "latency_ms": 1936.1,
+          "prompt_tokens": 306,
+          "completion_tokens": 42
+        },
+        "source": "live_cache",
+        "provider": "gemini",
+        "model": "gemini-3.1-flash-lite",
+        "recorded_at": "2026-12-28T14:55:04.552919+00:00"
+      }
+    ]
+  }
+}

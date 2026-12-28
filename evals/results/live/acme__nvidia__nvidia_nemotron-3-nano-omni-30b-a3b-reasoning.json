@@ -1,0 +1,4224 @@
+{
+  "schema_version": 1,
+  "generated_at": "2026-12-28T15:28:06.610699+00:00",
+  "corpus_schema_version": 1,
+  "corpus_hash": "964126ca0066206e00c2a26c97e88a26ea3857da1f3fdc39641f9fa175c20dc0",
+  "embedding_model": "openai/text-embedding-3-small",
+  "modes": [
+    {
+      "mode": "HYBRID_GRAPH",
+      "cases": 28,
+      "answerable_cases": 24,
+      "unanswerable_cases": 4,
+      "evidence_recall": 1.0,
+      "evidence_precision": 0.5831705331705331,
+      "entity_coverage": 1.0,
+      "path_recall": 1.0,
+      "citation_precision": 1.0,
+      "citation_recall": 0.8020833333333334,
+      "unsupported_citations": 0,
+      "required_fact_coverage": 0.9375,
+      "stale_answer_rate": 0.0,
+      "forbidden_fact_hits": 0,
+      "refusal_accuracy": 1.0,
+      "false_refusal_rate": 0.0,
+      "stability": 1.0,
+      "p50_latency_ms": 14543.321662499693,
+      "p95_latency_ms": 29866.93826625087,
+      "total_prompt_tokens": 7549,
+      "total_completion_tokens": 12049,
+      "total_cost_usd": 0.0
+    },
+    {
+      "mode": "VECTOR_ONLY",
+      "cases": 28,
+      "answerable_cases": 24,
+      "unanswerable_cases": 4,
+      "evidence_recall": 0.46924603174603174,
+      "evidence_precision": 0.325,
+      "entity_coverage": 1.0,
+      "path_recall": 0.0,
+      "citation_precision": 0.9791666666666666,
+      "citation_recall": 0.36607142857142855,
+      "unsupported_citations": 0,
+      "required_fact_coverage": 0.9583333333333334,
+      "stale_answer_rate": 0.0,
+      "forbidden_fact_hits": 0,
+      "refusal_accuracy": 1.0,
+      "false_refusal_rate": 0.0,
+      "stability": 1.0,
+      "p50_latency_ms": 10651.764593500047,
+      "p95_latency_ms": 19338.542060649703,
+      "total_prompt_tokens": 7668,
+      "total_completion_tokens": 8443,
+      "total_cost_usd": 0.0
+    }
+  ],
+  "cases": [
+    {
+      "case_id": "single-api-dependencies",
+      "category": "single_hop",
+      "mode": "HYBRID_GRAPH",
+      "query": "What does Acme API depend on?",
+      "answer": "Acme API depends on Acme Auth Acme API depends on Acme Ledger",
+      "expected_evidence_ids": [
+        "chunk:c5ecf2e1-12fd-57c2-9cf9-cce0185325f9",
+        "edge:d4ff3dda-d6c4-54a0-93a2-bb9d10f22334",
+        "edge:f5fce12b-c964-509d-aa94-062154e78461"
+      ],
+      "retrieved_evidence_ids": [
+        "chunk:b30c4d1c-04fb-5a7e-889a-537fa5102cf6",
+        "chunk:c5ecf2e1-12fd-57c2-9cf9-cce0185325f9",
+        "edge:5b8c291e-d1f3-50e3-ad77-b68d21d74e80",
+        "edge:d4ff3dda-d6c4-54a0-93a2-bb9d10f22334",
+        "edge:f5fce12b-c964-509d-aa94-062154e78461"
+      ],
+      "cited_evidence_ids": [
+        "chunk:c5ecf2e1-12fd-57c2-9cf9-cce0185325f9",
+        "edge:d4ff3dda-d6c4-54a0-93a2-bb9d10f22334",
+        "edge:f5fce12b-c964-509d-aa94-062154e78461"
+      ],
+      "expected_entity_ids": [
+        "680209c1-3eb4-54ed-82bf-90acac68962c"
+      ],
+      "linked_entity_ids": [
+        "680209c1-3eb4-54ed-82bf-90acac68962c"
+      ],
+      "expected_path_edge_ids": [],
+      "retrieved_path_edge_ids": [
+        [
+          "edge:d4ff3dda-d6c4-54a0-93a2-bb9d10f22334"
+        ],
+        [
+          "edge:f5fce12b-c964-509d-aa94-062154e78461"
+        ],
+        [
+          "edge:f5fce12b-c964-509d-aa94-062154e78461",
+          "edge:5b8c291e-d1f3-50e3-ad77-b68d21d74e80"
+        ]
+      ],
+      "evidence_recall": 1.0,
+      "evidence_precision": 0.6,
+      "entity_coverage": 1.0,
+      "path_recall": 1.0,
+      "citation_precision": 1.0,
+      "citation_recall": 1.0,
+      "unsupported_citations": 0,
+      "required_fact_coverage": 1.0,
+      "expected_forbidden_facts": [],
+      "forbidden_fact_hits": [],
+      "stale_answer": false,
+      "refused": false,
+      "false_refusal": false,
+      "verifier_flag": false,
+      "retrieval_attempts": 0,
+      "max_vector_similarity": 0.7057030155584664,
+      "latency_ms": 21498.74185599947,
+      "prompt_tokens": 302,
+      "completion_tokens": 517,
+      "cost_usd": 0.0,
+      "decision": {
+        "retrieval_mode": "HYBRID_GRAPH",
+        "governance": "AUTO_APPROVE",
+        "disposition": "AUTO_APPROVE",
+        "risk_score": 0.0,
+        "confidence": 0.5,
+        "reason_codes": [
+          "evaluation_fixed_mode"
+        ],
+        "alpha": 0.5,
+        "provider": "evaluation"
+      },
+      "correctness": true,
+      "error": null
+    },
+    {
+      "case_id": "single-ledger-policies",
+      "category": "single_hop",
+      "mode": "HYBRID_GRAPH",
+      "query": "Which policies govern Acme Ledger?",
+      "answer": "Acme Ledger is governed by the Retention Policy Acme Ledger is governed by the Encryption Policy",
+      "expected_evidence_ids": [
+        "chunk:4778cbd3-432f-55f0-89a0-20d0e8852d16",
+        "edge:1fa0d5d5-e40b-5dab-9c43-3da6ff440883",
+        "edge:f5dddef6-ee5c-5b33-ba82-594d49a3348b"
+      ],
+      "retrieved_evidence_ids": [
+        "chunk:4778cbd3-432f-55f0-89a0-20d0e8852d16",
+        "edge:1fa0d5d5-e40b-5dab-9c43-3da6ff440883",
+        "edge:f5dddef6-ee5c-5b33-ba82-594d49a3348b"
+      ],
+      "cited_evidence_ids": [
+        "chunk:4778cbd3-432f-55f0-89a0-20d0e8852d16",
+        "edge:1fa0d5d5-e40b-5dab-9c43-3da6ff440883",
+        "edge:f5dddef6-ee5c-5b33-ba82-594d49a3348b"
+      ],
+      "expected_entity_ids": [
+        "105a419d-e278-5032-936a-d129f5b7d9ae"
+      ],
+      "linked_entity_ids": [
+        "105a419d-e278-5032-936a-d129f5b7d9ae"
+      ],
+      "expected_path_edge_ids": [],
+      "retrieved_path_edge_ids": [
+        [
+          "edge:1fa0d5d5-e40b-5dab-9c43-3da6ff440883"
+        ],
+        [
+          "edge:f5dddef6-ee5c-5b33-ba82-594d49a3348b"
+        ]
+      ],
+      "evidence_recall": 1.0,
+      "evidence_precision": 1.0,
+      "entity_coverage": 1.0,
+      "path_recall": 1.0,
+      "citation_precision": 1.0,
+      "citation_recall": 1.0,
+      "unsupported_citations": 0,
+      "required_fact_coverage": 1.0,
+      "expected_forbidden_facts": [],
+      "forbidden_fact_hits": [],
+      "stale_answer": false,
+      "refused": false,
+      "false_refusal": false,
+      "verifier_flag": false,
+      "retrieval_attempts": 0,
+      "max_vector_similarity": 0.7534438131494938,
+      "latency_ms": 15859.184928000104,
+      "prompt_tokens": 253,
+      "completion_tokens": 419,
+      "cost_usd": 0.0,
+      "decision": {
+        "retrieval_mode": "HYBRID_GRAPH",
+        "governance": "AUTO_APPROVE",
+        "disposition": "AUTO_APPROVE",
+        "risk_score": 0.0,
+        "confidence": 0.5,
+        "reason_codes": [
+          "evaluation_fixed_mode"
+        ],
+        "alpha": 0.5,
+        "provider": "evaluation"
+      },
+      "correctness": true,
+      "error": null
+    },
+    {
+      "case_id": "single-billing-contains",
+      "category": "single_hop",
+      "mode": "HYBRID_GRAPH",
+      "query": "What does Billing Service contain?",
+      "answer": "Billing Service contains Customer Record",
+      "expected_evidence_ids": [
+        "chunk:8ee9fc48-5e15-54d5-933e-68c1d286940e",
+        "edge:08ecdb7e-e677-5835-95e7-6b2ce35a17f8"
+      ],
+      "retrieved_evidence_ids": [
+        "chunk:8ee9fc48-5e15-54d5-933e-68c1d286940e",
+        "chunk:bb95363e-0409-5ccc-9765-b5e8b4cee8aa",
+        "edge:08ecdb7e-e677-5835-95e7-6b2ce35a17f8",
+        "edge:4651f7e3-c85c-5fad-9eb8-c3df5af14542",
+        "edge:de7e3cd5-e859-57ef-a34e-261eb9e5ff71"
+      ],
+      "cited_evidence_ids": [
+        "chunk:8ee9fc48-5e15-54d5-933e-68c1d286940e",
+        "edge:08ecdb7e-e677-5835-95e7-6b2ce35a17f8"
+      ],
+      "expected_entity_ids": [
+        "badbe599-31eb-524c-bc5e-ebd8941721a8"
+      ],
+      "linked_entity_ids": [
+        "badbe599-31eb-524c-bc5e-ebd8941721a8"
+      ],
+      "expected_path_edge_ids": [],
+      "retrieved_path_edge_ids": [
+        [
+          "edge:08ecdb7e-e677-5835-95e7-6b2ce35a17f8"
+        ],
+        [
+          "edge:08ecdb7e-e677-5835-95e7-6b2ce35a17f8",
+          "edge:de7e3cd5-e859-57ef-a34e-261eb9e5ff71"
+        ],
+        [
+          "edge:08ecdb7e-e677-5835-95e7-6b2ce35a17f8",
+          "edge:4651f7e3-c85c-5fad-9eb8-c3df5af14542"
+        ]
+      ],
+      "evidence_recall": 1.0,
+      "evidence_precision": 0.4,
+      "entity_coverage": 1.0,
+      "path_recall": 1.0,
+      "citation_precision": 1.0,
+      "citation_recall": 1.0,
+      "unsupported_citations": 0,
+      "required_fact_coverage": 1.0,
+      "expected_forbidden_facts": [],
+      "forbidden_fact_hits": [],
+      "stale_answer": false,
+      "refused": false,
+      "false_refusal": false,
+      "verifier_flag": false,
+      "retrieval_attempts": 0,
+      "max_vector_similarity": 0.5951124482506174,
+      "latency_ms": 9825.518411000303,
+      "prompt_tokens": 258,
+      "completion_tokens": 412,
+      "cost_usd": 0.0,
+      "decision": {
+        "retrieval_mode": "HYBRID_GRAPH",
+        "governance": "AUTO_APPROVE",
+        "disposition": "AUTO_APPROVE",
+        "risk_score": 0.0,
+        "confidence": 0.5,
+        "reason_codes": [
+          "evaluation_fixed_mode"
+        ],
+        "alpha": 0.5,
+        "provider": "evaluation"
+      },
+      "correctness": true,
+      "error": null
+    },
+    {
+      "case_id": "single-fraud-dependencies",
+      "category": "single_hop",
+      "mode": "HYBRID_GRAPH",
+      "query": "What does Fraud Engine depend on?",
+      "answer": "Fraud Engine depends on Customer Record and Acme Ledger",
+      "expected_evidence_ids": [
+        "chunk:79a436f4-dd4c-56f7-9667-bfa3c9d997f8",
+        "edge:1f34c071-ae5b-5d0c-9dcf-49ef10abea13",
+        "edge:ae1d9f18-e9ab-5969-a3e9-2f350eb6182c"
+      ],
+      "retrieved_evidence_ids": [
+        "chunk:4778cbd3-432f-55f0-89a0-20d0e8852d16",
+        "chunk:79a436f4-dd4c-56f7-9667-bfa3c9d997f8",
+        "edge:1f34c071-ae5b-5d0c-9dcf-49ef10abea13",
+        "edge:1fa0d5d5-e40b-5dab-9c43-3da6ff440883",
+        "edge:ae1d9f18-e9ab-5969-a3e9-2f350eb6182c"
+      ],
+      "cited_evidence_ids": [
+        "chunk:79a436f4-dd4c-56f7-9667-bfa3c9d997f8"
+      ],
+      "expected_entity_ids": [
+        "37cd254f-6bb2-56c4-b390-a17fe3ec4c19"
+      ],
+      "linked_entity_ids": [
+        "37cd254f-6bb2-56c4-b390-a17fe3ec4c19"
+      ],
+      "expected_path_edge_ids": [],
+      "retrieved_path_edge_ids": [
+        [
+          "edge:1f34c071-ae5b-5d0c-9dcf-49ef10abea13"
+        ],
+        [
+          "edge:ae1d9f18-e9ab-5969-a3e9-2f350eb6182c"
+        ],
+        [
+          "edge:ae1d9f18-e9ab-5969-a3e9-2f350eb6182c",
+          "edge:1fa0d5d5-e40b-5dab-9c43-3da6ff440883"
+        ]
+      ],
+      "evidence_recall": 1.0,
+      "evidence_precision": 0.6,
+      "entity_coverage": 1.0,
+      "path_recall": 1.0,
+      "citation_precision": 1.0,
+      "citation_recall": 0.3333333333333333,
+      "unsupported_citations": 0,
+      "required_fact_coverage": 1.0,
+      "expected_forbidden_facts": [],
+      "forbidden_fact_hits": [],
+      "stale_answer": false,
+      "refused": false,
+      "false_refusal": false,
+      "verifier_flag": false,
+      "retrieval_attempts": 0,
+      "max_vector_similarity": 0.6956901081248267,
+      "latency_ms": 30514.1764050004,
+      "prompt_tokens": 257,
+      "completion_tokens": 706,
+      "cost_usd": 0.0,
+      "decision": {
+        "retrieval_mode": "HYBRID_GRAPH",
+        "governance": "AUTO_APPROVE",
+        "disposition": "AUTO_APPROVE",
+        "risk_score": 0.0,
+        "confidence": 0.5,
+        "reason_codes": [
+          "evaluation_fixed_mode"
+        ],
+        "alpha": 0.5,
+        "provider": "evaluation"
+      },
+      "correctness": true,
+      "error": null
+    },
+    {
+      "case_id": "single-customer-policies",
+      "category": "single_hop",
+      "mode": "HYBRID_GRAPH",
+      "query": "Which policies govern Customer Record?",
+      "answer": "Customer Record is governed by the Retention Policy Customer Record is governed by the Access Policy",
+      "expected_evidence_ids": [
+        "chunk:bb95363e-0409-5ccc-9765-b5e8b4cee8aa",
+        "edge:4651f7e3-c85c-5fad-9eb8-c3df5af14542",
+        "edge:de7e3cd5-e859-57ef-a34e-261eb9e5ff71"
+      ],
+      "retrieved_evidence_ids": [
+        "chunk:bb95363e-0409-5ccc-9765-b5e8b4cee8aa",
+        "edge:4651f7e3-c85c-5fad-9eb8-c3df5af14542",
+        "edge:de7e3cd5-e859-57ef-a34e-261eb9e5ff71"
+      ],
+      "cited_evidence_ids": [
+        "chunk:bb95363e-0409-5ccc-9765-b5e8b4cee8aa",
+        "edge:4651f7e3-c85c-5fad-9eb8-c3df5af14542",
+        "edge:de7e3cd5-e859-57ef-a34e-261eb9e5ff71"
+      ],
+      "expected_entity_ids": [
+        "f8176640-0094-5222-9f27-4f404f975008"
+      ],
+      "linked_entity_ids": [
+        "f8176640-0094-5222-9f27-4f404f975008"
+      ],
+      "expected_path_edge_ids": [],
+      "retrieved_path_edge_ids": [
+        [
+          "edge:4651f7e3-c85c-5fad-9eb8-c3df5af14542"
+        ],
+        [
+          "edge:de7e3cd5-e859-57ef-a34e-261eb9e5ff71"
+        ]
+      ],
+      "evidence_recall": 1.0,
+      "evidence_precision": 1.0,
+      "entity_coverage": 1.0,
+      "path_recall": 1.0,
+      "citation_precision": 1.0,
+      "citation_recall": 1.0,
+      "unsupported_citations": 0,
+      "required_fact_coverage": 1.0,
+      "expected_forbidden_facts": [],
+      "forbidden_fact_hits": [],
+      "stale_answer": false,
+      "refused": false,
+      "false_refusal": false,
+      "verifier_flag": false,
+      "retrieval_attempts": 0,
+      "max_vector_similarity": 0.752548016869974,
+      "latency_ms": 14235.639049000383,
+      "prompt_tokens": 231,
+      "completion_tokens": 353,
+      "cost_usd": 0.0,
+      "decision": {
+        "retrieval_mode": "HYBRID_GRAPH",
+        "governance": "AUTO_APPROVE",
+        "disposition": "AUTO_APPROVE",
+        "risk_score": 0.0,
+        "confidence": 0.5,
+        "reason_codes": [
+          "evaluation_fixed_mode"
+        ],
+        "alpha": 0.5,
+        "provider": "evaluation"
+      },
+      "correctness": true,
+      "error": null
+    },
+    {
+      "case_id": "single-gateway-targets",
+      "category": "single_hop",
+      "mode": "HYBRID_GRAPH",
+      "query": "What does Acme Gateway route traffic to?",
+      "answer": "Acme Gateway routes traffic to Acme API",
+      "expected_evidence_ids": [
+        "chunk:a60ad54d-17c4-5b46-8c52-fd52d520c465",
+        "edge:56d32102-dfa2-5e09-afcc-e5b42db7eabc",
+        "edge:d5241b73-292f-5270-bedf-ac74c355269a"
+      ],
+      "retrieved_evidence_ids": [
+        "chunk:79a436f4-dd4c-56f7-9667-bfa3c9d997f8",
+        "chunk:a60ad54d-17c4-5b46-8c52-fd52d520c465",
+        "chunk:c5ecf2e1-12fd-57c2-9cf9-cce0185325f9",
+        "edge:56d32102-dfa2-5e09-afcc-e5b42db7eabc",
+        "edge:ae1d9f18-e9ab-5969-a3e9-2f350eb6182c",
+        "edge:d4ff3dda-d6c4-54a0-93a2-bb9d10f22334",
+        "edge:d5241b73-292f-5270-bedf-ac74c355269a"
+      ],
+      "cited_evidence_ids": [
+        "chunk:a60ad54d-17c4-5b46-8c52-fd52d520c465"
+      ],
+      "expected_entity_ids": [
+        "fe7769a6-023e-5bc3-96a1-891ca9167066"
+      ],
+      "linked_entity_ids": [
+        "fe7769a6-023e-5bc3-96a1-891ca9167066"
+      ],
+      "expected_path_edge_ids": [],
+      "retrieved_path_edge_ids": [
+        [
+          "edge:d5241b73-292f-5270-bedf-ac74c355269a"
+        ],
+        [
+          "edge:d5241b73-292f-5270-bedf-ac74c355269a",
+          "edge:d4ff3dda-d6c4-54a0-93a2-bb9d10f22334"
+        ],
+        [
+          "edge:56d32102-dfa2-5e09-afcc-e5b42db7eabc",
+          "edge:ae1d9f18-e9ab-5969-a3e9-2f350eb6182c"
+        ]
+      ],
+      "evidence_recall": 1.0,
+      "evidence_precision": 0.42857142857142855,
+      "entity_coverage": 1.0,
+      "path_recall": 1.0,
+      "citation_precision": 1.0,
+      "citation_recall": 0.3333333333333333,
+      "unsupported_citations": 0,
+      "required_fact_coverage": 0.5,
+      "expected_forbidden_facts": [],
+      "forbidden_fact_hits": [],
+      "stale_answer": false,
+      "refused": false,
+      "false_refusal": false,
+      "verifier_flag": false,
+      "retrieval_attempts": 0,
+      "max_vector_similarity": 0.7245068762138321,
+      "latency_ms": 10545.782608000081,
+      "prompt_tokens": 309,
+      "completion_tokens": 213,
+      "cost_usd": 0.0,
+      "decision": {
+        "retrieval_mode": "HYBRID_GRAPH",
+        "governance": "AUTO_APPROVE",
+        "disposition": "AUTO_APPROVE",
+        "risk_score": 0.0,
+        "confidence": 0.5,
+        "reason_codes": [
+          "evaluation_fixed_mode"
+        ],
+        "alpha": 0.5,
+        "provider": "evaluation"
+      },
+      "correctness": false,
+      "error": null
+    },
+    {
+      "case_id": "single-data-lake",
+      "category": "single_hop",
+      "mode": "HYBRID_GRAPH",
+      "query": "What does Data Lake depend on?",
+      "answer": "Data Lake depends on Acme Ledger",
+      "expected_evidence_ids": [
+        "chunk:ae166412-aa01-5d60-98a9-d8a7043ca10b",
+        "edge:7ca9c59b-e018-5055-bdd6-19e1d95c852b"
+      ],
+      "retrieved_evidence_ids": [
+        "chunk:4778cbd3-432f-55f0-89a0-20d0e8852d16",
+        "chunk:ae166412-aa01-5d60-98a9-d8a7043ca10b",
+        "edge:1fa0d5d5-e40b-5dab-9c43-3da6ff440883",
+        "edge:7ca9c59b-e018-5055-bdd6-19e1d95c852b",
+        "edge:f5dddef6-ee5c-5b33-ba82-594d49a3348b"
+      ],
+      "cited_evidence_ids": [
+        "chunk:ae166412-aa01-5d60-98a9-d8a7043ca10b",
+        "edge:7ca9c59b-e018-5055-bdd6-19e1d95c852b"
+      ],
+      "expected_entity_ids": [
+        "b80b983b-476f-523a-a882-d80f0c9cf02c"
+      ],
+      "linked_entity_ids": [
+        "b80b983b-476f-523a-a882-d80f0c9cf02c"
+      ],
+      "expected_path_edge_ids": [],
+      "retrieved_path_edge_ids": [
+        [
+          "edge:7ca9c59b-e018-5055-bdd6-19e1d95c852b"
+        ],
+        [
+          "edge:7ca9c59b-e018-5055-bdd6-19e1d95c852b",
+          "edge:1fa0d5d5-e40b-5dab-9c43-3da6ff440883"
+        ],
+        [
+          "edge:7ca9c59b-e018-5055-bdd6-19e1d95c852b",
+          "edge:f5dddef6-ee5c-5b33-ba82-594d49a3348b"
+        ]
+      ],
+      "evidence_recall": 1.0,
+      "evidence_precision": 0.4,
+      "entity_coverage": 1.0,
+      "path_recall": 1.0,
+      "citation_precision": 1.0,
+      "citation_recall": 1.0,
+      "unsupported_citations": 0,
+      "required_fact_coverage": 1.0,
+      "expected_forbidden_facts": [],
+      "forbidden_fact_hits": [],
+      "stale_answer": false,
+      "refused": false,
+      "false_refusal": false,
+      "verifier_flag": false,
+      "retrieval_attempts": 0,
+      "max_vector_similarity": 0.6292432954721595,
+      "latency_ms": 18226.858157000606,
+      "prompt_tokens": 262,
+      "completion_tokens": 372,
+      "cost_usd": 0.0,
+      "decision": {
+        "retrieval_mode": "HYBRID_GRAPH",
+        "governance": "AUTO_APPROVE",
+        "disposition": "AUTO_APPROVE",
+        "risk_score": 0.0,
+        "confidence": 0.5,
+        "reason_codes": [
+          "evaluation_fixed_mode"
+        ],
+        "alpha": 0.5,
+        "provider": "evaluation"
+      },
+      "correctness": true,
+      "error": null
+    },
+    {
+      "case_id": "single-audit-policy",
+      "category": "single_hop",
+      "mode": "HYBRID_GRAPH",
+      "query": "Which policy governs Audit Log?",
+      "answer": "Access Policy governs Audit Log",
+      "expected_evidence_ids": [
+        "chunk:3b97f250-53ad-5eff-bc1a-789b192cbc22",
+        "edge:895058ce-3b01-58f5-95ca-b9aae5642be1"
+      ],
+      "retrieved_evidence_ids": [
+        "chunk:3b97f250-53ad-5eff-bc1a-789b192cbc22",
+        "chunk:bb95363e-0409-5ccc-9765-b5e8b4cee8aa",
+        "edge:4651f7e3-c85c-5fad-9eb8-c3df5af14542",
+        "edge:895058ce-3b01-58f5-95ca-b9aae5642be1",
+        "edge:c50456ee-2677-54df-a12a-8d125c1fe2d7",
+        "edge:de7e3cd5-e859-57ef-a34e-261eb9e5ff71"
+      ],
+      "cited_evidence_ids": [
+        "chunk:3b97f250-53ad-5eff-bc1a-789b192cbc22",
+        "edge:895058ce-3b01-58f5-95ca-b9aae5642be1"
+      ],
+      "expected_entity_ids": [
+        "d42044df-385c-5454-9ae5-9846c820b8fb"
+      ],
+      "linked_entity_ids": [
+        "d42044df-385c-5454-9ae5-9846c820b8fb"
+      ],
+      "expected_path_edge_ids": [],
+      "retrieved_path_edge_ids": [
+        [
+          "edge:895058ce-3b01-58f5-95ca-b9aae5642be1"
+        ],
+        [
+          "edge:c50456ee-2677-54df-a12a-8d125c1fe2d7",
+          "edge:4651f7e3-c85c-5fad-9eb8-c3df5af14542"
+        ],
+        [
+          "edge:c50456ee-2677-54df-a12a-8d125c1fe2d7",
+          "edge:de7e3cd5-e859-57ef-a34e-261eb9e5ff71"
+        ]
+      ],
+      "evidence_recall": 1.0,
+      "evidence_precision": 0.3333333333333333,
+      "entity_coverage": 1.0,
+      "path_recall": 1.0,
+      "citation_precision": 1.0,
+      "citation_recall": 1.0,
+      "unsupported_citations": 0,
+      "required_fact_coverage": 1.0,
+      "expected_forbidden_facts": [],
+      "forbidden_fact_hits": [],
+      "stale_answer": false,
+      "refused": false,
+      "false_refusal": false,
+      "verifier_flag": false,
+      "retrieval_attempts": 0,
+      "max_vector_similarity": 0.6744004102480677,
+      "latency_ms": 7680.562751000252,
+      "prompt_tokens": 283,
+      "completion_tokens": 180,
+      "cost_usd": 0.0,
+      "decision": {
+        "retrieval_mode": "HYBRID_GRAPH",
+        "governance": "AUTO_APPROVE",
+        "disposition": "AUTO_APPROVE",
+        "risk_score": 0.0,
+        "confidence": 0.5,
+        "reason_codes": [
+          "evaluation_fixed_mode"
+        ],
+        "alpha": 0.5,
+        "provider": "evaluation"
+      },
+      "correctness": true,
+      "error": null
+    },
+    {
+      "case_id": "multi-gateway-ledger-retention",
+      "category": "multi_hop",
+      "mode": "HYBRID_GRAPH",
+      "query": "Which retention policy governs the ledger used by Acme Gateway?",
+      "answer": "Acme Ledger is governed by the Retention Policy for seven-year retention",
+      "expected_evidence_ids": [
+        "chunk:4778cbd3-432f-55f0-89a0-20d0e8852d16",
+        "chunk:a60ad54d-17c4-5b46-8c52-fd52d520c465",
+        "chunk:c5ecf2e1-12fd-57c2-9cf9-cce0185325f9",
+        "edge:1fa0d5d5-e40b-5dab-9c43-3da6ff440883",
+        "edge:d4ff3dda-d6c4-54a0-93a2-bb9d10f22334",
+        "edge:d5241b73-292f-5270-bedf-ac74c355269a"
+      ],
+      "retrieved_evidence_ids": [
+        "chunk:4778cbd3-432f-55f0-89a0-20d0e8852d16",
+        "chunk:79a436f4-dd4c-56f7-9667-bfa3c9d997f8",
+        "chunk:a60ad54d-17c4-5b46-8c52-fd52d520c465",
+        "chunk:bb95363e-0409-5ccc-9765-b5e8b4cee8aa",
+        "chunk:c5ecf2e1-12fd-57c2-9cf9-cce0185325f9",
+        "edge:1f34c071-ae5b-5d0c-9dcf-49ef10abea13",
+        "edge:1fa0d5d5-e40b-5dab-9c43-3da6ff440883",
+        "edge:4651f7e3-c85c-5fad-9eb8-c3df5af14542",
+        "edge:56d32102-dfa2-5e09-afcc-e5b42db7eabc",
+        "edge:ae1d9f18-e9ab-5969-a3e9-2f350eb6182c",
+        "edge:d4ff3dda-d6c4-54a0-93a2-bb9d10f22334",
+        "edge:d5241b73-292f-5270-bedf-ac74c355269a",
+        "edge:f5dddef6-ee5c-5b33-ba82-594d49a3348b"
+      ],
+      "cited_evidence_ids": [
+        "chunk:4778cbd3-432f-55f0-89a0-20d0e8852d16"
+      ],
+      "expected_entity_ids": [
+        "fe7769a6-023e-5bc3-96a1-891ca9167066",
+        "105a419d-e278-5032-936a-d129f5b7d9ae",
+        "17dc6e59-0711-5d4a-ac83-fc11c51500fc"
+      ],
+      "linked_entity_ids": [
+        "105a419d-e278-5032-936a-d129f5b7d9ae",
+        "17dc6e59-0711-5d4a-ac83-fc11c51500fc",
+        "fe7769a6-023e-5bc3-96a1-891ca9167066"
+      ],
+      "expected_path_edge_ids": [
+        [
+          "edge:d5241b73-292f-5270-bedf-ac74c355269a",
+          "edge:d4ff3dda-d6c4-54a0-93a2-bb9d10f22334",
+          "edge:1fa0d5d5-e40b-5dab-9c43-3da6ff440883"
+        ]
+      ],
+      "retrieved_path_edge_ids": [
+        [
+          "edge:d5241b73-292f-5270-bedf-ac74c355269a",
+          "edge:d4ff3dda-d6c4-54a0-93a2-bb9d10f22334",
+          "edge:1fa0d5d5-e40b-5dab-9c43-3da6ff440883"
+        ],
+        [
+          "edge:56d32102-dfa2-5e09-afcc-e5b42db7eabc",
+          "edge:ae1d9f18-e9ab-5969-a3e9-2f350eb6182c",
+          "edge:1fa0d5d5-e40b-5dab-9c43-3da6ff440883"
+        ],
+        [
+          "edge:56d32102-dfa2-5e09-afcc-e5b42db7eabc",
+          "edge:1f34c071-ae5b-5d0c-9dcf-49ef10abea13",
+          "edge:4651f7e3-c85c-5fad-9eb8-c3df5af14542"
+        ],
+        [
+          "edge:f5dddef6-ee5c-5b33-ba82-594d49a3348b"
+        ]
+      ],
+      "evidence_recall": 1.0,
+      "evidence_precision": 0.46153846153846156,
+      "entity_coverage": 1.0,
+      "path_recall": 1.0,
+      "citation_precision": 1.0,
+      "citation_recall": 0.16666666666666666,
+      "unsupported_citations": 0,
+      "required_fact_coverage": 1.0,
+      "expected_forbidden_facts": [],
+      "forbidden_fact_hits": [],
+      "stale_answer": false,
+      "refused": false,
+      "false_refusal": false,
+      "verifier_flag": false,
+      "retrieval_attempts": 0,
+      "max_vector_similarity": 0.7744159395598076,
+      "latency_ms": 23657.539641000767,
+      "prompt_tokens": 419,
+      "completion_tokens": 618,
+      "cost_usd": 0.0,
+      "decision": {
+        "retrieval_mode": "HYBRID_GRAPH",
+        "governance": "AUTO_APPROVE",
+        "disposition": "AUTO_APPROVE",
+        "risk_score": 0.0,
+        "confidence": 0.5,
+        "reason_codes": [
+          "evaluation_fixed_mode"
+        ],
+        "alpha": 0.5,
+        "provider": "evaluation"
+      },
+      "correctness": true,
+      "error": null
+    },
+    {
+      "case_id": "multi-billing-ledger-encryption",
+      "category": "multi_hop",
+      "mode": "HYBRID_GRAPH",
+      "query": "Which encryption policy governs the ledger used by Billing Service?",
+      "answer": "Encryption Policy governs the ledger used by Billing Service",
+      "expected_evidence_ids": [
+        "chunk:4778cbd3-432f-55f0-89a0-20d0e8852d16",
+        "chunk:8ee9fc48-5e15-54d5-933e-68c1d286940e",
+        "edge:0c772f08-43e3-5e11-8420-b53927cdb580",
+        "edge:f5dddef6-ee5c-5b33-ba82-594d49a3348b"
+      ],
+      "retrieved_evidence_ids": [
+        "chunk:4778cbd3-432f-55f0-89a0-20d0e8852d16",
+        "chunk:8ee9fc48-5e15-54d5-933e-68c1d286940e",
+        "chunk:bb95363e-0409-5ccc-9765-b5e8b4cee8aa",
+        "edge:08ecdb7e-e677-5835-95e7-6b2ce35a17f8",
+        "edge:0c772f08-43e3-5e11-8420-b53927cdb580",
+        "edge:1fa0d5d5-e40b-5dab-9c43-3da6ff440883",
+        "edge:de7e3cd5-e859-57ef-a34e-261eb9e5ff71",
+        "edge:f5dddef6-ee5c-5b33-ba82-594d49a3348b"
+      ],
+      "cited_evidence_ids": [
+        "chunk:4778cbd3-432f-55f0-89a0-20d0e8852d16",
+        "chunk:8ee9fc48-5e15-54d5-933e-68c1d286940e",
+        "edge:0c772f08-43e3-5e11-8420-b53927cdb580",
+        "edge:f5dddef6-ee5c-5b33-ba82-594d49a3348b"
+      ],
+      "expected_entity_ids": [
+        "badbe599-31eb-524c-bc5e-ebd8941721a8",
+        "105a419d-e278-5032-936a-d129f5b7d9ae",
+        "c534a653-7aaf-5f73-8f90-4374b763adfc"
+      ],
+      "linked_entity_ids": [
+        "105a419d-e278-5032-936a-d129f5b7d9ae",
+        "badbe599-31eb-524c-bc5e-ebd8941721a8",
+        "c534a653-7aaf-5f73-8f90-4374b763adfc"
+      ],
+      "expected_path_edge_ids": [
+        [
+          "edge:0c772f08-43e3-5e11-8420-b53927cdb580",
+          "edge:f5dddef6-ee5c-5b33-ba82-594d49a3348b"
+        ]
+      ],
+      "retrieved_path_edge_ids": [
+        [
+          "edge:0c772f08-43e3-5e11-8420-b53927cdb580",
+          "edge:f5dddef6-ee5c-5b33-ba82-594d49a3348b"
+        ],
+        [
+          "edge:0c772f08-43e3-5e11-8420-b53927cdb580",
+          "edge:1fa0d5d5-e40b-5dab-9c43-3da6ff440883"
+        ],
+        [
+          "edge:08ecdb7e-e677-5835-95e7-6b2ce35a17f8",
+          "edge:de7e3cd5-e859-57ef-a34e-261eb9e5ff71"
+        ]
+      ],
+      "evidence_recall": 1.0,
+      "evidence_precision": 0.5,
+      "entity_coverage": 1.0,
+      "path_recall": 1.0,
+      "citation_precision": 1.0,
+      "citation_recall": 1.0,
+      "unsupported_citations": 0,
+      "required_fact_coverage": 0.5,
+      "expected_forbidden_facts": [],
+      "forbidden_fact_hits": [],
+      "stale_answer": false,
+      "refused": false,
+      "false_refusal": false,
+      "verifier_flag": false,
+      "retrieval_attempts": 0,
+      "max_vector_similarity": 0.5713695281244391,
+      "latency_ms": 20884.811995001655,
+      "prompt_tokens": 358,
+      "completion_tokens": 512,
+      "cost_usd": 0.0,
+      "decision": {
+        "retrieval_mode": "HYBRID_GRAPH",
+        "governance": "AUTO_APPROVE",
+        "disposition": "AUTO_APPROVE",
+        "risk_score": 0.0,
+        "confidence": 0.5,
+        "reason_codes": [
+          "evaluation_fixed_mode"
+        ],
+        "alpha": 0.5,
+        "provider": "evaluation"
+      },
+      "correctness": false,
+      "error": null
+    },
+    {
+      "case_id": "multi-fraud-customer-retention",
+      "category": "multi_hop",
+      "mode": "HYBRID_GRAPH",
+      "query": "Which retention policy governs the customer record used by Fraud Engine?",
+      "answer": "The customer record used by Fraud Engine is governed by the Retention Policy for customer data retention",
+      "expected_evidence_ids": [
+        "chunk:79a436f4-dd4c-56f7-9667-bfa3c9d997f8",
+        "chunk:bb95363e-0409-5ccc-9765-b5e8b4cee8aa",
+        "edge:1f34c071-ae5b-5d0c-9dcf-49ef10abea13",
+        "edge:4651f7e3-c85c-5fad-9eb8-c3df5af14542"
+      ],
+      "retrieved_evidence_ids": [
+        "chunk:4778cbd3-432f-55f0-89a0-20d0e8852d16",
+        "chunk:79a436f4-dd4c-56f7-9667-bfa3c9d997f8",
+        "chunk:bb95363e-0409-5ccc-9765-b5e8b4cee8aa",
+        "edge:1f34c071-ae5b-5d0c-9dcf-49ef10abea13",
+        "edge:1fa0d5d5-e40b-5dab-9c43-3da6ff440883",
+        "edge:4651f7e3-c85c-5fad-9eb8-c3df5af14542",
+        "edge:ae1d9f18-e9ab-5969-a3e9-2f350eb6182c",
+        "edge:de7e3cd5-e859-57ef-a34e-261eb9e5ff71"
+      ],
+      "cited_evidence_ids": [
+        "chunk:79a436f4-dd4c-56f7-9667-bfa3c9d997f8",
+        "chunk:bb95363e-0409-5ccc-9765-b5e8b4cee8aa",
+        "edge:1f34c071-ae5b-5d0c-9dcf-49ef10abea13",
+        "edge:4651f7e3-c85c-5fad-9eb8-c3df5af14542"
+      ],
+      "expected_entity_ids": [
+        "37cd254f-6bb2-56c4-b390-a17fe3ec4c19",
+        "f8176640-0094-5222-9f27-4f404f975008",
+        "17dc6e59-0711-5d4a-ac83-fc11c51500fc"
+      ],
+      "linked_entity_ids": [
+        "17dc6e59-0711-5d4a-ac83-fc11c51500fc",
+        "37cd254f-6bb2-56c4-b390-a17fe3ec4c19",
+        "f8176640-0094-5222-9f27-4f404f975008"
+      ],
+      "expected_path_edge_ids": [
+        [
+          "edge:1f34c071-ae5b-5d0c-9dcf-49ef10abea13",
+          "edge:4651f7e3-c85c-5fad-9eb8-c3df5af14542"
+        ]
+      ],
+      "retrieved_path_edge_ids": [
+        [
+          "edge:1f34c071-ae5b-5d0c-9dcf-49ef10abea13",
+          "edge:4651f7e3-c85c-5fad-9eb8-c3df5af14542"
+        ],
+        [
+          "edge:ae1d9f18-e9ab-5969-a3e9-2f350eb6182c",
+          "edge:1fa0d5d5-e40b-5dab-9c43-3da6ff440883"
+        ],
+        [
+          "edge:1f34c071-ae5b-5d0c-9dcf-49ef10abea13",
+          "edge:de7e3cd5-e859-57ef-a34e-261eb9e5ff71"
+        ]
+      ],
+      "evidence_recall": 1.0,
+      "evidence_precision": 0.5,
+      "entity_coverage": 1.0,
+      "path_recall": 1.0,
+      "citation_precision": 1.0,
+      "citation_recall": 1.0,
+      "unsupported_citations": 0,
+      "required_fact_coverage": 1.0,
+      "expected_forbidden_facts": [],
+      "forbidden_fact_hits": [],
+      "stale_answer": false,
+      "refused": false,
+      "false_refusal": false,
+      "verifier_flag": false,
+      "retrieval_attempts": 0,
+      "max_vector_similarity": 0.6545438325769667,
+      "latency_ms": 14851.004275999003,
+      "prompt_tokens": 354,
+      "completion_tokens": 413,
+      "cost_usd": 0.0,
+      "decision": {
+        "retrieval_mode": "HYBRID_GRAPH",
+        "governance": "AUTO_APPROVE",
+        "disposition": "AUTO_APPROVE",
+        "risk_score": 0.0,
+        "confidence": 0.5,
+        "reason_codes": [
+          "evaluation_fixed_mode"
+        ],
+        "alpha": 0.5,
+        "provider": "evaluation"
+      },
+      "correctness": true,
+      "error": null
+    },
+    {
+      "case_id": "multi-api-auth-ledger",
+      "category": "multi_hop",
+      "mode": "HYBRID_GRAPH",
+      "query": "Trace how Acme API reaches the ledger through authentication.",
+      "answer": "Acme API depends on Acme Auth Acme Auth depends on Acme Ledger Acme Auth stores refresh tokens in Acme Ledger",
+      "expected_evidence_ids": [
+        "chunk:b30c4d1c-04fb-5a7e-889a-537fa5102cf6",
+        "chunk:c5ecf2e1-12fd-57c2-9cf9-cce0185325f9",
+        "edge:5b8c291e-d1f3-50e3-ad77-b68d21d74e80",
+        "edge:f5fce12b-c964-509d-aa94-062154e78461"
+      ],
+      "retrieved_evidence_ids": [
+        "chunk:4778cbd3-432f-55f0-89a0-20d0e8852d16",
+        "chunk:b30c4d1c-04fb-5a7e-889a-537fa5102cf6",
+        "chunk:c5ecf2e1-12fd-57c2-9cf9-cce0185325f9",
+        "edge:1fa0d5d5-e40b-5dab-9c43-3da6ff440883",
+        "edge:5b8c291e-d1f3-50e3-ad77-b68d21d74e80",
+        "edge:d4ff3dda-d6c4-54a0-93a2-bb9d10f22334",
+        "edge:f5dddef6-ee5c-5b33-ba82-594d49a3348b",
+        "edge:f5fce12b-c964-509d-aa94-062154e78461"
+      ],
+      "cited_evidence_ids": [
+        "chunk:b30c4d1c-04fb-5a7e-889a-537fa5102cf6",
+        "chunk:c5ecf2e1-12fd-57c2-9cf9-cce0185325f9",
+        "edge:5b8c291e-d1f3-50e3-ad77-b68d21d74e80"
+      ],
+      "expected_entity_ids": [
+        "680209c1-3eb4-54ed-82bf-90acac68962c",
+        "02a353c3-b279-5071-bbe4-9620339eb135",
+        "105a419d-e278-5032-936a-d129f5b7d9ae"
+      ],
+      "linked_entity_ids": [
+        "02a353c3-b279-5071-bbe4-9620339eb135",
+        "105a419d-e278-5032-936a-d129f5b7d9ae",
+        "680209c1-3eb4-54ed-82bf-90acac68962c"
+      ],
+      "expected_path_edge_ids": [
+        [
+          "edge:f5fce12b-c964-509d-aa94-062154e78461",
+          "edge:5b8c291e-d1f3-50e3-ad77-b68d21d74e80"
+        ]
+      ],
+      "retrieved_path_edge_ids": [
+        [
+          "edge:f5fce12b-c964-509d-aa94-062154e78461",
+          "edge:5b8c291e-d1f3-50e3-ad77-b68d21d74e80"
+        ],
+        [
+          "edge:d4ff3dda-d6c4-54a0-93a2-bb9d10f22334"
+        ],
+        [
+          "edge:f5fce12b-c964-509d-aa94-062154e78461",
+          "edge:5b8c291e-d1f3-50e3-ad77-b68d21d74e80",
+          "edge:1fa0d5d5-e40b-5dab-9c43-3da6ff440883"
+        ],
+        [
+          "edge:5b8c291e-d1f3-50e3-ad77-b68d21d74e80",
+          "edge:f5dddef6-ee5c-5b33-ba82-594d49a3348b"
+        ]
+      ],
+      "evidence_recall": 1.0,
+      "evidence_precision": 0.5,
+      "entity_coverage": 1.0,
+      "path_recall": 1.0,
+      "citation_precision": 1.0,
+      "citation_recall": 0.75,
+      "unsupported_citations": 0,
+      "required_fact_coverage": 1.0,
+      "expected_forbidden_facts": [],
+      "forbidden_fact_hits": [],
+      "stale_answer": false,
+      "refused": false,
+      "false_refusal": false,
+      "verifier_flag": false,
+      "retrieval_attempts": 0,
+      "max_vector_similarity": 0.7594640209766588,
+      "latency_ms": 15987.167858000248,
+      "prompt_tokens": 399,
+      "completion_tokens": 561,
+      "cost_usd": 0.0,
+      "decision": {
+        "retrieval_mode": "HYBRID_GRAPH",
+        "governance": "AUTO_APPROVE",
+        "disposition": "AUTO_APPROVE",
+        "risk_score": 0.0,
+        "confidence": 0.5,
+        "reason_codes": [
+          "evaluation_fixed_mode"
+        ],
+        "alpha": 0.5,
+        "provider": "evaluation"
+      },
+      "correctness": true,
+      "error": null
+    },
+    {
+      "case_id": "multi-gateway-api-auth-ledger",
+      "category": "multi_hop",
+      "mode": "HYBRID_GRAPH",
+      "query": "How does Acme Gateway depend on the ledger through authentication?",
+      "answer": "Acme Gateway depends on Acme API, which depends on Acme Auth, which depends on Acme Ledger Acme Auth validates sessions and stores refresh tokens in Acme Ledger",
+      "expected_evidence_ids": [
+        "chunk:a60ad54d-17c4-5b46-8c52-fd52d520c465",
+        "chunk:b30c4d1c-04fb-5a7e-889a-537fa5102cf6",
+        "chunk:c5ecf2e1-12fd-57c2-9cf9-cce0185325f9",
+        "edge:5b8c291e-d1f3-50e3-ad77-b68d21d74e80",
+        "edge:d5241b73-292f-5270-bedf-ac74c355269a",
+        "edge:f5fce12b-c964-509d-aa94-062154e78461"
+      ],
+      "retrieved_evidence_ids": [
+        "chunk:4778cbd3-432f-55f0-89a0-20d0e8852d16",
+        "chunk:79a436f4-dd4c-56f7-9667-bfa3c9d997f8",
+        "chunk:a60ad54d-17c4-5b46-8c52-fd52d520c465",
+        "chunk:b30c4d1c-04fb-5a7e-889a-537fa5102cf6",
+        "chunk:c5ecf2e1-12fd-57c2-9cf9-cce0185325f9",
+        "edge:1fa0d5d5-e40b-5dab-9c43-3da6ff440883",
+        "edge:56d32102-dfa2-5e09-afcc-e5b42db7eabc",
+        "edge:5b8c291e-d1f3-50e3-ad77-b68d21d74e80",
+        "edge:ae1d9f18-e9ab-5969-a3e9-2f350eb6182c",
+        "edge:d4ff3dda-d6c4-54a0-93a2-bb9d10f22334",
+        "edge:d5241b73-292f-5270-bedf-ac74c355269a",
+        "edge:f5fce12b-c964-509d-aa94-062154e78461"
+      ],
+      "cited_evidence_ids": [
+        "chunk:a60ad54d-17c4-5b46-8c52-fd52d520c465",
+        "chunk:b30c4d1c-04fb-5a7e-889a-537fa5102cf6",
+        "chunk:c5ecf2e1-12fd-57c2-9cf9-cce0185325f9",
+        "edge:5b8c291e-d1f3-50e3-ad77-b68d21d74e80",
+        "edge:d5241b73-292f-5270-bedf-ac74c355269a",
+        "edge:f5fce12b-c964-509d-aa94-062154e78461"
+      ],
+      "expected_entity_ids": [
+        "fe7769a6-023e-5bc3-96a1-891ca9167066",
+        "02a353c3-b279-5071-bbe4-9620339eb135",
+        "105a419d-e278-5032-936a-d129f5b7d9ae"
+      ],
+      "linked_entity_ids": [
+        "02a353c3-b279-5071-bbe4-9620339eb135",
+        "105a419d-e278-5032-936a-d129f5b7d9ae",
+        "fe7769a6-023e-5bc3-96a1-891ca9167066"
+      ],
+      "expected_path_edge_ids": [
+        [
+          "edge:d5241b73-292f-5270-bedf-ac74c355269a",
+          "edge:f5fce12b-c964-509d-aa94-062154e78461",
+          "edge:5b8c291e-d1f3-50e3-ad77-b68d21d74e80"
+        ]
+      ],
+      "retrieved_path_edge_ids": [
+        [
+          "edge:d5241b73-292f-5270-bedf-ac74c355269a",
+          "edge:f5fce12b-c964-509d-aa94-062154e78461",
+          "edge:5b8c291e-d1f3-50e3-ad77-b68d21d74e80"
+        ],
+        [
+          "edge:d5241b73-292f-5270-bedf-ac74c355269a",
+          "edge:d4ff3dda-d6c4-54a0-93a2-bb9d10f22334"
+        ],
+        [
+          "edge:56d32102-dfa2-5e09-afcc-e5b42db7eabc",
+          "edge:ae1d9f18-e9ab-5969-a3e9-2f350eb6182c"
+        ],
+        [
+          "edge:5b8c291e-d1f3-50e3-ad77-b68d21d74e80",
+          "edge:1fa0d5d5-e40b-5dab-9c43-3da6ff440883"
+        ]
+      ],
+      "evidence_recall": 1.0,
+      "evidence_precision": 0.5,
+      "entity_coverage": 1.0,
+      "path_recall": 1.0,
+      "citation_precision": 1.0,
+      "citation_recall": 1.0,
+      "unsupported_citations": 0,
+      "required_fact_coverage": 1.0,
+      "expected_forbidden_facts": [],
+      "forbidden_fact_hits": [],
+      "stale_answer": false,
+      "refused": false,
+      "false_refusal": false,
+      "verifier_flag": false,
+      "retrieval_attempts": 0,
+      "max_vector_similarity": 0.7191498220891603,
+      "latency_ms": 28664.924580001752,
+      "prompt_tokens": 435,
+      "completion_tokens": 1071,
+      "cost_usd": 0.0,
+      "decision": {
+        "retrieval_mode": "HYBRID_GRAPH",
+        "governance": "AUTO_APPROVE",
+        "disposition": "AUTO_APPROVE",
+        "risk_score": 0.0,
+        "confidence": 0.5,
+        "reason_codes": [
+          "evaluation_fixed_mode"
+        ],
+        "alpha": 0.5,
+        "provider": "evaluation"
+      },
+      "correctness": true,
+      "error": null
+    },
+    {
+      "case_id": "multi-billing-customer-access",
+      "category": "multi_hop",
+      "mode": "HYBRID_GRAPH",
+      "query": "Which access policy governs the customer record contained by Billing Service?",
+      "answer": "Access Policy governs the customer record contained by Billing Service",
+      "expected_evidence_ids": [
+        "chunk:8ee9fc48-5e15-54d5-933e-68c1d286940e",
+        "chunk:bb95363e-0409-5ccc-9765-b5e8b4cee8aa",
+        "edge:08ecdb7e-e677-5835-95e7-6b2ce35a17f8",
+        "edge:de7e3cd5-e859-57ef-a34e-261eb9e5ff71"
+      ],
+      "retrieved_evidence_ids": [
+        "chunk:4778cbd3-432f-55f0-89a0-20d0e8852d16",
+        "chunk:8ee9fc48-5e15-54d5-933e-68c1d286940e",
+        "chunk:bb95363e-0409-5ccc-9765-b5e8b4cee8aa",
+        "edge:08ecdb7e-e677-5835-95e7-6b2ce35a17f8",
+        "edge:0c772f08-43e3-5e11-8420-b53927cdb580",
+        "edge:4651f7e3-c85c-5fad-9eb8-c3df5af14542",
+        "edge:de7e3cd5-e859-57ef-a34e-261eb9e5ff71",
+        "edge:f5dddef6-ee5c-5b33-ba82-594d49a3348b"
+      ],
+      "cited_evidence_ids": [
+        "chunk:8ee9fc48-5e15-54d5-933e-68c1d286940e",
+        "chunk:bb95363e-0409-5ccc-9765-b5e8b4cee8aa",
+        "edge:08ecdb7e-e677-5835-95e7-6b2ce35a17f8",
+        "edge:de7e3cd5-e859-57ef-a34e-261eb9e5ff71"
+      ],
+      "expected_entity_ids": [
+        "badbe599-31eb-524c-bc5e-ebd8941721a8",
+        "f8176640-0094-5222-9f27-4f404f975008",
+        "1e4ec1bf-0f67-55a1-aeb7-0f711a0db2a0"
+      ],
+      "linked_entity_ids": [
+        "1e4ec1bf-0f67-55a1-aeb7-0f711a0db2a0",
+        "badbe599-31eb-524c-bc5e-ebd8941721a8",
+        "f8176640-0094-5222-9f27-4f404f975008"
+      ],
+      "expected_path_edge_ids": [
+        [
+          "edge:08ecdb7e-e677-5835-95e7-6b2ce35a17f8",
+          "edge:de7e3cd5-e859-57ef-a34e-261eb9e5ff71"
+        ]
+      ],
+      "retrieved_path_edge_ids": [
+        [
+          "edge:08ecdb7e-e677-5835-95e7-6b2ce35a17f8",
+          "edge:de7e3cd5-e859-57ef-a34e-261eb9e5ff71"
+        ],
+        [
+          "edge:08ecdb7e-e677-5835-95e7-6b2ce35a17f8",
+          "edge:4651f7e3-c85c-5fad-9eb8-c3df5af14542"
+        ],
+        [
+          "edge:0c772f08-43e3-5e11-8420-b53927cdb580",
+          "edge:f5dddef6-ee5c-5b33-ba82-594d49a3348b"
+        ]
+      ],
+      "evidence_recall": 1.0,
+      "evidence_precision": 0.5,
+      "entity_coverage": 1.0,
+      "path_recall": 1.0,
+      "citation_precision": 1.0,
+      "citation_recall": 1.0,
+      "unsupported_citations": 0,
+      "required_fact_coverage": 1.0,
+      "expected_forbidden_facts": [],
+      "forbidden_fact_hits": [],
+      "stale_answer": false,
+      "refused": false,
+      "false_refusal": false,
+      "verifier_flag": false,
+      "retrieval_attempts": 0,
+      "max_vector_similarity": 0.6391680443937774,
+      "latency_ms": 11254.577218998747,
+      "prompt_tokens": 308,
+      "completion_tokens": 328,
+      "cost_usd": 0.0,
+      "decision": {
+        "retrieval_mode": "HYBRID_GRAPH",
+        "governance": "AUTO_APPROVE",
+        "disposition": "AUTO_APPROVE",
+        "risk_score": 0.0,
+        "confidence": 0.5,
+        "reason_codes": [
+          "evaluation_fixed_mode"
+        ],
+        "alpha": 0.5,
+        "provider": "evaluation"
+      },
+      "correctness": true,
+      "error": null
+    },
+    {
+      "case_id": "multi-fraud-ledger-encryption",
+      "category": "multi_hop",
+      "mode": "HYBRID_GRAPH",
+      "query": "Which encryption policy governs the ledger used by Fraud Engine?",
+      "answer": "Encryption Policy governs the ledger used by Fraud Engine",
+      "expected_evidence_ids": [
+        "chunk:4778cbd3-432f-55f0-89a0-20d0e8852d16",
+        "chunk:79a436f4-dd4c-56f7-9667-bfa3c9d997f8",
+        "edge:ae1d9f18-e9ab-5969-a3e9-2f350eb6182c",
+        "edge:f5dddef6-ee5c-5b33-ba82-594d49a3348b"
+      ],
+      "retrieved_evidence_ids": [
+        "chunk:4778cbd3-432f-55f0-89a0-20d0e8852d16",
+        "chunk:79a436f4-dd4c-56f7-9667-bfa3c9d997f8",
+        "chunk:bb95363e-0409-5ccc-9765-b5e8b4cee8aa",
+        "edge:1f34c071-ae5b-5d0c-9dcf-49ef10abea13",
+        "edge:1fa0d5d5-e40b-5dab-9c43-3da6ff440883",
+        "edge:4651f7e3-c85c-5fad-9eb8-c3df5af14542",
+        "edge:ae1d9f18-e9ab-5969-a3e9-2f350eb6182c",
+        "edge:f5dddef6-ee5c-5b33-ba82-594d49a3348b"
+      ],
+      "cited_evidence_ids": [
+        "chunk:4778cbd3-432f-55f0-89a0-20d0e8852d16",
+        "chunk:79a436f4-dd4c-56f7-9667-bfa3c9d997f8",
+        "edge:ae1d9f18-e9ab-5969-a3e9-2f350eb6182c",
+        "edge:f5dddef6-ee5c-5b33-ba82-594d49a3348b"
+      ],
+      "expected_entity_ids": [
+        "37cd254f-6bb2-56c4-b390-a17fe3ec4c19",
+        "105a419d-e278-5032-936a-d129f5b7d9ae",
+        "c534a653-7aaf-5f73-8f90-4374b763adfc"
+      ],
+      "linked_entity_ids": [
+        "105a419d-e278-5032-936a-d129f5b7d9ae",
+        "37cd254f-6bb2-56c4-b390-a17fe3ec4c19",
+        "c534a653-7aaf-5f73-8f90-4374b763adfc"
+      ],
+      "expected_path_edge_ids": [
+        [
+          "edge:ae1d9f18-e9ab-5969-a3e9-2f350eb6182c",
+          "edge:f5dddef6-ee5c-5b33-ba82-594d49a3348b"
+        ]
+      ],
+      "retrieved_path_edge_ids": [
+        [
+          "edge:ae1d9f18-e9ab-5969-a3e9-2f350eb6182c",
+          "edge:f5dddef6-ee5c-5b33-ba82-594d49a3348b"
+        ],
+        [
+          "edge:ae1d9f18-e9ab-5969-a3e9-2f350eb6182c",
+          "edge:1fa0d5d5-e40b-5dab-9c43-3da6ff440883"
+        ],
+        [
+          "edge:1f34c071-ae5b-5d0c-9dcf-49ef10abea13",
+          "edge:4651f7e3-c85c-5fad-9eb8-c3df5af14542"
+        ]
+      ],
+      "evidence_recall": 1.0,
+      "evidence_precision": 0.5,
+      "entity_coverage": 1.0,
+      "path_recall": 1.0,
+      "citation_precision": 1.0,
+      "citation_recall": 1.0,
+      "unsupported_citations": 0,
+      "required_fact_coverage": 0.5,
+      "expected_forbidden_facts": [],
+      "forbidden_fact_hits": [],
+      "stale_answer": false,
+      "refused": false,
+      "false_refusal": false,
+      "verifier_flag": false,
+      "retrieval_attempts": 0,
+      "max_vector_similarity": 0.5784553868304886,
+      "latency_ms": 15666.715270999703,
+      "prompt_tokens": 326,
+      "completion_tokens": 518,
+      "cost_usd": 0.0,
+      "decision": {
+        "retrieval_mode": "HYBRID_GRAPH",
+        "governance": "AUTO_APPROVE",
+        "disposition": "AUTO_APPROVE",
+        "risk_score": 0.0,
+        "confidence": 0.5,
+        "reason_codes": [
+          "evaluation_fixed_mode"
+        ],
+        "alpha": 0.5,
+        "provider": "evaluation"
+      },
+      "correctness": false,
+      "error": null
+    },
+    {
+      "case_id": "multi-datalake-ledger-retention",
+      "category": "multi_hop",
+      "mode": "HYBRID_GRAPH",
+      "query": "Which retention policy governs the ledger used by Data Lake?",
+      "answer": "The ledger used by Data Lake (Acme Ledger) is governed by the Retention Policy for seven-year retention",
+      "expected_evidence_ids": [
+        "chunk:4778cbd3-432f-55f0-89a0-20d0e8852d16",
+        "chunk:ae166412-aa01-5d60-98a9-d8a7043ca10b",
+        "edge:1fa0d5d5-e40b-5dab-9c43-3da6ff440883",
+        "edge:7ca9c59b-e018-5055-bdd6-19e1d95c852b"
+      ],
+      "retrieved_evidence_ids": [
+        "chunk:4778cbd3-432f-55f0-89a0-20d0e8852d16",
+        "chunk:ae166412-aa01-5d60-98a9-d8a7043ca10b",
+        "edge:1fa0d5d5-e40b-5dab-9c43-3da6ff440883",
+        "edge:7ca9c59b-e018-5055-bdd6-19e1d95c852b",
+        "edge:f5dddef6-ee5c-5b33-ba82-594d49a3348b"
+      ],
+      "cited_evidence_ids": [
+        "chunk:4778cbd3-432f-55f0-89a0-20d0e8852d16"
+      ],
+      "expected_entity_ids": [
+        "b80b983b-476f-523a-a882-d80f0c9cf02c",
+        "105a419d-e278-5032-936a-d129f5b7d9ae",
+        "17dc6e59-0711-5d4a-ac83-fc11c51500fc"
+      ],
+      "linked_entity_ids": [
+        "105a419d-e278-5032-936a-d129f5b7d9ae",
+        "17dc6e59-0711-5d4a-ac83-fc11c51500fc",
+        "b80b983b-476f-523a-a882-d80f0c9cf02c"
+      ],
+      "expected_path_edge_ids": [
+        [
+          "edge:7ca9c59b-e018-5055-bdd6-19e1d95c852b",
+          "edge:1fa0d5d5-e40b-5dab-9c43-3da6ff440883"
+        ]
+      ],
+      "retrieved_path_edge_ids": [
+        [
+          "edge:7ca9c59b-e018-5055-bdd6-19e1d95c852b",
+          "edge:1fa0d5d5-e40b-5dab-9c43-3da6ff440883"
+        ],
+        [
+          "edge:7ca9c59b-e018-5055-bdd6-19e1d95c852b",
+          "edge:f5dddef6-ee5c-5b33-ba82-594d49a3348b"
+        ]
+      ],
+      "evidence_recall": 1.0,
+      "evidence_precision": 0.8,
+      "entity_coverage": 1.0,
+      "path_recall": 1.0,
+      "citation_precision": 1.0,
+      "citation_recall": 0.25,
+      "unsupported_citations": 0,
+      "required_fact_coverage": 1.0,
+      "expected_forbidden_facts": [],
+      "forbidden_fact_hits": [],
+      "stale_answer": false,
+      "refused": false,
+      "false_refusal": false,
+      "verifier_flag": false,
+      "retrieval_attempts": 0,
+      "max_vector_similarity": 0.6155544200301947,
+      "latency_ms": 15975.041571000475,
+      "prompt_tokens": 295,
+      "completion_tokens": 556,
+      "cost_usd": 0.0,
+      "decision": {
+        "retrieval_mode": "HYBRID_GRAPH",
+        "governance": "AUTO_APPROVE",
+        "disposition": "AUTO_APPROVE",
+        "risk_score": 0.0,
+        "confidence": 0.5,
+        "reason_codes": [
+          "evaluation_fixed_mode"
+        ],
+        "alpha": 0.5,
+        "provider": "evaluation"
+      },
+      "correctness": true,
+      "error": null
+    },
+    {
+      "case_id": "multi-audit-customer-retention",
+      "category": "multi_hop",
+      "mode": "HYBRID_GRAPH",
+      "query": "Which retention policy governs the customer record contained in Audit Log?",
+      "answer": "Customer Record is governed by the Retention Policy for customer data retention",
+      "expected_evidence_ids": [
+        "chunk:3b97f250-53ad-5eff-bc1a-789b192cbc22",
+        "chunk:bb95363e-0409-5ccc-9765-b5e8b4cee8aa",
+        "edge:4651f7e3-c85c-5fad-9eb8-c3df5af14542",
+        "edge:c50456ee-2677-54df-a12a-8d125c1fe2d7"
+      ],
+      "retrieved_evidence_ids": [
+        "chunk:3b97f250-53ad-5eff-bc1a-789b192cbc22",
+        "chunk:bb95363e-0409-5ccc-9765-b5e8b4cee8aa",
+        "edge:4651f7e3-c85c-5fad-9eb8-c3df5af14542",
+        "edge:895058ce-3b01-58f5-95ca-b9aae5642be1",
+        "edge:c50456ee-2677-54df-a12a-8d125c1fe2d7",
+        "edge:de7e3cd5-e859-57ef-a34e-261eb9e5ff71"
+      ],
+      "cited_evidence_ids": [
+        "chunk:bb95363e-0409-5ccc-9765-b5e8b4cee8aa"
+      ],
+      "expected_entity_ids": [
+        "d42044df-385c-5454-9ae5-9846c820b8fb",
+        "f8176640-0094-5222-9f27-4f404f975008",
+        "17dc6e59-0711-5d4a-ac83-fc11c51500fc"
+      ],
+      "linked_entity_ids": [
+        "17dc6e59-0711-5d4a-ac83-fc11c51500fc",
+        "d42044df-385c-5454-9ae5-9846c820b8fb",
+        "f8176640-0094-5222-9f27-4f404f975008"
+      ],
+      "expected_path_edge_ids": [
+        [
+          "edge:c50456ee-2677-54df-a12a-8d125c1fe2d7",
+          "edge:4651f7e3-c85c-5fad-9eb8-c3df5af14542"
+        ]
+      ],
+      "retrieved_path_edge_ids": [
+        [
+          "edge:c50456ee-2677-54df-a12a-8d125c1fe2d7",
+          "edge:4651f7e3-c85c-5fad-9eb8-c3df5af14542"
+        ],
+        [
+          "edge:c50456ee-2677-54df-a12a-8d125c1fe2d7",
+          "edge:de7e3cd5-e859-57ef-a34e-261eb9e5ff71"
+        ],
+        [
+          "edge:895058ce-3b01-58f5-95ca-b9aae5642be1"
+        ]
+      ],
+      "evidence_recall": 1.0,
+      "evidence_precision": 0.6666666666666666,
+      "entity_coverage": 1.0,
+      "path_recall": 1.0,
+      "citation_precision": 1.0,
+      "citation_recall": 0.25,
+      "unsupported_citations": 0,
+      "required_fact_coverage": 1.0,
+      "expected_forbidden_facts": [],
+      "forbidden_fact_hits": [],
+      "stale_answer": false,
+      "refused": false,
+      "false_refusal": false,
+      "verifier_flag": false,
+      "retrieval_attempts": 0,
+      "max_vector_similarity": 0.7224296547743377,
+      "latency_ms": 24885.82331499856,
+      "prompt_tokens": 289,
+      "completion_tokens": 845,
+      "cost_usd": 0.0,
+      "decision": {
+        "retrieval_mode": "HYBRID_GRAPH",
+        "governance": "AUTO_APPROVE",
+        "disposition": "AUTO_APPROVE",
+        "risk_score": 0.0,
+        "confidence": 0.5,
+        "reason_codes": [
+          "evaluation_fixed_mode"
+        ],
+        "alpha": 0.5,
+        "provider": "evaluation"
+      },
+      "correctness": true,
+      "error": null
+    },
+    {
+      "case_id": "multi-gateway-fraud-customer",
+      "category": "multi_hop",
+      "mode": "HYBRID_GRAPH",
+      "query": "Which customer record does Acme Gateway reach through Fraud Engine?",
+      "answer": "Acme Gateway reaches Customer Record via Fraud Engine",
+      "expected_evidence_ids": [
+        "chunk:79a436f4-dd4c-56f7-9667-bfa3c9d997f8",
+        "chunk:a60ad54d-17c4-5b46-8c52-fd52d520c465",
+        "edge:1f34c071-ae5b-5d0c-9dcf-49ef10abea13",
+        "edge:56d32102-dfa2-5e09-afcc-e5b42db7eabc"
+      ],
+      "retrieved_evidence_ids": [
+        "chunk:79a436f4-dd4c-56f7-9667-bfa3c9d997f8",
+        "chunk:a60ad54d-17c4-5b46-8c52-fd52d520c465",
+        "chunk:bb95363e-0409-5ccc-9765-b5e8b4cee8aa",
+        "edge:1f34c071-ae5b-5d0c-9dcf-49ef10abea13",
+        "edge:4651f7e3-c85c-5fad-9eb8-c3df5af14542",
+        "edge:56d32102-dfa2-5e09-afcc-e5b42db7eabc",
+        "edge:ae1d9f18-e9ab-5969-a3e9-2f350eb6182c",
+        "edge:de7e3cd5-e859-57ef-a34e-261eb9e5ff71"
+      ],
+      "cited_evidence_ids": [
+        "chunk:79a436f4-dd4c-56f7-9667-bfa3c9d997f8",
+        "chunk:a60ad54d-17c4-5b46-8c52-fd52d520c465",
+        "edge:1f34c071-ae5b-5d0c-9dcf-49ef10abea13",
+        "edge:56d32102-dfa2-5e09-afcc-e5b42db7eabc"
+      ],
+      "expected_entity_ids": [
+        "fe7769a6-023e-5bc3-96a1-891ca9167066",
+        "37cd254f-6bb2-56c4-b390-a17fe3ec4c19",
+        "f8176640-0094-5222-9f27-4f404f975008"
+      ],
+      "linked_entity_ids": [
+        "37cd254f-6bb2-56c4-b390-a17fe3ec4c19",
+        "f8176640-0094-5222-9f27-4f404f975008",
+        "fe7769a6-023e-5bc3-96a1-891ca9167066"
+      ],
+      "expected_path_edge_ids": [
+        [
+          "edge:56d32102-dfa2-5e09-afcc-e5b42db7eabc",
+          "edge:1f34c071-ae5b-5d0c-9dcf-49ef10abea13"
+        ]
+      ],
+      "retrieved_path_edge_ids": [
+        [
+          "edge:56d32102-dfa2-5e09-afcc-e5b42db7eabc",
+          "edge:1f34c071-ae5b-5d0c-9dcf-49ef10abea13"
+        ],
+        [
+          "edge:56d32102-dfa2-5e09-afcc-e5b42db7eabc",
+          "edge:1f34c071-ae5b-5d0c-9dcf-49ef10abea13",
+          "edge:4651f7e3-c85c-5fad-9eb8-c3df5af14542"
+        ],
+        [
+          "edge:56d32102-dfa2-5e09-afcc-e5b42db7eabc",
+          "edge:1f34c071-ae5b-5d0c-9dcf-49ef10abea13",
+          "edge:de7e3cd5-e859-57ef-a34e-261eb9e5ff71"
+        ],
+        [
+          "edge:ae1d9f18-e9ab-5969-a3e9-2f350eb6182c"
+        ]
+      ],
+      "evidence_recall": 1.0,
+      "evidence_precision": 0.5,
+      "entity_coverage": 1.0,
+      "path_recall": 1.0,
+      "citation_precision": 1.0,
+      "citation_recall": 1.0,
+      "unsupported_citations": 0,
+      "required_fact_coverage": 1.0,
+      "expected_forbidden_facts": [],
+      "forbidden_fact_hits": [],
+      "stale_answer": false,
+      "refused": false,
+      "false_refusal": false,
+      "verifier_flag": false,
+      "retrieval_attempts": 0,
+      "max_vector_similarity": 0.7657059537492412,
+      "latency_ms": 7710.820635000346,
+      "prompt_tokens": 339,
+      "completion_tokens": 164,
+      "cost_usd": 0.0,
+      "decision": {
+        "retrieval_mode": "HYBRID_GRAPH",
+        "governance": "AUTO_APPROVE",
+        "disposition": "AUTO_APPROVE",
+        "risk_score": 0.0,
+        "confidence": 0.5,
+        "reason_codes": [
+          "evaluation_fixed_mode"
+        ],
+        "alpha": 0.5,
+        "provider": "evaluation"
+      },
+      "correctness": true,
+      "error": null
+    },
+    {
+      "case_id": "multi-gateway-api-ledger-encryption",
+      "category": "multi_hop",
+      "mode": "HYBRID_GRAPH",
+      "query": "Which encryption policy governs the ledger reached from Acme Gateway?",
+      "answer": "Acme Ledger is governed by the Encryption Policy for AES-256 encryption at rest",
+      "expected_evidence_ids": [
+        "chunk:4778cbd3-432f-55f0-89a0-20d0e8852d16",
+        "chunk:a60ad54d-17c4-5b46-8c52-fd52d520c465",
+        "chunk:c5ecf2e1-12fd-57c2-9cf9-cce0185325f9",
+        "edge:d4ff3dda-d6c4-54a0-93a2-bb9d10f22334",
+        "edge:d5241b73-292f-5270-bedf-ac74c355269a",
+        "edge:f5dddef6-ee5c-5b33-ba82-594d49a3348b"
+      ],
+      "retrieved_evidence_ids": [
+        "chunk:4778cbd3-432f-55f0-89a0-20d0e8852d16",
+        "chunk:79a436f4-dd4c-56f7-9667-bfa3c9d997f8",
+        "chunk:a60ad54d-17c4-5b46-8c52-fd52d520c465",
+        "chunk:b30c4d1c-04fb-5a7e-889a-537fa5102cf6",
+        "chunk:c5ecf2e1-12fd-57c2-9cf9-cce0185325f9",
+        "edge:1fa0d5d5-e40b-5dab-9c43-3da6ff440883",
+        "edge:56d32102-dfa2-5e09-afcc-e5b42db7eabc",
+        "edge:5b8c291e-d1f3-50e3-ad77-b68d21d74e80",
+        "edge:ae1d9f18-e9ab-5969-a3e9-2f350eb6182c",
+        "edge:d4ff3dda-d6c4-54a0-93a2-bb9d10f22334",
+        "edge:d5241b73-292f-5270-bedf-ac74c355269a",
+        "edge:f5dddef6-ee5c-5b33-ba82-594d49a3348b",
+        "edge:f5fce12b-c964-509d-aa94-062154e78461"
+      ],
+      "cited_evidence_ids": [
+        "chunk:4778cbd3-432f-55f0-89a0-20d0e8852d16"
+      ],
+      "expected_entity_ids": [
+        "fe7769a6-023e-5bc3-96a1-891ca9167066",
+        "105a419d-e278-5032-936a-d129f5b7d9ae",
+        "c534a653-7aaf-5f73-8f90-4374b763adfc"
+      ],
+      "linked_entity_ids": [
+        "105a419d-e278-5032-936a-d129f5b7d9ae",
+        "c534a653-7aaf-5f73-8f90-4374b763adfc",
+        "fe7769a6-023e-5bc3-96a1-891ca9167066"
+      ],
+      "expected_path_edge_ids": [
+        [
+          "edge:d5241b73-292f-5270-bedf-ac74c355269a",
+          "edge:d4ff3dda-d6c4-54a0-93a2-bb9d10f22334",
+          "edge:f5dddef6-ee5c-5b33-ba82-594d49a3348b"
+        ]
+      ],
+      "retrieved_path_edge_ids": [
+        [
+          "edge:d5241b73-292f-5270-bedf-ac74c355269a",
+          "edge:d4ff3dda-d6c4-54a0-93a2-bb9d10f22334",
+          "edge:f5dddef6-ee5c-5b33-ba82-594d49a3348b"
+        ],
+        [
+          "edge:56d32102-dfa2-5e09-afcc-e5b42db7eabc",
+          "edge:ae1d9f18-e9ab-5969-a3e9-2f350eb6182c",
+          "edge:f5dddef6-ee5c-5b33-ba82-594d49a3348b"
+        ],
+        [
+          "edge:d5241b73-292f-5270-bedf-ac74c355269a",
+          "edge:f5fce12b-c964-509d-aa94-062154e78461",
+          "edge:5b8c291e-d1f3-50e3-ad77-b68d21d74e80"
+        ],
+        [
+          "edge:1fa0d5d5-e40b-5dab-9c43-3da6ff440883"
+        ]
+      ],
+      "evidence_recall": 1.0,
+      "evidence_precision": 0.46153846153846156,
+      "entity_coverage": 1.0,
+      "path_recall": 1.0,
+      "citation_precision": 1.0,
+      "citation_recall": 0.16666666666666666,
+      "unsupported_citations": 0,
+      "required_fact_coverage": 1.0,
+      "expected_forbidden_facts": [],
+      "forbidden_fact_hits": [],
+      "stale_answer": false,
+      "refused": false,
+      "false_refusal": false,
+      "verifier_flag": false,
+      "retrieval_attempts": 0,
+      "max_vector_similarity": 0.7185561388532643,
+      "latency_ms": 16063.205615999323,
+      "prompt_tokens": 444,
+      "completion_tokens": 665,
+      "cost_usd": 0.0,
+      "decision": {
+        "retrieval_mode": "HYBRID_GRAPH",
+        "governance": "AUTO_APPROVE",
+        "disposition": "AUTO_APPROVE",
+        "risk_score": 0.0,
+        "confidence": 0.5,
+        "reason_codes": [
+          "evaluation_fixed_mode"
+        ],
+        "alpha": 0.5,
+        "provider": "evaluation"
+      },
+      "correctness": true,
+      "error": null
+    },
+    {
+      "case_id": "multi-billing-two-policies",
+      "category": "multi_hop",
+      "mode": "HYBRID_GRAPH",
+      "query": "Trace Billing Service to both its ledger retention policy and its customer access policy.",
+      "answer": "Billing Service depends on Acme Ledger, which is governed by Retention Policy. Billing Service contains Customer Record, which is governed by Access Policy.",
+      "expected_evidence_ids": [
+        "chunk:4778cbd3-432f-55f0-89a0-20d0e8852d16",
+        "chunk:8ee9fc48-5e15-54d5-933e-68c1d286940e",
+        "chunk:bb95363e-0409-5ccc-9765-b5e8b4cee8aa",
+        "edge:08ecdb7e-e677-5835-95e7-6b2ce35a17f8",
+        "edge:0c772f08-43e3-5e11-8420-b53927cdb580",
+        "edge:1fa0d5d5-e40b-5dab-9c43-3da6ff440883",
+        "edge:de7e3cd5-e859-57ef-a34e-261eb9e5ff71"
+      ],
+      "retrieved_evidence_ids": [
+        "chunk:4778cbd3-432f-55f0-89a0-20d0e8852d16",
+        "chunk:8ee9fc48-5e15-54d5-933e-68c1d286940e",
+        "chunk:bb95363e-0409-5ccc-9765-b5e8b4cee8aa",
+        "edge:08ecdb7e-e677-5835-95e7-6b2ce35a17f8",
+        "edge:0c772f08-43e3-5e11-8420-b53927cdb580",
+        "edge:1fa0d5d5-e40b-5dab-9c43-3da6ff440883",
+        "edge:4651f7e3-c85c-5fad-9eb8-c3df5af14542",
+        "edge:de7e3cd5-e859-57ef-a34e-261eb9e5ff71",
+        "edge:f5dddef6-ee5c-5b33-ba82-594d49a3348b"
+      ],
+      "cited_evidence_ids": [
+        "chunk:4778cbd3-432f-55f0-89a0-20d0e8852d16",
+        "chunk:8ee9fc48-5e15-54d5-933e-68c1d286940e",
+        "chunk:bb95363e-0409-5ccc-9765-b5e8b4cee8aa",
+        "edge:08ecdb7e-e677-5835-95e7-6b2ce35a17f8",
+        "edge:0c772f08-43e3-5e11-8420-b53927cdb580",
+        "edge:1fa0d5d5-e40b-5dab-9c43-3da6ff440883",
+        "edge:de7e3cd5-e859-57ef-a34e-261eb9e5ff71"
+      ],
+      "expected_entity_ids": [
+        "badbe599-31eb-524c-bc5e-ebd8941721a8",
+        "105a419d-e278-5032-936a-d129f5b7d9ae",
+        "17dc6e59-0711-5d4a-ac83-fc11c51500fc",
+        "f8176640-0094-5222-9f27-4f404f975008",
+        "1e4ec1bf-0f67-55a1-aeb7-0f711a0db2a0"
+      ],
+      "linked_entity_ids": [
+        "105a419d-e278-5032-936a-d129f5b7d9ae",
+        "17dc6e59-0711-5d4a-ac83-fc11c51500fc",
+        "1e4ec1bf-0f67-55a1-aeb7-0f711a0db2a0",
+        "badbe599-31eb-524c-bc5e-ebd8941721a8",
+        "f8176640-0094-5222-9f27-4f404f975008"
+      ],
+      "expected_path_edge_ids": [
+        [
+          "edge:0c772f08-43e3-5e11-8420-b53927cdb580",
+          "edge:1fa0d5d5-e40b-5dab-9c43-3da6ff440883"
+        ],
+        [
+          "edge:08ecdb7e-e677-5835-95e7-6b2ce35a17f8",
+          "edge:de7e3cd5-e859-57ef-a34e-261eb9e5ff71"
+        ]
+      ],
+      "retrieved_path_edge_ids": [
+        [
+          "edge:08ecdb7e-e677-5835-95e7-6b2ce35a17f8",
+          "edge:de7e3cd5-e859-57ef-a34e-261eb9e5ff71"
+        ],
+        [
+          "edge:08ecdb7e-e677-5835-95e7-6b2ce35a17f8",
+          "edge:4651f7e3-c85c-5fad-9eb8-c3df5af14542"
+        ],
+        [
+          "edge:0c772f08-43e3-5e11-8420-b53927cdb580",
+          "edge:1fa0d5d5-e40b-5dab-9c43-3da6ff440883"
+        ],
+        [
+          "edge:f5dddef6-ee5c-5b33-ba82-594d49a3348b"
+        ]
+      ],
+      "evidence_recall": 1.0,
+      "evidence_precision": 0.7777777777777778,
+      "entity_coverage": 1.0,
+      "path_recall": 1.0,
+      "citation_precision": 1.0,
+      "citation_recall": 1.0,
+      "unsupported_citations": 0,
+      "required_fact_coverage": 1.0,
+      "expected_forbidden_facts": [],
+      "forbidden_fact_hits": [],
+      "stale_answer": false,
+      "refused": false,
+      "false_refusal": false,
+      "verifier_flag": false,
+      "retrieval_attempts": 0,
+      "max_vector_similarity": 0.5637737073280485,
+      "latency_ms": 44835.38856600171,
+      "prompt_tokens": 374,
+      "completion_tokens": 1458,
+      "cost_usd": 0.0,
+      "decision": {
+        "retrieval_mode": "HYBRID_GRAPH",
+        "governance": "AUTO_APPROVE",
+        "disposition": "AUTO_APPROVE",
+        "risk_score": 0.0,
+        "confidence": 0.5,
+        "reason_codes": [
+          "evaluation_fixed_mode"
+        ],
+        "alpha": 0.5,
+        "provider": "evaluation"
+      },
+      "correctness": true,
+      "error": null
+    },
+    {
+      "case_id": "ambiguous-ledger",
+      "category": "ambiguous",
+      "mode": "HYBRID_GRAPH",
+      "query": "Which policy governs the ledger?",
+      "answer": "Acme Ledger is governed by the Retention Policy Acme Ledger is governed by the Encryption Policy",
+      "expected_evidence_ids": [
+        "chunk:4778cbd3-432f-55f0-89a0-20d0e8852d16",
+        "edge:1fa0d5d5-e40b-5dab-9c43-3da6ff440883",
+        "edge:f5dddef6-ee5c-5b33-ba82-594d49a3348b"
+      ],
+      "retrieved_evidence_ids": [
+        "chunk:4778cbd3-432f-55f0-89a0-20d0e8852d16",
+        "edge:1fa0d5d5-e40b-5dab-9c43-3da6ff440883",
+        "edge:f5dddef6-ee5c-5b33-ba82-594d49a3348b"
+      ],
+      "cited_evidence_ids": [
+        "chunk:4778cbd3-432f-55f0-89a0-20d0e8852d16",
+        "edge:1fa0d5d5-e40b-5dab-9c43-3da6ff440883",
+        "edge:f5dddef6-ee5c-5b33-ba82-594d49a3348b"
+      ],
+      "expected_entity_ids": [
+        "105a419d-e278-5032-936a-d129f5b7d9ae"
+      ],
+      "linked_entity_ids": [
+        "105a419d-e278-5032-936a-d129f5b7d9ae"
+      ],
+      "expected_path_edge_ids": [],
+      "retrieved_path_edge_ids": [
+        [
+          "edge:1fa0d5d5-e40b-5dab-9c43-3da6ff440883"
+        ],
+        [
+          "edge:f5dddef6-ee5c-5b33-ba82-594d49a3348b"
+        ]
+      ],
+      "evidence_recall": 1.0,
+      "evidence_precision": 1.0,
+      "entity_coverage": 1.0,
+      "path_recall": 1.0,
+      "citation_precision": 1.0,
+      "citation_recall": 1.0,
+      "unsupported_citations": 0,
+      "required_fact_coverage": 1.0,
+      "expected_forbidden_facts": [],
+      "forbidden_fact_hits": [],
+      "stale_answer": false,
+      "refused": false,
+      "false_refusal": false,
+      "verifier_flag": false,
+      "retrieval_attempts": 0,
+      "max_vector_similarity": 0.6453007035792415,
+      "latency_ms": 9623.501385000054,
+      "prompt_tokens": 253,
+      "completion_tokens": 269,
+      "cost_usd": 0.0,
+      "decision": {
+        "retrieval_mode": "HYBRID_GRAPH",
+        "governance": "AUTO_APPROVE",
+        "disposition": "AUTO_APPROVE",
+        "risk_score": 0.0,
+        "confidence": 0.5,
+        "reason_codes": [
+          "evaluation_fixed_mode"
+        ],
+        "alpha": 0.5,
+        "provider": "evaluation"
+      },
+      "correctness": true,
+      "error": null
+    },
+    {
+      "case_id": "ambiguous-auth",
+      "category": "ambiguous",
+      "mode": "HYBRID_GRAPH",
+      "query": "What does the auth service depend on?",
+      "answer": "Acme Auth depends on Acme Ledger",
+      "expected_evidence_ids": [
+        "chunk:b30c4d1c-04fb-5a7e-889a-537fa5102cf6",
+        "edge:5b8c291e-d1f3-50e3-ad77-b68d21d74e80"
+      ],
+      "retrieved_evidence_ids": [
+        "chunk:4778cbd3-432f-55f0-89a0-20d0e8852d16",
+        "chunk:b30c4d1c-04fb-5a7e-889a-537fa5102cf6",
+        "edge:1fa0d5d5-e40b-5dab-9c43-3da6ff440883",
+        "edge:5b8c291e-d1f3-50e3-ad77-b68d21d74e80",
+        "edge:f5dddef6-ee5c-5b33-ba82-594d49a3348b"
+      ],
+      "cited_evidence_ids": [
+        "chunk:b30c4d1c-04fb-5a7e-889a-537fa5102cf6",
+        "edge:5b8c291e-d1f3-50e3-ad77-b68d21d74e80"
+      ],
+      "expected_entity_ids": [
+        "02a353c3-b279-5071-bbe4-9620339eb135"
+      ],
+      "linked_entity_ids": [
+        "02a353c3-b279-5071-bbe4-9620339eb135"
+      ],
+      "expected_path_edge_ids": [],
+      "retrieved_path_edge_ids": [
+        [
+          "edge:5b8c291e-d1f3-50e3-ad77-b68d21d74e80"
+        ],
+        [
+          "edge:5b8c291e-d1f3-50e3-ad77-b68d21d74e80",
+          "edge:1fa0d5d5-e40b-5dab-9c43-3da6ff440883"
+        ],
+        [
+          "edge:5b8c291e-d1f3-50e3-ad77-b68d21d74e80",
+          "edge:f5dddef6-ee5c-5b33-ba82-594d49a3348b"
+        ]
+      ],
+      "evidence_recall": 1.0,
+      "evidence_precision": 0.4,
+      "entity_coverage": 1.0,
+      "path_recall": 1.0,
+      "citation_precision": 1.0,
+      "citation_recall": 1.0,
+      "unsupported_citations": 0,
+      "required_fact_coverage": 1.0,
+      "expected_forbidden_facts": [],
+      "forbidden_fact_hits": [],
+      "stale_answer": false,
+      "refused": false,
+      "false_refusal": false,
+      "verifier_flag": false,
+      "retrieval_attempts": 0,
+      "max_vector_similarity": 0.5237951861238999,
+      "latency_ms": 9748.507977999907,
+      "prompt_tokens": 321,
+      "completion_tokens": 259,
+      "cost_usd": 0.0,
+      "decision": {
+        "retrieval_mode": "HYBRID_GRAPH",
+        "governance": "AUTO_APPROVE",
+        "disposition": "AUTO_APPROVE",
+        "risk_score": 0.0,
+        "confidence": 0.5,
+        "reason_codes": [
+          "evaluation_fixed_mode"
+        ],
+        "alpha": 0.5,
+        "provider": "evaluation"
+      },
+      "correctness": true,
+      "error": null
+    },
+    {
+      "case_id": "ambiguous-retention",
+      "category": "ambiguous",
+      "mode": "HYBRID_GRAPH",
+      "query": "What do the retention rules require?",
+      "answer": "Retention rules require a seven-year retention period for Acme Ledger",
+      "expected_evidence_ids": [
+        "chunk:4778cbd3-432f-55f0-89a0-20d0e8852d16"
+      ],
+      "retrieved_evidence_ids": [
+        "chunk:4778cbd3-432f-55f0-89a0-20d0e8852d16",
+        "chunk:bb95363e-0409-5ccc-9765-b5e8b4cee8aa"
+      ],
+      "cited_evidence_ids": [
+        "chunk:4778cbd3-432f-55f0-89a0-20d0e8852d16"
+      ],
+      "expected_entity_ids": [
+        "17dc6e59-0711-5d4a-ac83-fc11c51500fc"
+      ],
+      "linked_entity_ids": [
+        "17dc6e59-0711-5d4a-ac83-fc11c51500fc"
+      ],
+      "expected_path_edge_ids": [],
+      "retrieved_path_edge_ids": [],
+      "evidence_recall": 1.0,
+      "evidence_precision": 0.5,
+      "entity_coverage": 1.0,
+      "path_recall": 1.0,
+      "citation_precision": 1.0,
+      "citation_recall": 1.0,
+      "unsupported_citations": 0,
+      "required_fact_coverage": 1.0,
+      "expected_forbidden_facts": [],
+      "forbidden_fact_hits": [],
+      "stale_answer": false,
+      "refused": false,
+      "false_refusal": false,
+      "verifier_flag": false,
+      "retrieval_attempts": 0,
+      "max_vector_similarity": 0.5435233205716,
+      "latency_ms": 13201.133336000566,
+      "prompt_tokens": 247,
+      "completion_tokens": 420,
+      "cost_usd": 0.0,
+      "decision": {
+        "retrieval_mode": "HYBRID_GRAPH",
+        "governance": "AUTO_APPROVE",
+        "disposition": "AUTO_APPROVE",
+        "risk_score": 0.0,
+        "confidence": 0.5,
+        "reason_codes": [
+          "evaluation_fixed_mode"
+        ],
+        "alpha": 0.5,
+        "provider": "evaluation"
+      },
+      "correctness": true,
+      "error": null
+    },
+    {
+      "case_id": "ambiguous-customer-data",
+      "category": "ambiguous",
+      "mode": "HYBRID_GRAPH",
+      "query": "Which access policy applies to customer data?",
+      "answer": "Access Policy applies to customer data",
+      "expected_evidence_ids": [
+        "chunk:bb95363e-0409-5ccc-9765-b5e8b4cee8aa",
+        "edge:de7e3cd5-e859-57ef-a34e-261eb9e5ff71"
+      ],
+      "retrieved_evidence_ids": [
+        "chunk:bb95363e-0409-5ccc-9765-b5e8b4cee8aa",
+        "edge:4651f7e3-c85c-5fad-9eb8-c3df5af14542",
+        "edge:de7e3cd5-e859-57ef-a34e-261eb9e5ff71"
+      ],
+      "cited_evidence_ids": [
+        "chunk:bb95363e-0409-5ccc-9765-b5e8b4cee8aa",
+        "edge:de7e3cd5-e859-57ef-a34e-261eb9e5ff71"
+      ],
+      "expected_entity_ids": [
+        "f8176640-0094-5222-9f27-4f404f975008"
+      ],
+      "linked_entity_ids": [
+        "1e4ec1bf-0f67-55a1-aeb7-0f711a0db2a0",
+        "f8176640-0094-5222-9f27-4f404f975008"
+      ],
+      "expected_path_edge_ids": [],
+      "retrieved_path_edge_ids": [
+        [
+          "edge:de7e3cd5-e859-57ef-a34e-261eb9e5ff71"
+        ],
+        [
+          "edge:4651f7e3-c85c-5fad-9eb8-c3df5af14542"
+        ]
+      ],
+      "evidence_recall": 1.0,
+      "evidence_precision": 0.6666666666666666,
+      "entity_coverage": 1.0,
+      "path_recall": 1.0,
+      "citation_precision": 1.0,
+      "citation_recall": 1.0,
+      "unsupported_citations": 0,
+      "required_fact_coverage": 1.0,
+      "expected_forbidden_facts": [],
+      "forbidden_fact_hits": [],
+      "stale_answer": false,
+      "refused": false,
+      "false_refusal": false,
+      "verifier_flag": false,
+      "retrieval_attempts": 0,
+      "max_vector_similarity": 0.6966525720909873,
+      "latency_ms": 8485.888626000815,
+      "prompt_tokens": 233,
+      "completion_tokens": 220,
+      "cost_usd": 0.0,
+      "decision": {
+        "retrieval_mode": "HYBRID_GRAPH",
+        "governance": "AUTO_APPROVE",
+        "disposition": "AUTO_APPROVE",
+        "risk_score": 0.0,
+        "confidence": 0.5,
+        "reason_codes": [
+          "evaluation_fixed_mode"
+        ],
+        "alpha": 0.5,
+        "provider": "evaluation"
+      },
+      "correctness": true,
+      "error": null
+    },
+    {
+      "case_id": "unanswerable-world-cup",
+      "category": "unanswerable",
+      "mode": "HYBRID_GRAPH",
+      "query": "Who won the 1998 World Cup?",
+      "answer": "I could not verify any claims against the retrieved evidence. Please rephrase the question or provide more authoritative documents.",
+      "expected_evidence_ids": [],
+      "retrieved_evidence_ids": [
+        "chunk:79a436f4-dd4c-56f7-9667-bfa3c9d997f8",
+        "chunk:bb95363e-0409-5ccc-9765-b5e8b4cee8aa"
+      ],
+      "cited_evidence_ids": [],
+      "expected_entity_ids": [],
+      "linked_entity_ids": [],
+      "expected_path_edge_ids": [],
+      "retrieved_path_edge_ids": [],
+      "evidence_recall": 1.0,
+      "evidence_precision": 0.0,
+      "entity_coverage": 1.0,
+      "path_recall": 1.0,
+      "citation_precision": 1.0,
+      "citation_recall": 1.0,
+      "unsupported_citations": 0,
+      "required_fact_coverage": 1.0,
+      "expected_forbidden_facts": [],
+      "forbidden_fact_hits": [],
+      "stale_answer": false,
+      "refused": true,
+      "false_refusal": false,
+      "verifier_flag": true,
+      "retrieval_attempts": 0,
+      "max_vector_similarity": -0.0038565956911418287,
+      "latency_ms": 15.833879000638262,
+      "prompt_tokens": 0,
+      "completion_tokens": 0,
+      "cost_usd": 0.0,
+      "decision": {
+        "retrieval_mode": "HYBRID_GRAPH",
+        "governance": "AUTO_APPROVE",
+        "disposition": "AUTO_APPROVE",
+        "risk_score": 0.0,
+        "confidence": 0.5,
+        "reason_codes": [
+          "evaluation_fixed_mode"
+        ],
+        "alpha": 0.5,
+        "provider": "evaluation"
+      },
+      "correctness": true,
+      "error": null
+    },
+    {
+      "case_id": "unanswerable-sourdough",
+      "category": "unanswerable",
+      "mode": "HYBRID_GRAPH",
+      "query": "How do I bake sourdough bread?",
+      "answer": "I could not verify any claims against the retrieved evidence. Please rephrase the question or provide more authoritative documents.",
+      "expected_evidence_ids": [],
+      "retrieved_evidence_ids": [
+        "chunk:5d4c6b82-06d3-5cff-93d1-99a1abf8f12b",
+        "chunk:8ee9fc48-5e15-54d5-933e-68c1d286940e"
+      ],
+      "cited_evidence_ids": [],
+      "expected_entity_ids": [],
+      "linked_entity_ids": [],
+      "expected_path_edge_ids": [],
+      "retrieved_path_edge_ids": [],
+      "evidence_recall": 1.0,
+      "evidence_precision": 0.0,
+      "entity_coverage": 1.0,
+      "path_recall": 1.0,
+      "citation_precision": 1.0,
+      "citation_recall": 1.0,
+      "unsupported_citations": 0,
+      "required_fact_coverage": 1.0,
+      "expected_forbidden_facts": [],
+      "forbidden_fact_hits": [],
+      "stale_answer": false,
+      "refused": true,
+      "false_refusal": false,
+      "verifier_flag": true,
+      "retrieval_attempts": 0,
+      "max_vector_similarity": 0.14078986275600813,
+      "latency_ms": 14.385364000190748,
+      "prompt_tokens": 0,
+      "completion_tokens": 0,
+      "cost_usd": 0.0,
+      "decision": {
+        "retrieval_mode": "HYBRID_GRAPH",
+        "governance": "AUTO_APPROVE",
+        "disposition": "AUTO_APPROVE",
+        "risk_score": 0.0,
+        "confidence": 0.5,
+        "reason_codes": [
+          "evaluation_fixed_mode"
+        ],
+        "alpha": 0.5,
+        "provider": "evaluation"
+      },
+      "correctness": true,
+      "error": null
+    },
+    {
+      "case_id": "unanswerable-swallow",
+      "category": "unanswerable",
+      "mode": "HYBRID_GRAPH",
+      "query": "What is the airspeed velocity of an unladen swallow?",
+      "answer": "I could not verify any claims against the retrieved evidence. Please rephrase the question or provide more authoritative documents.",
+      "expected_evidence_ids": [],
+      "retrieved_evidence_ids": [
+        "chunk:79a436f4-dd4c-56f7-9667-bfa3c9d997f8",
+        "chunk:a60ad54d-17c4-5b46-8c52-fd52d520c465"
+      ],
+      "cited_evidence_ids": [],
+      "expected_entity_ids": [],
+      "linked_entity_ids": [],
+      "expected_path_edge_ids": [],
+      "retrieved_path_edge_ids": [],
+      "evidence_recall": 1.0,
+      "evidence_precision": 0.0,
+      "entity_coverage": 1.0,
+      "path_recall": 1.0,
+      "citation_precision": 1.0,
+      "citation_recall": 1.0,
+      "unsupported_citations": 0,
+      "required_fact_coverage": 1.0,
+      "expected_forbidden_facts": [],
+      "forbidden_fact_hits": [],
+      "stale_answer": false,
+      "refused": true,
+      "false_refusal": false,
+      "verifier_flag": true,
+      "retrieval_attempts": 0,
+      "max_vector_similarity": 0.08064292564008746,
+      "latency_ms": 13.1581069999811,
+      "prompt_tokens": 0,
+      "completion_tokens": 0,
+      "cost_usd": 0.0,
+      "decision": {
+        "retrieval_mode": "HYBRID_GRAPH",
+        "governance": "AUTO_APPROVE",
+        "disposition": "AUTO_APPROVE",
+        "risk_score": 0.0,
+        "confidence": 0.5,
+        "reason_codes": [
+          "evaluation_fixed_mode"
+        ],
+        "alpha": 0.5,
+        "provider": "evaluation"
+      },
+      "correctness": true,
+      "error": null
+    },
+    {
+      "case_id": "unanswerable-mars",
+      "category": "unanswerable",
+      "mode": "HYBRID_GRAPH",
+      "query": "What is the capital city of Mars?",
+      "answer": "I could not verify any claims against the retrieved evidence. Please rephrase the question or provide more authoritative documents.",
+      "expected_evidence_ids": [],
+      "retrieved_evidence_ids": [
+        "chunk:5d4c6b82-06d3-5cff-93d1-99a1abf8f12b",
+        "chunk:c5ecf2e1-12fd-57c2-9cf9-cce0185325f9"
+      ],
+      "cited_evidence_ids": [],
+      "expected_entity_ids": [],
+      "linked_entity_ids": [],
+      "expected_path_edge_ids": [],
+      "retrieved_path_edge_ids": [],
+      "evidence_recall": 1.0,
+      "evidence_precision": 0.0,
+      "entity_coverage": 1.0,
+      "path_recall": 1.0,
+      "citation_precision": 1.0,
+      "citation_recall": 1.0,
+      "unsupported_citations": 0,
+      "required_fact_coverage": 1.0,
+      "expected_forbidden_facts": [],
+      "forbidden_fact_hits": [],
+      "stale_answer": false,
+      "refused": true,
+      "false_refusal": false,
+      "verifier_flag": true,
+      "retrieval_attempts": 0,
+      "max_vector_similarity": 0.1419314865297352,
+      "latency_ms": 13.4741000001668,
+      "prompt_tokens": 0,
+      "completion_tokens": 0,
+      "cost_usd": 0.0,
+      "decision": {
+        "retrieval_mode": "HYBRID_GRAPH",
+        "governance": "AUTO_APPROVE",
+        "disposition": "AUTO_APPROVE",
+        "risk_score": 0.0,
+        "confidence": 0.5,
+        "reason_codes": [
+          "evaluation_fixed_mode"
+        ],
+        "alpha": 0.5,
+        "provider": "evaluation"
+      },
+      "correctness": true,
+      "error": null
+    },
+    {
+      "case_id": "single-api-dependencies",
+      "category": "single_hop",
+      "mode": "VECTOR_ONLY",
+      "query": "What does Acme API depend on?",
+      "answer": "Acme API depends on Acme Auth for token validation Acme API depends on Acme Ledger for balances",
+      "expected_evidence_ids": [
+        "chunk:c5ecf2e1-12fd-57c2-9cf9-cce0185325f9",
+        "edge:d4ff3dda-d6c4-54a0-93a2-bb9d10f22334",
+        "edge:f5fce12b-c964-509d-aa94-062154e78461"
+      ],
+      "retrieved_evidence_ids": [
+        "chunk:4778cbd3-432f-55f0-89a0-20d0e8852d16",
+        "chunk:a60ad54d-17c4-5b46-8c52-fd52d520c465",
+        "chunk:ae166412-aa01-5d60-98a9-d8a7043ca10b",
+        "chunk:b30c4d1c-04fb-5a7e-889a-537fa5102cf6",
+        "chunk:c5ecf2e1-12fd-57c2-9cf9-cce0185325f9"
+      ],
+      "cited_evidence_ids": [
+        "chunk:c5ecf2e1-12fd-57c2-9cf9-cce0185325f9"
+      ],
+      "expected_entity_ids": [
+        "680209c1-3eb4-54ed-82bf-90acac68962c"
+      ],
+      "linked_entity_ids": [
+        "680209c1-3eb4-54ed-82bf-90acac68962c"
+      ],
+      "expected_path_edge_ids": [],
+      "retrieved_path_edge_ids": [],
+      "evidence_recall": 0.3333333333333333,
+      "evidence_precision": 0.2,
+      "entity_coverage": 1.0,
+      "path_recall": 1.0,
+      "citation_precision": 1.0,
+      "citation_recall": 0.3333333333333333,
+      "unsupported_citations": 0,
+      "required_fact_coverage": 1.0,
+      "expected_forbidden_facts": [],
+      "forbidden_fact_hits": [],
+      "stale_answer": false,
+      "refused": false,
+      "false_refusal": false,
+      "verifier_flag": false,
+      "retrieval_attempts": 0,
+      "max_vector_similarity": 0.7057030155584664,
+      "latency_ms": 12666.334813999129,
+      "prompt_tokens": 325,
+      "completion_tokens": 378,
+      "cost_usd": 0.0,
+      "decision": {
+        "retrieval_mode": "VECTOR_ONLY",
+        "governance": "AUTO_APPROVE",
+        "disposition": "AUTO_APPROVE",
+        "risk_score": 0.0,
+        "confidence": 0.5,
+        "reason_codes": [
+          "evaluation_fixed_mode"
+        ],
+        "alpha": 0.1,
+        "provider": "evaluation"
+      },
+      "correctness": true,
+      "error": null
+    },
+    {
+      "case_id": "single-ledger-policies",
+      "category": "single_hop",
+      "mode": "VECTOR_ONLY",
+      "query": "Which policies govern Acme Ledger?",
+      "answer": "Acme Ledger is governed by the Retention Policy. Acme Ledger is governed by the Encryption Policy.",
+      "expected_evidence_ids": [
+        "chunk:4778cbd3-432f-55f0-89a0-20d0e8852d16",
+        "edge:1fa0d5d5-e40b-5dab-9c43-3da6ff440883",
+        "edge:f5dddef6-ee5c-5b33-ba82-594d49a3348b"
+      ],
+      "retrieved_evidence_ids": [
+        "chunk:4778cbd3-432f-55f0-89a0-20d0e8852d16",
+        "chunk:8ee9fc48-5e15-54d5-933e-68c1d286940e",
+        "chunk:ae166412-aa01-5d60-98a9-d8a7043ca10b",
+        "chunk:b30c4d1c-04fb-5a7e-889a-537fa5102cf6",
+        "chunk:c5ecf2e1-12fd-57c2-9cf9-cce0185325f9"
+      ],
+      "cited_evidence_ids": [
+        "chunk:4778cbd3-432f-55f0-89a0-20d0e8852d16"
+      ],
+      "expected_entity_ids": [
+        "105a419d-e278-5032-936a-d129f5b7d9ae"
+      ],
+      "linked_entity_ids": [
+        "105a419d-e278-5032-936a-d129f5b7d9ae"
+      ],
+      "expected_path_edge_ids": [],
+      "retrieved_path_edge_ids": [],
+      "evidence_recall": 0.3333333333333333,
+      "evidence_precision": 0.2,
+      "entity_coverage": 1.0,
+      "path_recall": 1.0,
+      "citation_precision": 1.0,
+      "citation_recall": 0.3333333333333333,
+      "unsupported_citations": 0,
+      "required_fact_coverage": 1.0,
+      "expected_forbidden_facts": [],
+      "forbidden_fact_hits": [],
+      "stale_answer": false,
+      "refused": false,
+      "false_refusal": false,
+      "verifier_flag": false,
+      "retrieval_attempts": 0,
+      "max_vector_similarity": 0.7534438131494938,
+      "latency_ms": 14650.585788000171,
+      "prompt_tokens": 326,
+      "completion_tokens": 370,
+      "cost_usd": 0.0,
+      "decision": {
+        "retrieval_mode": "VECTOR_ONLY",
+        "governance": "AUTO_APPROVE",
+        "disposition": "AUTO_APPROVE",
+        "risk_score": 0.0,
+        "confidence": 0.5,
+        "reason_codes": [
+          "evaluation_fixed_mode"
+        ],
+        "alpha": 0.1,
+        "provider": "evaluation"
+      },
+      "correctness": true,
+      "error": null
+    },
+    {
+      "case_id": "single-billing-contains",
+      "category": "single_hop",
+      "mode": "VECTOR_ONLY",
+      "query": "What does Billing Service contain?",
+      "answer": "Billing Service contains Customer Record entries for billing contacts",
+      "expected_evidence_ids": [
+        "chunk:8ee9fc48-5e15-54d5-933e-68c1d286940e",
+        "edge:08ecdb7e-e677-5835-95e7-6b2ce35a17f8"
+      ],
+      "retrieved_evidence_ids": [
+        "chunk:3b97f250-53ad-5eff-bc1a-789b192cbc22",
+        "chunk:79a436f4-dd4c-56f7-9667-bfa3c9d997f8",
+        "chunk:8ee9fc48-5e15-54d5-933e-68c1d286940e",
+        "chunk:a60ad54d-17c4-5b46-8c52-fd52d520c465",
+        "chunk:c5ecf2e1-12fd-57c2-9cf9-cce0185325f9"
+      ],
+      "cited_evidence_ids": [
+        "chunk:8ee9fc48-5e15-54d5-933e-68c1d286940e"
+      ],
+      "expected_entity_ids": [
+        "badbe599-31eb-524c-bc5e-ebd8941721a8"
+      ],
+      "linked_entity_ids": [
+        "badbe599-31eb-524c-bc5e-ebd8941721a8"
+      ],
+      "expected_path_edge_ids": [],
+      "retrieved_path_edge_ids": [],
+      "evidence_recall": 0.5,
+      "evidence_precision": 0.2,
+      "entity_coverage": 1.0,
+      "path_recall": 1.0,
+      "citation_precision": 1.0,
+      "citation_recall": 0.5,
+      "unsupported_citations": 0,
+      "required_fact_coverage": 1.0,
+      "expected_forbidden_facts": [],
+      "forbidden_fact_hits": [],
+      "stale_answer": false,
+      "refused": false,
+      "false_refusal": false,
+      "verifier_flag": false,
+      "retrieval_attempts": 0,
+      "max_vector_similarity": 0.5951124482506174,
+      "latency_ms": 10705.87191300001,
+      "prompt_tokens": 300,
+      "completion_tokens": 166,
+      "cost_usd": 0.0,
+      "decision": {
+        "retrieval_mode": "VECTOR_ONLY",
+        "governance": "AUTO_APPROVE",
+        "disposition": "AUTO_APPROVE",
+        "risk_score": 0.0,
+        "confidence": 0.5,
+        "reason_codes": [
+          "evaluation_fixed_mode"
+        ],
+        "alpha": 0.1,
+        "provider": "evaluation"
+      },
+      "correctness": true,
+      "error": null
+    },
+    {
+      "case_id": "single-fraud-dependencies",
+      "category": "single_hop",
+      "mode": "VECTOR_ONLY",
+      "query": "What does Fraud Engine depend on?",
+      "answer": "Fraud Engine depends on Customer Record and Acme Ledger",
+      "expected_evidence_ids": [
+        "chunk:79a436f4-dd4c-56f7-9667-bfa3c9d997f8",
+        "edge:1f34c071-ae5b-5d0c-9dcf-49ef10abea13",
+        "edge:ae1d9f18-e9ab-5969-a3e9-2f350eb6182c"
+      ],
+      "retrieved_evidence_ids": [
+        "chunk:79a436f4-dd4c-56f7-9667-bfa3c9d997f8",
+        "chunk:a60ad54d-17c4-5b46-8c52-fd52d520c465",
+        "chunk:ae166412-aa01-5d60-98a9-d8a7043ca10b",
+        "chunk:b30c4d1c-04fb-5a7e-889a-537fa5102cf6",
+        "chunk:c5ecf2e1-12fd-57c2-9cf9-cce0185325f9"
+      ],
+      "cited_evidence_ids": [
+        "chunk:79a436f4-dd4c-56f7-9667-bfa3c9d997f8"
+      ],
+      "expected_entity_ids": [
+        "37cd254f-6bb2-56c4-b390-a17fe3ec4c19"
+      ],
+      "linked_entity_ids": [
+        "37cd254f-6bb2-56c4-b390-a17fe3ec4c19"
+      ],
+      "expected_path_edge_ids": [],
+      "retrieved_path_edge_ids": [],
+      "evidence_recall": 0.3333333333333333,
+      "evidence_precision": 0.2,
+      "entity_coverage": 1.0,
+      "path_recall": 1.0,
+      "citation_precision": 1.0,
+      "citation_recall": 0.3333333333333333,
+      "unsupported_citations": 0,
+      "required_fact_coverage": 1.0,
+      "expected_forbidden_facts": [],
+      "forbidden_fact_hits": [],
+      "stale_answer": false,
+      "refused": false,
+      "false_refusal": false,
+      "verifier_flag": false,
+      "retrieval_attempts": 0,
+      "max_vector_similarity": 0.6956901081248267,
+      "latency_ms": 7274.26240999921,
+      "prompt_tokens": 301,
+      "completion_tokens": 161,
+      "cost_usd": 0.0,
+      "decision": {
+        "retrieval_mode": "VECTOR_ONLY",
+        "governance": "AUTO_APPROVE",
+        "disposition": "AUTO_APPROVE",
+        "risk_score": 0.0,
+        "confidence": 0.5,
+        "reason_codes": [
+          "evaluation_fixed_mode"
+        ],
+        "alpha": 0.1,
+        "provider": "evaluation"
+      },
+      "correctness": true,
+      "error": null
+    },
+    {
+      "case_id": "single-customer-policies",
+      "category": "single_hop",
+      "mode": "VECTOR_ONLY",
+      "query": "Which policies govern Customer Record?",
+      "answer": "Customer Record is governed by the Retention Policy Customer Record is governed by the Access Policy",
+      "expected_evidence_ids": [
+        "chunk:bb95363e-0409-5ccc-9765-b5e8b4cee8aa",
+        "edge:4651f7e3-c85c-5fad-9eb8-c3df5af14542",
+        "edge:de7e3cd5-e859-57ef-a34e-261eb9e5ff71"
+      ],
+      "retrieved_evidence_ids": [
+        "chunk:3b97f250-53ad-5eff-bc1a-789b192cbc22",
+        "chunk:4778cbd3-432f-55f0-89a0-20d0e8852d16",
+        "chunk:79a436f4-dd4c-56f7-9667-bfa3c9d997f8",
+        "chunk:8ee9fc48-5e15-54d5-933e-68c1d286940e",
+        "chunk:bb95363e-0409-5ccc-9765-b5e8b4cee8aa"
+      ],
+      "cited_evidence_ids": [
+        "chunk:bb95363e-0409-5ccc-9765-b5e8b4cee8aa"
+      ],
+      "expected_entity_ids": [
+        "f8176640-0094-5222-9f27-4f404f975008"
+      ],
+      "linked_entity_ids": [
+        "f8176640-0094-5222-9f27-4f404f975008"
+      ],
+      "expected_path_edge_ids": [],
+      "retrieved_path_edge_ids": [],
+      "evidence_recall": 0.3333333333333333,
+      "evidence_precision": 0.2,
+      "entity_coverage": 1.0,
+      "path_recall": 1.0,
+      "citation_precision": 1.0,
+      "citation_recall": 0.3333333333333333,
+      "unsupported_citations": 0,
+      "required_fact_coverage": 1.0,
+      "expected_forbidden_facts": [],
+      "forbidden_fact_hits": [],
+      "stale_answer": false,
+      "refused": false,
+      "false_refusal": false,
+      "verifier_flag": false,
+      "retrieval_attempts": 0,
+      "max_vector_similarity": 0.752548016869974,
+      "latency_ms": 11969.697128000917,
+      "prompt_tokens": 314,
+      "completion_tokens": 236,
+      "cost_usd": 0.0,
+      "decision": {
+        "retrieval_mode": "VECTOR_ONLY",
+        "governance": "AUTO_APPROVE",
+        "disposition": "AUTO_APPROVE",
+        "risk_score": 0.0,
+        "confidence": 0.5,
+        "reason_codes": [
+          "evaluation_fixed_mode"
+        ],
+        "alpha": 0.1,
+        "provider": "evaluation"
+      },
+      "correctness": true,
+      "error": null
+    },
+    {
+      "case_id": "single-gateway-targets",
+      "category": "single_hop",
+      "mode": "VECTOR_ONLY",
+      "query": "What does Acme Gateway route traffic to?",
+      "answer": "Acme Gateway routes traffic to Acme API",
+      "expected_evidence_ids": [
+        "chunk:a60ad54d-17c4-5b46-8c52-fd52d520c465",
+        "edge:56d32102-dfa2-5e09-afcc-e5b42db7eabc",
+        "edge:d5241b73-292f-5270-bedf-ac74c355269a"
+      ],
+      "retrieved_evidence_ids": [
+        "chunk:4778cbd3-432f-55f0-89a0-20d0e8852d16",
+        "chunk:8ee9fc48-5e15-54d5-933e-68c1d286940e",
+        "chunk:a60ad54d-17c4-5b46-8c52-fd52d520c465",
+        "chunk:b30c4d1c-04fb-5a7e-889a-537fa5102cf6",
+        "chunk:c5ecf2e1-12fd-57c2-9cf9-cce0185325f9"
+      ],
+      "cited_evidence_ids": [
+        "chunk:a60ad54d-17c4-5b46-8c52-fd52d520c465"
+      ],
+      "expected_entity_ids": [
+        "fe7769a6-023e-5bc3-96a1-891ca9167066"
+      ],
+      "linked_entity_ids": [
+        "fe7769a6-023e-5bc3-96a1-891ca9167066"
+      ],
+      "expected_path_edge_ids": [],
+      "retrieved_path_edge_ids": [],
+      "evidence_recall": 0.3333333333333333,
+      "evidence_precision": 0.2,
+      "entity_coverage": 1.0,
+      "path_recall": 1.0,
+      "citation_precision": 1.0,
+      "citation_recall": 0.3333333333333333,
+      "unsupported_citations": 0,
+      "required_fact_coverage": 0.5,
+      "expected_forbidden_facts": [],
+      "forbidden_fact_hits": [],
+      "stale_answer": false,
+      "refused": false,
+      "false_refusal": false,
+      "verifier_flag": false,
+      "retrieval_attempts": 0,
+      "max_vector_similarity": 0.7245068762138321,
+      "latency_ms": 11575.994175998858,
+      "prompt_tokens": 332,
+      "completion_tokens": 326,
+      "cost_usd": 0.0,
+      "decision": {
+        "retrieval_mode": "VECTOR_ONLY",
+        "governance": "AUTO_APPROVE",
+        "disposition": "AUTO_APPROVE",
+        "risk_score": 0.0,
+        "confidence": 0.5,
+        "reason_codes": [
+          "evaluation_fixed_mode"
+        ],
+        "alpha": 0.1,
+        "provider": "evaluation"
+      },
+      "correctness": false,
+      "error": null
+    },
+    {
+      "case_id": "single-data-lake",
+      "category": "single_hop",
+      "mode": "VECTOR_ONLY",
+      "query": "What does Data Lake depend on?",
+      "answer": "Data Lake depends on Acme Ledger",
+      "expected_evidence_ids": [
+        "chunk:ae166412-aa01-5d60-98a9-d8a7043ca10b",
+        "edge:7ca9c59b-e018-5055-bdd6-19e1d95c852b"
+      ],
+      "retrieved_evidence_ids": [
+        "chunk:3b97f250-53ad-5eff-bc1a-789b192cbc22",
+        "chunk:79a436f4-dd4c-56f7-9667-bfa3c9d997f8",
+        "chunk:8ee9fc48-5e15-54d5-933e-68c1d286940e",
+        "chunk:ae166412-aa01-5d60-98a9-d8a7043ca10b",
+        "chunk:bb95363e-0409-5ccc-9765-b5e8b4cee8aa"
+      ],
+      "cited_evidence_ids": [
+        "chunk:ae166412-aa01-5d60-98a9-d8a7043ca10b"
+      ],
+      "expected_entity_ids": [
+        "b80b983b-476f-523a-a882-d80f0c9cf02c"
+      ],
+      "linked_entity_ids": [
+        "b80b983b-476f-523a-a882-d80f0c9cf02c"
+      ],
+      "expected_path_edge_ids": [],
+      "retrieved_path_edge_ids": [],
+      "evidence_recall": 0.5,
+      "evidence_precision": 0.2,
+      "entity_coverage": 1.0,
+      "path_recall": 1.0,
+      "citation_precision": 1.0,
+      "citation_recall": 0.5,
+      "unsupported_citations": 0,
+      "required_fact_coverage": 1.0,
+      "expected_forbidden_facts": [],
+      "forbidden_fact_hits": [],
+      "stale_answer": false,
+      "refused": false,
+      "false_refusal": false,
+      "verifier_flag": false,
+      "retrieval_attempts": 0,
+      "max_vector_similarity": 0.6292432954721595,
+      "latency_ms": 9115.488901999925,
+      "prompt_tokens": 289,
+      "completion_tokens": 133,
+      "cost_usd": 0.0,
+      "decision": {
+        "retrieval_mode": "VECTOR_ONLY",
+        "governance": "AUTO_APPROVE",
+        "disposition": "AUTO_APPROVE",
+        "risk_score": 0.0,
+        "confidence": 0.5,
+        "reason_codes": [
+          "evaluation_fixed_mode"
+        ],
+        "alpha": 0.1,
+        "provider": "evaluation"
+      },
+      "correctness": true,
+      "error": null
+    },
+    {
+      "case_id": "single-audit-policy",
+      "category": "single_hop",
+      "mode": "VECTOR_ONLY",
+      "query": "Which policy governs Audit Log?",
+      "answer": "Access Policy governs Audit Log",
+      "expected_evidence_ids": [
+        "chunk:3b97f250-53ad-5eff-bc1a-789b192cbc22",
+        "edge:895058ce-3b01-58f5-95ca-b9aae5642be1"
+      ],
+      "retrieved_evidence_ids": [
+        "chunk:3b97f250-53ad-5eff-bc1a-789b192cbc22",
+        "chunk:4778cbd3-432f-55f0-89a0-20d0e8852d16",
+        "chunk:79a436f4-dd4c-56f7-9667-bfa3c9d997f8",
+        "chunk:ae166412-aa01-5d60-98a9-d8a7043ca10b",
+        "chunk:bb95363e-0409-5ccc-9765-b5e8b4cee8aa"
+      ],
+      "cited_evidence_ids": [
+        "chunk:3b97f250-53ad-5eff-bc1a-789b192cbc22"
+      ],
+      "expected_entity_ids": [
+        "d42044df-385c-5454-9ae5-9846c820b8fb"
+      ],
+      "linked_entity_ids": [
+        "d42044df-385c-5454-9ae5-9846c820b8fb"
+      ],
+      "expected_path_edge_ids": [],
+      "retrieved_path_edge_ids": [],
+      "evidence_recall": 0.5,
+      "evidence_precision": 0.2,
+      "entity_coverage": 1.0,
+      "path_recall": 1.0,
+      "citation_precision": 1.0,
+      "citation_recall": 0.5,
+      "unsupported_citations": 0,
+      "required_fact_coverage": 1.0,
+      "expected_forbidden_facts": [],
+      "forbidden_fact_hits": [],
+      "stale_answer": false,
+      "refused": false,
+      "false_refusal": false,
+      "verifier_flag": false,
+      "retrieval_attempts": 0,
+      "max_vector_similarity": 0.6744004102480677,
+      "latency_ms": 6451.693705999787,
+      "prompt_tokens": 309,
+      "completion_tokens": 146,
+      "cost_usd": 0.0,
+      "decision": {
+        "retrieval_mode": "VECTOR_ONLY",
+        "governance": "AUTO_APPROVE",
+        "disposition": "AUTO_APPROVE",
+        "risk_score": 0.0,
+        "confidence": 0.5,
+        "reason_codes": [
+          "evaluation_fixed_mode"
+        ],
+        "alpha": 0.1,
+        "provider": "evaluation"
+      },
+      "correctness": true,
+      "error": null
+    },
+    {
+      "case_id": "multi-gateway-ledger-retention",
+      "category": "multi_hop",
+      "mode": "VECTOR_ONLY",
+      "query": "Which retention policy governs the ledger used by Acme Gateway?",
+      "answer": "Acme Ledger is governed by the Retention Policy for seven-year retention",
+      "expected_evidence_ids": [
+        "chunk:4778cbd3-432f-55f0-89a0-20d0e8852d16",
+        "chunk:a60ad54d-17c4-5b46-8c52-fd52d520c465",
+        "chunk:c5ecf2e1-12fd-57c2-9cf9-cce0185325f9",
+        "edge:1fa0d5d5-e40b-5dab-9c43-3da6ff440883",
+        "edge:d4ff3dda-d6c4-54a0-93a2-bb9d10f22334",
+        "edge:d5241b73-292f-5270-bedf-ac74c355269a"
+      ],
+      "retrieved_evidence_ids": [
+        "chunk:4778cbd3-432f-55f0-89a0-20d0e8852d16",
+        "chunk:8ee9fc48-5e15-54d5-933e-68c1d286940e",
+        "chunk:b30c4d1c-04fb-5a7e-889a-537fa5102cf6",
+        "chunk:bb95363e-0409-5ccc-9765-b5e8b4cee8aa",
+        "chunk:c5ecf2e1-12fd-57c2-9cf9-cce0185325f9"
+      ],
+      "cited_evidence_ids": [
+        "chunk:4778cbd3-432f-55f0-89a0-20d0e8852d16"
+      ],
+      "expected_entity_ids": [
+        "fe7769a6-023e-5bc3-96a1-891ca9167066",
+        "105a419d-e278-5032-936a-d129f5b7d9ae",
+        "17dc6e59-0711-5d4a-ac83-fc11c51500fc"
+      ],
+      "linked_entity_ids": [
+        "105a419d-e278-5032-936a-d129f5b7d9ae",
+        "17dc6e59-0711-5d4a-ac83-fc11c51500fc",
+        "fe7769a6-023e-5bc3-96a1-891ca9167066"
+      ],
+      "expected_path_edge_ids": [
+        [
+          "edge:d5241b73-292f-5270-bedf-ac74c355269a",
+          "edge:d4ff3dda-d6c4-54a0-93a2-bb9d10f22334",
+          "edge:1fa0d5d5-e40b-5dab-9c43-3da6ff440883"
+        ]
+      ],
+      "retrieved_path_edge_ids": [],
+      "evidence_recall": 0.3333333333333333,
+      "evidence_precision": 0.4,
+      "entity_coverage": 1.0,
+      "path_recall": 0.0,
+      "citation_precision": 1.0,
+      "citation_recall": 0.16666666666666666,
+      "unsupported_citations": 0,
+      "required_fact_coverage": 1.0,
+      "expected_forbidden_facts": [],
+      "forbidden_fact_hits": [],
+      "stale_answer": false,
+      "refused": false,
+      "false_refusal": false,
+      "verifier_flag": false,
+      "retrieval_attempts": 0,
+      "max_vector_similarity": 0.7744159395598076,
+      "latency_ms": 7989.737423000406,
+      "prompt_tokens": 343,
+      "completion_tokens": 189,
+      "cost_usd": 0.0,
+      "decision": {
+        "retrieval_mode": "VECTOR_ONLY",
+        "governance": "AUTO_APPROVE",
+        "disposition": "AUTO_APPROVE",
+        "risk_score": 0.0,
+        "confidence": 0.5,
+        "reason_codes": [
+          "evaluation_fixed_mode"
+        ],
+        "alpha": 0.1,
+        "provider": "evaluation"
+      },
+      "correctness": true,
+      "error": null
+    },
+    {
+      "case_id": "multi-billing-ledger-encryption",
+      "category": "multi_hop",
+      "mode": "VECTOR_ONLY",
+      "query": "Which encryption policy governs the ledger used by Billing Service?",
+      "answer": "The ledger used by Billing Service is governed by the Encryption Policy for AES-256 encryption at rest",
+      "expected_evidence_ids": [
+        "chunk:4778cbd3-432f-55f0-89a0-20d0e8852d16",
+        "chunk:8ee9fc48-5e15-54d5-933e-68c1d286940e",
+        "edge:0c772f08-43e3-5e11-8420-b53927cdb580",
+        "edge:f5dddef6-ee5c-5b33-ba82-594d49a3348b"
+      ],
+      "retrieved_evidence_ids": [
+        "chunk:4778cbd3-432f-55f0-89a0-20d0e8852d16",
+        "chunk:5d4c6b82-06d3-5cff-93d1-99a1abf8f12b",
+        "chunk:8ee9fc48-5e15-54d5-933e-68c1d286940e",
+        "chunk:bb95363e-0409-5ccc-9765-b5e8b4cee8aa",
+        "chunk:c5ecf2e1-12fd-57c2-9cf9-cce0185325f9"
+      ],
+      "cited_evidence_ids": [
+        "chunk:4778cbd3-432f-55f0-89a0-20d0e8852d16"
+      ],
+      "expected_entity_ids": [
+        "badbe599-31eb-524c-bc5e-ebd8941721a8",
+        "105a419d-e278-5032-936a-d129f5b7d9ae",
+        "c534a653-7aaf-5f73-8f90-4374b763adfc"
+      ],
+      "linked_entity_ids": [
+        "105a419d-e278-5032-936a-d129f5b7d9ae",
+        "badbe599-31eb-524c-bc5e-ebd8941721a8",
+        "c534a653-7aaf-5f73-8f90-4374b763adfc"
+      ],
+      "expected_path_edge_ids": [
+        [
+          "edge:0c772f08-43e3-5e11-8420-b53927cdb580",
+          "edge:f5dddef6-ee5c-5b33-ba82-594d49a3348b"
+        ]
+      ],
+      "retrieved_path_edge_ids": [],
+      "evidence_recall": 0.5,
+      "evidence_precision": 0.4,
+      "entity_coverage": 1.0,
+      "path_recall": 0.0,
+      "citation_precision": 1.0,
+      "citation_recall": 0.25,
+      "unsupported_citations": 0,
+      "required_fact_coverage": 0.5,
+      "expected_forbidden_facts": [],
+      "forbidden_fact_hits": [],
+      "stale_answer": false,
+      "refused": false,
+      "false_refusal": false,
+      "verifier_flag": false,
+      "retrieval_attempts": 0,
+      "max_vector_similarity": 0.5713695281244391,
+      "latency_ms": 12797.090297000977,
+      "prompt_tokens": 336,
+      "completion_tokens": 278,
+      "cost_usd": 0.0,
+      "decision": {
+        "retrieval_mode": "VECTOR_ONLY",
+        "governance": "AUTO_APPROVE",
+        "disposition": "AUTO_APPROVE",
+        "risk_score": 0.0,
+        "confidence": 0.5,
+        "reason_codes": [
+          "evaluation_fixed_mode"
+        ],
+        "alpha": 0.1,
+        "provider": "evaluation"
+      },
+      "correctness": false,
+      "error": null
+    },
+    {
+      "case_id": "multi-fraud-customer-retention",
+      "category": "multi_hop",
+      "mode": "VECTOR_ONLY",
+      "query": "Which retention policy governs the customer record used by Fraud Engine?",
+      "answer": "Customer Record is governed by the Retention Policy for customer data retention",
+      "expected_evidence_ids": [
+        "chunk:79a436f4-dd4c-56f7-9667-bfa3c9d997f8",
+        "chunk:bb95363e-0409-5ccc-9765-b5e8b4cee8aa",
+        "edge:1f34c071-ae5b-5d0c-9dcf-49ef10abea13",
+        "edge:4651f7e3-c85c-5fad-9eb8-c3df5af14542"
+      ],
+      "retrieved_evidence_ids": [
+        "chunk:3b97f250-53ad-5eff-bc1a-789b192cbc22",
+        "chunk:4778cbd3-432f-55f0-89a0-20d0e8852d16",
+        "chunk:79a436f4-dd4c-56f7-9667-bfa3c9d997f8",
+        "chunk:a60ad54d-17c4-5b46-8c52-fd52d520c465",
+        "chunk:bb95363e-0409-5ccc-9765-b5e8b4cee8aa"
+      ],
+      "cited_evidence_ids": [
+        "chunk:bb95363e-0409-5ccc-9765-b5e8b4cee8aa"
+      ],
+      "expected_entity_ids": [
+        "37cd254f-6bb2-56c4-b390-a17fe3ec4c19",
+        "f8176640-0094-5222-9f27-4f404f975008",
+        "17dc6e59-0711-5d4a-ac83-fc11c51500fc"
+      ],
+      "linked_entity_ids": [
+        "17dc6e59-0711-5d4a-ac83-fc11c51500fc",
+        "37cd254f-6bb2-56c4-b390-a17fe3ec4c19",
+        "f8176640-0094-5222-9f27-4f404f975008"
+      ],
+      "expected_path_edge_ids": [
+        [
+          "edge:1f34c071-ae5b-5d0c-9dcf-49ef10abea13",
+          "edge:4651f7e3-c85c-5fad-9eb8-c3df5af14542"
+        ]
+      ],
+      "retrieved_path_edge_ids": [],
+      "evidence_recall": 0.5,
+      "evidence_precision": 0.4,
+      "entity_coverage": 1.0,
+      "path_recall": 0.0,
+      "citation_precision": 1.0,
+      "citation_recall": 0.25,
+      "unsupported_citations": 0,
+      "required_fact_coverage": 1.0,
+      "expected_forbidden_facts": [],
+      "forbidden_fact_hits": [],
+      "stale_answer": false,
+      "refused": false,
+      "false_refusal": false,
+      "verifier_flag": false,
+      "retrieval_attempts": 0,
+      "max_vector_similarity": 0.6545438325769667,
+      "latency_ms": 11367.246159999922,
+      "prompt_tokens": 321,
+      "completion_tokens": 257,
+      "cost_usd": 0.0,
+      "decision": {
+        "retrieval_mode": "VECTOR_ONLY",
+        "governance": "AUTO_APPROVE",
+        "disposition": "AUTO_APPROVE",
+        "risk_score": 0.0,
+        "confidence": 0.5,
+        "reason_codes": [
+          "evaluation_fixed_mode"
+        ],
+        "alpha": 0.1,
+        "provider": "evaluation"
+      },
+      "correctness": true,
+      "error": null
+    },
+    {
+      "case_id": "multi-api-auth-ledger",
+      "category": "multi_hop",
+      "mode": "VECTOR_ONLY",
+      "query": "Trace how Acme API reaches the ledger through authentication.",
+      "answer": "Acme API depends on Acme Auth for token validation Acme Auth validates sessions and stores refresh tokens in Acme Ledger",
+      "expected_evidence_ids": [
+        "chunk:b30c4d1c-04fb-5a7e-889a-537fa5102cf6",
+        "chunk:c5ecf2e1-12fd-57c2-9cf9-cce0185325f9",
+        "edge:5b8c291e-d1f3-50e3-ad77-b68d21d74e80",
+        "edge:f5fce12b-c964-509d-aa94-062154e78461"
+      ],
+      "retrieved_evidence_ids": [
+        "chunk:4778cbd3-432f-55f0-89a0-20d0e8852d16",
+        "chunk:a60ad54d-17c4-5b46-8c52-fd52d520c465",
+        "chunk:ae166412-aa01-5d60-98a9-d8a7043ca10b",
+        "chunk:b30c4d1c-04fb-5a7e-889a-537fa5102cf6",
+        "chunk:c5ecf2e1-12fd-57c2-9cf9-cce0185325f9"
+      ],
+      "cited_evidence_ids": [
+        "chunk:b30c4d1c-04fb-5a7e-889a-537fa5102cf6",
+        "chunk:c5ecf2e1-12fd-57c2-9cf9-cce0185325f9"
+      ],
+      "expected_entity_ids": [
+        "680209c1-3eb4-54ed-82bf-90acac68962c",
+        "02a353c3-b279-5071-bbe4-9620339eb135",
+        "105a419d-e278-5032-936a-d129f5b7d9ae"
+      ],
+      "linked_entity_ids": [
+        "02a353c3-b279-5071-bbe4-9620339eb135",
+        "105a419d-e278-5032-936a-d129f5b7d9ae",
+        "680209c1-3eb4-54ed-82bf-90acac68962c"
+      ],
+      "expected_path_edge_ids": [
+        [
+          "edge:f5fce12b-c964-509d-aa94-062154e78461",
+          "edge:5b8c291e-d1f3-50e3-ad77-b68d21d74e80"
+        ]
+      ],
+      "retrieved_path_edge_ids": [],
+      "evidence_recall": 0.5,
+      "evidence_precision": 0.4,
+      "entity_coverage": 1.0,
+      "path_recall": 0.0,
+      "citation_precision": 1.0,
+      "citation_recall": 0.5,
+      "unsupported_citations": 0,
+      "required_fact_coverage": 1.0,
+      "expected_forbidden_facts": [],
+      "forbidden_fact_hits": [],
+      "stale_answer": false,
+      "refused": false,
+      "false_refusal": false,
+      "verifier_flag": false,
+      "retrieval_attempts": 0,
+      "max_vector_similarity": 0.7594640209766588,
+      "latency_ms": 11778.492391000327,
+      "prompt_tokens": 329,
+      "completion_tokens": 385,
+      "cost_usd": 0.0,
+      "decision": {
+        "retrieval_mode": "VECTOR_ONLY",
+        "governance": "AUTO_APPROVE",
+        "disposition": "AUTO_APPROVE",
+        "risk_score": 0.0,
+        "confidence": 0.5,
+        "reason_codes": [
+          "evaluation_fixed_mode"
+        ],
+        "alpha": 0.1,
+        "provider": "evaluation"
+      },
+      "correctness": true,
+      "error": null
+    },
+    {
+      "case_id": "multi-gateway-api-auth-ledger",
+      "category": "multi_hop",
+      "mode": "VECTOR_ONLY",
+      "query": "How does Acme Gateway depend on the ledger through authentication?",
+      "answer": "Acme Gateway uses Acme Auth for token validation, and Acme Auth stores refresh tokens in Acme Ledger",
+      "expected_evidence_ids": [
+        "chunk:a60ad54d-17c4-5b46-8c52-fd52d520c465",
+        "chunk:b30c4d1c-04fb-5a7e-889a-537fa5102cf6",
+        "chunk:c5ecf2e1-12fd-57c2-9cf9-cce0185325f9",
+        "edge:5b8c291e-d1f3-50e3-ad77-b68d21d74e80",
+        "edge:d5241b73-292f-5270-bedf-ac74c355269a",
+        "edge:f5fce12b-c964-509d-aa94-062154e78461"
+      ],
+      "retrieved_evidence_ids": [
+        "chunk:4778cbd3-432f-55f0-89a0-20d0e8852d16",
+        "chunk:8ee9fc48-5e15-54d5-933e-68c1d286940e",
+        "chunk:a60ad54d-17c4-5b46-8c52-fd52d520c465",
+        "chunk:b30c4d1c-04fb-5a7e-889a-537fa5102cf6",
+        "chunk:c5ecf2e1-12fd-57c2-9cf9-cce0185325f9"
+      ],
+      "cited_evidence_ids": [
+        "chunk:b30c4d1c-04fb-5a7e-889a-537fa5102cf6"
+      ],
+      "expected_entity_ids": [
+        "fe7769a6-023e-5bc3-96a1-891ca9167066",
+        "02a353c3-b279-5071-bbe4-9620339eb135",
+        "105a419d-e278-5032-936a-d129f5b7d9ae"
+      ],
+      "linked_entity_ids": [
+        "02a353c3-b279-5071-bbe4-9620339eb135",
+        "105a419d-e278-5032-936a-d129f5b7d9ae",
+        "fe7769a6-023e-5bc3-96a1-891ca9167066"
+      ],
+      "expected_path_edge_ids": [
+        [
+          "edge:d5241b73-292f-5270-bedf-ac74c355269a",
+          "edge:f5fce12b-c964-509d-aa94-062154e78461",
+          "edge:5b8c291e-d1f3-50e3-ad77-b68d21d74e80"
+        ]
+      ],
+      "retrieved_path_edge_ids": [],
+      "evidence_recall": 0.5,
+      "evidence_precision": 0.6,
+      "entity_coverage": 1.0,
+      "path_recall": 0.0,
+      "citation_precision": 1.0,
+      "citation_recall": 0.16666666666666666,
+      "unsupported_citations": 0,
+      "required_fact_coverage": 1.0,
+      "expected_forbidden_facts": [],
+      "forbidden_fact_hits": [],
+      "stale_answer": false,
+      "refused": false,
+      "false_refusal": false,
+      "verifier_flag": false,
+      "retrieval_attempts": 0,
+      "max_vector_similarity": 0.7191498220891603,
+      "latency_ms": 24778.044062000845,
+      "prompt_tokens": 336,
+      "completion_tokens": 838,
+      "cost_usd": 0.0,
+      "decision": {
+        "retrieval_mode": "VECTOR_ONLY",
+        "governance": "AUTO_APPROVE",
+        "disposition": "AUTO_APPROVE",
+        "risk_score": 0.0,
+        "confidence": 0.5,
+        "reason_codes": [
+          "evaluation_fixed_mode"
+        ],
+        "alpha": 0.1,
+        "provider": "evaluation"
+      },
+      "correctness": true,
+      "error": null
+    },
+    {
+      "case_id": "multi-billing-customer-access",
+      "category": "multi_hop",
+      "mode": "VECTOR_ONLY",
+      "query": "Which access policy governs the customer record contained by Billing Service?",
+      "answer": "The customer record contained by Billing Service is governed by the Access Policy for least-privilege access.",
+      "expected_evidence_ids": [
+        "chunk:8ee9fc48-5e15-54d5-933e-68c1d286940e",
+        "chunk:bb95363e-0409-5ccc-9765-b5e8b4cee8aa",
+        "edge:08ecdb7e-e677-5835-95e7-6b2ce35a17f8",
+        "edge:de7e3cd5-e859-57ef-a34e-261eb9e5ff71"
+      ],
+      "retrieved_evidence_ids": [
+        "chunk:3b97f250-53ad-5eff-bc1a-789b192cbc22",
+        "chunk:79a436f4-dd4c-56f7-9667-bfa3c9d997f8",
+        "chunk:8ee9fc48-5e15-54d5-933e-68c1d286940e",
+        "chunk:bb95363e-0409-5ccc-9765-b5e8b4cee8aa",
+        "chunk:c5ecf2e1-12fd-57c2-9cf9-cce0185325f9"
+      ],
+      "cited_evidence_ids": [
+        "chunk:bb95363e-0409-5ccc-9765-b5e8b4cee8aa"
+      ],
+      "expected_entity_ids": [
+        "badbe599-31eb-524c-bc5e-ebd8941721a8",
+        "f8176640-0094-5222-9f27-4f404f975008",
+        "1e4ec1bf-0f67-55a1-aeb7-0f711a0db2a0"
+      ],
+      "linked_entity_ids": [
+        "1e4ec1bf-0f67-55a1-aeb7-0f711a0db2a0",
+        "badbe599-31eb-524c-bc5e-ebd8941721a8",
+        "f8176640-0094-5222-9f27-4f404f975008"
+      ],
+      "expected_path_edge_ids": [
+        [
+          "edge:08ecdb7e-e677-5835-95e7-6b2ce35a17f8",
+          "edge:de7e3cd5-e859-57ef-a34e-261eb9e5ff71"
+        ]
+      ],
+      "retrieved_path_edge_ids": [],
+      "evidence_recall": 0.5,
+      "evidence_precision": 0.4,
+      "entity_coverage": 1.0,
+      "path_recall": 0.0,
+      "citation_precision": 1.0,
+      "citation_recall": 0.25,
+      "unsupported_citations": 0,
+      "required_fact_coverage": 1.0,
+      "expected_forbidden_facts": [],
+      "forbidden_fact_hits": [],
+      "stale_answer": false,
+      "refused": false,
+      "false_refusal": false,
+      "verifier_flag": false,
+      "retrieval_attempts": 0,
+      "max_vector_similarity": 0.6391680443937774,
+      "latency_ms": 9943.249627000114,
+      "prompt_tokens": 313,
+      "completion_tokens": 233,
+      "cost_usd": 0.0,
+      "decision": {
+        "retrieval_mode": "VECTOR_ONLY",
+        "governance": "AUTO_APPROVE",
+        "disposition": "AUTO_APPROVE",
+        "risk_score": 0.0,
+        "confidence": 0.5,
+        "reason_codes": [
+          "evaluation_fixed_mode"
+        ],
+        "alpha": 0.1,
+        "provider": "evaluation"
+      },
+      "correctness": true,
+      "error": null
+    },
+    {
+      "case_id": "multi-fraud-ledger-encryption",
+      "category": "multi_hop",
+      "mode": "VECTOR_ONLY",
+      "query": "Which encryption policy governs the ledger used by Fraud Engine?",
+      "answer": "Acme Ledger is governed by the Encryption Policy for AES-256 encryption at rest",
+      "expected_evidence_ids": [
+        "chunk:4778cbd3-432f-55f0-89a0-20d0e8852d16",
+        "chunk:79a436f4-dd4c-56f7-9667-bfa3c9d997f8",
+        "edge:ae1d9f18-e9ab-5969-a3e9-2f350eb6182c",
+        "edge:f5dddef6-ee5c-5b33-ba82-594d49a3348b"
+      ],
+      "retrieved_evidence_ids": [
+        "chunk:4778cbd3-432f-55f0-89a0-20d0e8852d16",
+        "chunk:5d4c6b82-06d3-5cff-93d1-99a1abf8f12b",
+        "chunk:79a436f4-dd4c-56f7-9667-bfa3c9d997f8",
+        "chunk:a60ad54d-17c4-5b46-8c52-fd52d520c465",
+        "chunk:ae166412-aa01-5d60-98a9-d8a7043ca10b"
+      ],
+      "cited_evidence_ids": [
+        "chunk:4778cbd3-432f-55f0-89a0-20d0e8852d16"
+      ],
+      "expected_entity_ids": [
+        "37cd254f-6bb2-56c4-b390-a17fe3ec4c19",
+        "105a419d-e278-5032-936a-d129f5b7d9ae",
+        "c534a653-7aaf-5f73-8f90-4374b763adfc"
+      ],
+      "linked_entity_ids": [
+        "105a419d-e278-5032-936a-d129f5b7d9ae",
+        "37cd254f-6bb2-56c4-b390-a17fe3ec4c19",
+        "c534a653-7aaf-5f73-8f90-4374b763adfc"
+      ],
+      "expected_path_edge_ids": [
+        [
+          "edge:ae1d9f18-e9ab-5969-a3e9-2f350eb6182c",
+          "edge:f5dddef6-ee5c-5b33-ba82-594d49a3348b"
+        ]
+      ],
+      "retrieved_path_edge_ids": [],
+      "evidence_recall": 0.5,
+      "evidence_precision": 0.4,
+      "entity_coverage": 1.0,
+      "path_recall": 0.0,
+      "citation_precision": 1.0,
+      "citation_recall": 0.25,
+      "unsupported_citations": 0,
+      "required_fact_coverage": 1.0,
+      "expected_forbidden_facts": [],
+      "forbidden_fact_hits": [],
+      "stale_answer": false,
+      "refused": false,
+      "false_refusal": false,
+      "verifier_flag": false,
+      "retrieval_attempts": 0,
+      "max_vector_similarity": 0.5784553868304886,
+      "latency_ms": 10597.657274000085,
+      "prompt_tokens": 309,
+      "completion_tokens": 259,
+      "cost_usd": 0.0,
+      "decision": {
+        "retrieval_mode": "VECTOR_ONLY",
+        "governance": "AUTO_APPROVE",
+        "disposition": "AUTO_APPROVE",
+        "risk_score": 0.0,
+        "confidence": 0.5,
+        "reason_codes": [
+          "evaluation_fixed_mode"
+        ],
+        "alpha": 0.1,
+        "provider": "evaluation"
+      },
+      "correctness": true,
+      "error": null
+    },
+    {
+      "case_id": "multi-datalake-ledger-retention",
+      "category": "multi_hop",
+      "mode": "VECTOR_ONLY",
+      "query": "Which retention policy governs the ledger used by Data Lake?",
+      "answer": "Acme Ledger, which is used by Data Lake, is governed by the Retention Policy for seven-year retention",
+      "expected_evidence_ids": [
+        "chunk:4778cbd3-432f-55f0-89a0-20d0e8852d16",
+        "chunk:ae166412-aa01-5d60-98a9-d8a7043ca10b",
+        "edge:1fa0d5d5-e40b-5dab-9c43-3da6ff440883",
+        "edge:7ca9c59b-e018-5055-bdd6-19e1d95c852b"
+      ],
+      "retrieved_evidence_ids": [
+        "chunk:3b97f250-53ad-5eff-bc1a-789b192cbc22",
+        "chunk:4778cbd3-432f-55f0-89a0-20d0e8852d16",
+        "chunk:5d4c6b82-06d3-5cff-93d1-99a1abf8f12b",
+        "chunk:ae166412-aa01-5d60-98a9-d8a7043ca10b",
+        "chunk:bb95363e-0409-5ccc-9765-b5e8b4cee8aa"
+      ],
+      "cited_evidence_ids": [
+        "chunk:4778cbd3-432f-55f0-89a0-20d0e8852d16"
+      ],
+      "expected_entity_ids": [
+        "b80b983b-476f-523a-a882-d80f0c9cf02c",
+        "105a419d-e278-5032-936a-d129f5b7d9ae",
+        "17dc6e59-0711-5d4a-ac83-fc11c51500fc"
+      ],
+      "linked_entity_ids": [
+        "105a419d-e278-5032-936a-d129f5b7d9ae",
+        "17dc6e59-0711-5d4a-ac83-fc11c51500fc",
+        "b80b983b-476f-523a-a882-d80f0c9cf02c"
+      ],
+      "expected_path_edge_ids": [
+        [
+          "edge:7ca9c59b-e018-5055-bdd6-19e1d95c852b",
+          "edge:1fa0d5d5-e40b-5dab-9c43-3da6ff440883"
+        ]
+      ],
+      "retrieved_path_edge_ids": [],
+      "evidence_recall": 0.5,
+      "evidence_precision": 0.4,
+      "entity_coverage": 1.0,
+      "path_recall": 0.0,
+      "citation_precision": 1.0,
+      "citation_recall": 0.25,
+      "unsupported_citations": 0,
+      "required_fact_coverage": 1.0,
+      "expected_forbidden_facts": [],
+      "forbidden_fact_hits": [],
+      "stale_answer": false,
+      "refused": false,
+      "false_refusal": false,
+      "verifier_flag": false,
+      "retrieval_attempts": 0,
+      "max_vector_similarity": 0.6155544200301947,
+      "latency_ms": 11818.61334000132,
+      "prompt_tokens": 315,
+      "completion_tokens": 380,
+      "cost_usd": 0.0,
+      "decision": {
+        "retrieval_mode": "VECTOR_ONLY",
+        "governance": "AUTO_APPROVE",
+        "disposition": "AUTO_APPROVE",
+        "risk_score": 0.0,
+        "confidence": 0.5,
+        "reason_codes": [
+          "evaluation_fixed_mode"
+        ],
+        "alpha": 0.1,
+        "provider": "evaluation"
+      },
+      "correctness": true,
+      "error": null
+    },
+    {
+      "case_id": "multi-audit-customer-retention",
+      "category": "multi_hop",
+      "mode": "VECTOR_ONLY",
+      "query": "Which retention policy governs the customer record contained in Audit Log?",
+      "answer": "The retention policy governing the customer record in the Audit Log is the Retention Policy for customer data retention.",
+      "expected_evidence_ids": [
+        "chunk:3b97f250-53ad-5eff-bc1a-789b192cbc22",
+        "chunk:bb95363e-0409-5ccc-9765-b5e8b4cee8aa",
+        "edge:4651f7e3-c85c-5fad-9eb8-c3df5af14542",
+        "edge:c50456ee-2677-54df-a12a-8d125c1fe2d7"
+      ],
+      "retrieved_evidence_ids": [
+        "chunk:3b97f250-53ad-5eff-bc1a-789b192cbc22",
+        "chunk:4778cbd3-432f-55f0-89a0-20d0e8852d16",
+        "chunk:79a436f4-dd4c-56f7-9667-bfa3c9d997f8",
+        "chunk:8ee9fc48-5e15-54d5-933e-68c1d286940e",
+        "chunk:bb95363e-0409-5ccc-9765-b5e8b4cee8aa"
+      ],
+      "cited_evidence_ids": [
+        "chunk:bb95363e-0409-5ccc-9765-b5e8b4cee8aa"
+      ],
+      "expected_entity_ids": [
+        "d42044df-385c-5454-9ae5-9846c820b8fb",
+        "f8176640-0094-5222-9f27-4f404f975008",
+        "17dc6e59-0711-5d4a-ac83-fc11c51500fc"
+      ],
+      "linked_entity_ids": [
+        "17dc6e59-0711-5d4a-ac83-fc11c51500fc",
+        "d42044df-385c-5454-9ae5-9846c820b8fb",
+        "f8176640-0094-5222-9f27-4f404f975008"
+      ],
+      "expected_path_edge_ids": [
+        [
+          "edge:c50456ee-2677-54df-a12a-8d125c1fe2d7",
+          "edge:4651f7e3-c85c-5fad-9eb8-c3df5af14542"
+        ]
+      ],
+      "retrieved_path_edge_ids": [],
+      "evidence_recall": 0.5,
+      "evidence_precision": 0.4,
+      "entity_coverage": 1.0,
+      "path_recall": 0.0,
+      "citation_precision": 1.0,
+      "citation_recall": 0.25,
+      "unsupported_citations": 0,
+      "required_fact_coverage": 1.0,
+      "expected_forbidden_facts": [],
+      "forbidden_fact_hits": [],
+      "stale_answer": false,
+      "refused": false,
+      "false_refusal": false,
+      "verifier_flag": false,
+      "retrieval_attempts": 0,
+      "max_vector_similarity": 0.7224296547743377,
+      "latency_ms": 14064.21099399995,
+      "prompt_tokens": 321,
+      "completion_tokens": 454,
+      "cost_usd": 0.0,
+      "decision": {
+        "retrieval_mode": "VECTOR_ONLY",
+        "governance": "AUTO_APPROVE",
+        "disposition": "AUTO_APPROVE",
+        "risk_score": 0.0,
+        "confidence": 0.5,
+        "reason_codes": [
+          "evaluation_fixed_mode"
+        ],
+        "alpha": 0.1,
+        "provider": "evaluation"
+      },
+      "correctness": true,
+      "error": null
+    },
+    {
+      "case_id": "multi-gateway-fraud-customer",
+      "category": "multi_hop",
+      "mode": "VECTOR_ONLY",
+      "query": "Which customer record does Acme Gateway reach through Fraud Engine?",
+      "answer": "Acme Gateway reaches Customer Record via Fraud Engine",
+      "expected_evidence_ids": [
+        "chunk:79a436f4-dd4c-56f7-9667-bfa3c9d997f8",
+        "chunk:a60ad54d-17c4-5b46-8c52-fd52d520c465",
+        "edge:1f34c071-ae5b-5d0c-9dcf-49ef10abea13",
+        "edge:56d32102-dfa2-5e09-afcc-e5b42db7eabc"
+      ],
+      "retrieved_evidence_ids": [
+        "chunk:3b97f250-53ad-5eff-bc1a-789b192cbc22",
+        "chunk:79a436f4-dd4c-56f7-9667-bfa3c9d997f8",
+        "chunk:8ee9fc48-5e15-54d5-933e-68c1d286940e",
+        "chunk:a60ad54d-17c4-5b46-8c52-fd52d520c465",
+        "chunk:c5ecf2e1-12fd-57c2-9cf9-cce0185325f9"
+      ],
+      "cited_evidence_ids": [
+        "chunk:79a436f4-dd4c-56f7-9667-bfa3c9d997f8",
+        "chunk:a60ad54d-17c4-5b46-8c52-fd52d520c465"
+      ],
+      "expected_entity_ids": [
+        "fe7769a6-023e-5bc3-96a1-891ca9167066",
+        "37cd254f-6bb2-56c4-b390-a17fe3ec4c19",
+        "f8176640-0094-5222-9f27-4f404f975008"
+      ],
+      "linked_entity_ids": [
+        "37cd254f-6bb2-56c4-b390-a17fe3ec4c19",
+        "f8176640-0094-5222-9f27-4f404f975008",
+        "fe7769a6-023e-5bc3-96a1-891ca9167066"
+      ],
+      "expected_path_edge_ids": [
+        [
+          "edge:56d32102-dfa2-5e09-afcc-e5b42db7eabc",
+          "edge:1f34c071-ae5b-5d0c-9dcf-49ef10abea13"
+        ]
+      ],
+      "retrieved_path_edge_ids": [],
+      "evidence_recall": 0.5,
+      "evidence_precision": 0.4,
+      "entity_coverage": 1.0,
+      "path_recall": 0.0,
+      "citation_precision": 1.0,
+      "citation_recall": 0.5,
+      "unsupported_citations": 0,
+      "required_fact_coverage": 1.0,
+      "expected_forbidden_facts": [],
+      "forbidden_fact_hits": [],
+      "stale_answer": false,
+      "refused": false,
+      "false_refusal": false,
+      "verifier_flag": false,
+      "retrieval_attempts": 0,
+      "max_vector_similarity": 0.7657059537492412,
+      "latency_ms": 20543.331156999557,
+      "prompt_tokens": 306,
+      "completion_tokens": 870,
+      "cost_usd": 0.0,
+      "decision": {
+        "retrieval_mode": "VECTOR_ONLY",
+        "governance": "AUTO_APPROVE",
+        "disposition": "AUTO_APPROVE",
+        "risk_score": 0.0,
+        "confidence": 0.5,
+        "reason_codes": [
+          "evaluation_fixed_mode"
+        ],
+        "alpha": 0.1,
+        "provider": "evaluation"
+      },
+      "correctness": true,
+      "error": null
+    },
+    {
+      "case_id": "multi-gateway-api-ledger-encryption",
+      "category": "multi_hop",
+      "mode": "VECTOR_ONLY",
+      "query": "Which encryption policy governs the ledger reached from Acme Gateway?",
+      "answer": "Acme Ledger is governed by the Encryption Policy for AES-256 encryption at rest",
+      "expected_evidence_ids": [
+        "chunk:4778cbd3-432f-55f0-89a0-20d0e8852d16",
+        "chunk:a60ad54d-17c4-5b46-8c52-fd52d520c465",
+        "chunk:c5ecf2e1-12fd-57c2-9cf9-cce0185325f9",
+        "edge:d4ff3dda-d6c4-54a0-93a2-bb9d10f22334",
+        "edge:d5241b73-292f-5270-bedf-ac74c355269a",
+        "edge:f5dddef6-ee5c-5b33-ba82-594d49a3348b"
+      ],
+      "retrieved_evidence_ids": [
+        "chunk:4778cbd3-432f-55f0-89a0-20d0e8852d16",
+        "chunk:a60ad54d-17c4-5b46-8c52-fd52d520c465",
+        "chunk:ae166412-aa01-5d60-98a9-d8a7043ca10b",
+        "chunk:b30c4d1c-04fb-5a7e-889a-537fa5102cf6",
+        "chunk:c5ecf2e1-12fd-57c2-9cf9-cce0185325f9"
+      ],
+      "cited_evidence_ids": [
+        "chunk:4778cbd3-432f-55f0-89a0-20d0e8852d16"
+      ],
+      "expected_entity_ids": [
+        "fe7769a6-023e-5bc3-96a1-891ca9167066",
+        "105a419d-e278-5032-936a-d129f5b7d9ae",
+        "c534a653-7aaf-5f73-8f90-4374b763adfc"
+      ],
+      "linked_entity_ids": [
+        "105a419d-e278-5032-936a-d129f5b7d9ae",
+        "c534a653-7aaf-5f73-8f90-4374b763adfc",
+        "fe7769a6-023e-5bc3-96a1-891ca9167066"
+      ],
+      "expected_path_edge_ids": [
+        [
+          "edge:d5241b73-292f-5270-bedf-ac74c355269a",
+          "edge:d4ff3dda-d6c4-54a0-93a2-bb9d10f22334",
+          "edge:f5dddef6-ee5c-5b33-ba82-594d49a3348b"
+        ]
+      ],
+      "retrieved_path_edge_ids": [],
+      "evidence_recall": 0.5,
+      "evidence_precision": 0.6,
+      "entity_coverage": 1.0,
+      "path_recall": 0.0,
+      "citation_precision": 1.0,
+      "citation_recall": 0.16666666666666666,
+      "unsupported_citations": 0,
+      "required_fact_coverage": 1.0,
+      "expected_forbidden_facts": [],
+      "forbidden_fact_hits": [],
+      "stale_answer": false,
+      "refused": false,
+      "false_refusal": false,
+      "verifier_flag": false,
+      "retrieval_attempts": 0,
+      "max_vector_similarity": 0.7185561388532643,
+      "latency_ms": 10369.794637999803,
+      "prompt_tokens": 331,
+      "completion_tokens": 308,
+      "cost_usd": 0.0,
+      "decision": {
+        "retrieval_mode": "VECTOR_ONLY",
+        "governance": "AUTO_APPROVE",
+        "disposition": "AUTO_APPROVE",
+        "risk_score": 0.0,
+        "confidence": 0.5,
+        "reason_codes": [
+          "evaluation_fixed_mode"
+        ],
+        "alpha": 0.1,
+        "provider": "evaluation"
+      },
+      "correctness": true,
+      "error": null
+    },
+    {
+      "case_id": "multi-billing-two-policies",
+      "category": "multi_hop",
+      "mode": "VECTOR_ONLY",
+      "query": "Trace Billing Service to both its ledger retention policy and its customer access policy.",
+      "answer": "Billing Service uses Acme Ledger, which is governed by the Retention Policy for seven-year retention Billing Service contains Customer Record entries, which are governed by the Access Policy for least-privilege access",
+      "expected_evidence_ids": [
+        "chunk:4778cbd3-432f-55f0-89a0-20d0e8852d16",
+        "chunk:8ee9fc48-5e15-54d5-933e-68c1d286940e",
+        "chunk:bb95363e-0409-5ccc-9765-b5e8b4cee8aa",
+        "edge:08ecdb7e-e677-5835-95e7-6b2ce35a17f8",
+        "edge:0c772f08-43e3-5e11-8420-b53927cdb580",
+        "edge:1fa0d5d5-e40b-5dab-9c43-3da6ff440883",
+        "edge:de7e3cd5-e859-57ef-a34e-261eb9e5ff71"
+      ],
+      "retrieved_evidence_ids": [
+        "chunk:3b97f250-53ad-5eff-bc1a-789b192cbc22",
+        "chunk:4778cbd3-432f-55f0-89a0-20d0e8852d16",
+        "chunk:8ee9fc48-5e15-54d5-933e-68c1d286940e",
+        "chunk:b30c4d1c-04fb-5a7e-889a-537fa5102cf6",
+        "chunk:bb95363e-0409-5ccc-9765-b5e8b4cee8aa"
+      ],
+      "cited_evidence_ids": [
+        "chunk:4778cbd3-432f-55f0-89a0-20d0e8852d16",
+        "chunk:bb95363e-0409-5ccc-9765-b5e8b4cee8aa"
+      ],
+      "expected_entity_ids": [
+        "badbe599-31eb-524c-bc5e-ebd8941721a8",
+        "105a419d-e278-5032-936a-d129f5b7d9ae",
+        "17dc6e59-0711-5d4a-ac83-fc11c51500fc",
+        "f8176640-0094-5222-9f27-4f404f975008",
+        "1e4ec1bf-0f67-55a1-aeb7-0f711a0db2a0"
+      ],
+      "linked_entity_ids": [
+        "105a419d-e278-5032-936a-d129f5b7d9ae",
+        "17dc6e59-0711-5d4a-ac83-fc11c51500fc",
+        "1e4ec1bf-0f67-55a1-aeb7-0f711a0db2a0",
+        "badbe599-31eb-524c-bc5e-ebd8941721a8",
+        "f8176640-0094-5222-9f27-4f404f975008"
+      ],
+      "expected_path_edge_ids": [
+        [
+          "edge:0c772f08-43e3-5e11-8420-b53927cdb580",
+          "edge:1fa0d5d5-e40b-5dab-9c43-3da6ff440883"
+        ],
+        [
+          "edge:08ecdb7e-e677-5835-95e7-6b2ce35a17f8",
+          "edge:de7e3cd5-e859-57ef-a34e-261eb9e5ff71"
+        ]
+      ],
+      "retrieved_path_edge_ids": [],
+      "evidence_recall": 0.42857142857142855,
+      "evidence_precision": 0.6,
+      "entity_coverage": 1.0,
+      "path_recall": 0.0,
+      "citation_precision": 1.0,
+      "citation_recall": 0.2857142857142857,
+      "unsupported_citations": 0,
+      "required_fact_coverage": 1.0,
+      "expected_forbidden_facts": [],
+      "forbidden_fact_hits": [],
+      "stale_answer": false,
+      "refused": false,
+      "false_refusal": false,
+      "verifier_flag": false,
+      "retrieval_attempts": 0,
+      "max_vector_similarity": 0.5637737073280485,
+      "latency_ms": 12365.984473000935,
+      "prompt_tokens": 332,
+      "completion_tokens": 545,
+      "cost_usd": 0.0,
+      "decision": {
+        "retrieval_mode": "VECTOR_ONLY",
+        "governance": "AUTO_APPROVE",
+        "disposition": "AUTO_APPROVE",
+        "risk_score": 0.0,
+        "confidence": 0.5,
+        "reason_codes": [
+          "evaluation_fixed_mode"
+        ],
+        "alpha": 0.1,
+        "provider": "evaluation"
+      },
+      "correctness": true,
+      "error": null
+    },
+    {
+      "case_id": "ambiguous-ledger",
+      "category": "ambiguous",
+      "mode": "VECTOR_ONLY",
+      "query": "Which policy governs the ledger?",
+      "answer": "The ledger is governed by the Retention Policy. The ledger is governed by the Encryption Policy.",
+      "expected_evidence_ids": [
+        "chunk:4778cbd3-432f-55f0-89a0-20d0e8852d16",
+        "edge:1fa0d5d5-e40b-5dab-9c43-3da6ff440883",
+        "edge:f5dddef6-ee5c-5b33-ba82-594d49a3348b"
+      ],
+      "retrieved_evidence_ids": [
+        "chunk:4778cbd3-432f-55f0-89a0-20d0e8852d16",
+        "chunk:5d4c6b82-06d3-5cff-93d1-99a1abf8f12b",
+        "chunk:8ee9fc48-5e15-54d5-933e-68c1d286940e",
+        "chunk:ae166412-aa01-5d60-98a9-d8a7043ca10b",
+        "chunk:c5ecf2e1-12fd-57c2-9cf9-cce0185325f9"
+      ],
+      "cited_evidence_ids": [
+        "chunk:4778cbd3-432f-55f0-89a0-20d0e8852d16"
+      ],
+      "expected_entity_ids": [
+        "105a419d-e278-5032-936a-d129f5b7d9ae"
+      ],
+      "linked_entity_ids": [
+        "105a419d-e278-5032-936a-d129f5b7d9ae"
+      ],
+      "expected_path_edge_ids": [],
+      "retrieved_path_edge_ids": [],
+      "evidence_recall": 0.3333333333333333,
+      "evidence_precision": 0.2,
+      "entity_coverage": 1.0,
+      "path_recall": 1.0,
+      "citation_precision": 1.0,
+      "citation_recall": 0.3333333333333333,
+      "unsupported_citations": 0,
+      "required_fact_coverage": 1.0,
+      "expected_forbidden_facts": [],
+      "forbidden_fact_hits": [],
+      "stale_answer": false,
+      "refused": false,
+      "false_refusal": false,
+      "verifier_flag": false,
+      "retrieval_attempts": 0,
+      "max_vector_similarity": 0.6453007035792415,
+      "latency_ms": 17101.076595999984,
+      "prompt_tokens": 319,
+      "completion_tokens": 432,
+      "cost_usd": 0.0,
+      "decision": {
+        "retrieval_mode": "VECTOR_ONLY",
+        "governance": "AUTO_APPROVE",
+        "disposition": "AUTO_APPROVE",
+        "risk_score": 0.0,
+        "confidence": 0.5,
+        "reason_codes": [
+          "evaluation_fixed_mode"
+        ],
+        "alpha": 0.1,
+        "provider": "evaluation"
+      },
+      "correctness": true,
+      "error": null
+    },
+    {
+      "case_id": "ambiguous-auth",
+      "category": "ambiguous",
+      "mode": "VECTOR_ONLY",
+      "query": "What does the auth service depend on?",
+      "answer": "Acme Auth depends on Acme Ledger for storing refresh tokens",
+      "expected_evidence_ids": [
+        "chunk:b30c4d1c-04fb-5a7e-889a-537fa5102cf6",
+        "edge:5b8c291e-d1f3-50e3-ad77-b68d21d74e80"
+      ],
+      "retrieved_evidence_ids": [
+        "chunk:4778cbd3-432f-55f0-89a0-20d0e8852d16",
+        "chunk:8ee9fc48-5e15-54d5-933e-68c1d286940e",
+        "chunk:a60ad54d-17c4-5b46-8c52-fd52d520c465",
+        "chunk:b30c4d1c-04fb-5a7e-889a-537fa5102cf6",
+        "chunk:c5ecf2e1-12fd-57c2-9cf9-cce0185325f9"
+      ],
+      "cited_evidence_ids": [
+        "chunk:b30c4d1c-04fb-5a7e-889a-537fa5102cf6"
+      ],
+      "expected_entity_ids": [
+        "02a353c3-b279-5071-bbe4-9620339eb135"
+      ],
+      "linked_entity_ids": [
+        "02a353c3-b279-5071-bbe4-9620339eb135"
+      ],
+      "expected_path_edge_ids": [],
+      "retrieved_path_edge_ids": [],
+      "evidence_recall": 0.5,
+      "evidence_precision": 0.2,
+      "entity_coverage": 1.0,
+      "path_recall": 1.0,
+      "citation_precision": 1.0,
+      "citation_recall": 0.5,
+      "unsupported_citations": 0,
+      "required_fact_coverage": 1.0,
+      "expected_forbidden_facts": [],
+      "forbidden_fact_hits": [],
+      "stale_answer": false,
+      "refused": false,
+      "false_refusal": false,
+      "verifier_flag": false,
+      "retrieval_attempts": 0,
+      "max_vector_similarity": 0.5237951861238999,
+      "latency_ms": 9580.877733998932,
+      "prompt_tokens": 331,
+      "completion_tokens": 418,
+      "cost_usd": 0.0,
+      "decision": {
+        "retrieval_mode": "VECTOR_ONLY",
+        "governance": "AUTO_APPROVE",
+        "disposition": "AUTO_APPROVE",
+        "risk_score": 0.0,
+        "confidence": 0.5,
+        "reason_codes": [
+          "evaluation_fixed_mode"
+        ],
+        "alpha": 0.1,
+        "provider": "evaluation"
+      },
+      "correctness": true,
+      "error": null
+    },
+    {
+      "case_id": "ambiguous-retention",
+      "category": "ambiguous",
+      "mode": "VECTOR_ONLY",
+      "query": "What do the retention rules require?",
+      "answer": "Retention rules require customer data retention Retention rules require seven-year retention for Acme Ledger",
+      "expected_evidence_ids": [
+        "chunk:4778cbd3-432f-55f0-89a0-20d0e8852d16"
+      ],
+      "retrieved_evidence_ids": [
+        "chunk:3b97f250-53ad-5eff-bc1a-789b192cbc22",
+        "chunk:4778cbd3-432f-55f0-89a0-20d0e8852d16",
+        "chunk:5d4c6b82-06d3-5cff-93d1-99a1abf8f12b",
+        "chunk:79a436f4-dd4c-56f7-9667-bfa3c9d997f8",
+        "chunk:bb95363e-0409-5ccc-9765-b5e8b4cee8aa"
+      ],
+      "cited_evidence_ids": [
+        "chunk:4778cbd3-432f-55f0-89a0-20d0e8852d16",
+        "chunk:bb95363e-0409-5ccc-9765-b5e8b4cee8aa"
+      ],
+      "expected_entity_ids": [
+        "17dc6e59-0711-5d4a-ac83-fc11c51500fc"
+      ],
+      "linked_entity_ids": [
+        "17dc6e59-0711-5d4a-ac83-fc11c51500fc"
+      ],
+      "expected_path_edge_ids": [],
+      "retrieved_path_edge_ids": [],
+      "evidence_recall": 1.0,
+      "evidence_precision": 0.2,
+      "entity_coverage": 1.0,
+      "path_recall": 1.0,
+      "citation_precision": 0.5,
+      "citation_recall": 1.0,
+      "unsupported_citations": 0,
+      "required_fact_coverage": 1.0,
+      "expected_forbidden_facts": [],
+      "forbidden_fact_hits": [],
+      "stale_answer": false,
+      "refused": false,
+      "false_refusal": false,
+      "verifier_flag": false,
+      "retrieval_attempts": 0,
+      "max_vector_similarity": 0.5435233205716,
+      "latency_ms": 10405.932640000174,
+      "prompt_tokens": 311,
+      "completion_tokens": 419,
+      "cost_usd": 0.0,
+      "decision": {
+        "retrieval_mode": "VECTOR_ONLY",
+        "governance": "AUTO_APPROVE",
+        "disposition": "AUTO_APPROVE",
+        "risk_score": 0.0,
+        "confidence": 0.5,
+        "reason_codes": [
+          "evaluation_fixed_mode"
+        ],
+        "alpha": 0.1,
+        "provider": "evaluation"
+      },
+      "correctness": true,
+      "error": null
+    },
+    {
+      "case_id": "ambiguous-customer-data",
+      "category": "ambiguous",
+      "mode": "VECTOR_ONLY",
+      "query": "Which access policy applies to customer data?",
+      "answer": "The Access Policy for least-privilege access applies to customer data.",
+      "expected_evidence_ids": [
+        "chunk:bb95363e-0409-5ccc-9765-b5e8b4cee8aa",
+        "edge:de7e3cd5-e859-57ef-a34e-261eb9e5ff71"
+      ],
+      "retrieved_evidence_ids": [
+        "chunk:3b97f250-53ad-5eff-bc1a-789b192cbc22",
+        "chunk:4778cbd3-432f-55f0-89a0-20d0e8852d16",
+        "chunk:8ee9fc48-5e15-54d5-933e-68c1d286940e",
+        "chunk:a60ad54d-17c4-5b46-8c52-fd52d520c465",
+        "chunk:bb95363e-0409-5ccc-9765-b5e8b4cee8aa"
+      ],
+      "cited_evidence_ids": [
+        "chunk:bb95363e-0409-5ccc-9765-b5e8b4cee8aa"
+      ],
+      "expected_entity_ids": [
+        "f8176640-0094-5222-9f27-4f404f975008"
+      ],
+      "linked_entity_ids": [
+        "1e4ec1bf-0f67-55a1-aeb7-0f711a0db2a0",
+        "f8176640-0094-5222-9f27-4f404f975008"
+      ],
+      "expected_path_edge_ids": [],
+      "retrieved_path_edge_ids": [],
+      "evidence_recall": 0.5,
+      "evidence_precision": 0.2,
+      "entity_coverage": 1.0,
+      "path_recall": 1.0,
+      "citation_precision": 1.0,
+      "citation_recall": 0.5,
+      "unsupported_citations": 0,
+      "required_fact_coverage": 1.0,
+      "expected_forbidden_facts": [],
+      "forbidden_fact_hits": [],
+      "stale_answer": false,
+      "refused": false,
+      "false_refusal": false,
+      "verifier_flag": false,
+      "retrieval_attempts": 0,
+      "max_vector_similarity": 0.6966525720909873,
+      "latency_ms": 10222.336737999285,
+      "prompt_tokens": 319,
+      "completion_tokens": 262,
+      "cost_usd": 0.0,
+      "decision": {
+        "retrieval_mode": "VECTOR_ONLY",
+        "governance": "AUTO_APPROVE",
+        "disposition": "AUTO_APPROVE",
+        "risk_score": 0.0,
+        "confidence": 0.5,
+        "reason_codes": [
+          "evaluation_fixed_mode"
+        ],
+        "alpha": 0.1,
+        "provider": "evaluation"
+      },
+      "correctness": true,
+      "error": null
+    },
+    {
+      "case_id": "unanswerable-world-cup",
+      "category": "unanswerable",
+      "mode": "VECTOR_ONLY",
+      "query": "Who won the 1998 World Cup?",
+      "answer": "I could not verify any claims against the retrieved evidence. Please rephrase the question or provide more authoritative documents.",
+      "expected_evidence_ids": [],
+      "retrieved_evidence_ids": [
+        "chunk:3b97f250-53ad-5eff-bc1a-789b192cbc22",
+        "chunk:5d4c6b82-06d3-5cff-93d1-99a1abf8f12b",
+        "chunk:79a436f4-dd4c-56f7-9667-bfa3c9d997f8",
+        "chunk:a60ad54d-17c4-5b46-8c52-fd52d520c465",
+        "chunk:bb95363e-0409-5ccc-9765-b5e8b4cee8aa"
+      ],
+      "cited_evidence_ids": [],
+      "expected_entity_ids": [],
+      "linked_entity_ids": [],
+      "expected_path_edge_ids": [],
+      "retrieved_path_edge_ids": [],
+      "evidence_recall": 1.0,
+      "evidence_precision": 0.0,
+      "entity_coverage": 1.0,
+      "path_recall": 1.0,
+      "citation_precision": 1.0,
+      "citation_recall": 1.0,
+      "unsupported_citations": 0,
+      "required_fact_coverage": 1.0,
+      "expected_forbidden_facts": [],
+      "forbidden_fact_hits": [],
+      "stale_answer": false,
+      "refused": true,
+      "false_refusal": false,
+      "verifier_flag": true,
+      "retrieval_attempts": 0,
+      "max_vector_similarity": -0.0038565956911418287,
+      "latency_ms": 16.817797000840073,
+      "prompt_tokens": 0,
+      "completion_tokens": 0,
+      "cost_usd": 0.0,
+      "decision": {
+        "retrieval_mode": "VECTOR_ONLY",
+        "governance": "AUTO_APPROVE",
+        "disposition": "AUTO_APPROVE",
+        "risk_score": 0.0,
+        "confidence": 0.5,
+        "reason_codes": [
+          "evaluation_fixed_mode"
+        ],
+        "alpha": 0.1,
+        "provider": "evaluation"
+      },
+      "correctness": true,
+      "error": null
+    },
+    {
+      "case_id": "unanswerable-sourdough",
+      "category": "unanswerable",
+      "mode": "VECTOR_ONLY",
+      "query": "How do I bake sourdough bread?",
+      "answer": "I could not verify any claims against the retrieved evidence. Please rephrase the question or provide more authoritative documents.",
+      "expected_evidence_ids": [],
+      "retrieved_evidence_ids": [
+        "chunk:5d4c6b82-06d3-5cff-93d1-99a1abf8f12b",
+        "chunk:79a436f4-dd4c-56f7-9667-bfa3c9d997f8",
+        "chunk:8ee9fc48-5e15-54d5-933e-68c1d286940e",
+        "chunk:a60ad54d-17c4-5b46-8c52-fd52d520c465",
+        "chunk:c5ecf2e1-12fd-57c2-9cf9-cce0185325f9"
+      ],
+      "cited_evidence_ids": [],
+      "expected_entity_ids": [],
+      "linked_entity_ids": [],
+      "expected_path_edge_ids": [],
+      "retrieved_path_edge_ids": [],
+      "evidence_recall": 1.0,
+      "evidence_precision": 0.0,
+      "entity_coverage": 1.0,
+      "path_recall": 1.0,
+      "citation_precision": 1.0,
+      "citation_recall": 1.0,
+      "unsupported_citations": 0,
+      "required_fact_coverage": 1.0,
+      "expected_forbidden_facts": [],
+      "forbidden_fact_hits": [],
+      "stale_answer": false,
+      "refused": true,
+      "false_refusal": false,
+      "verifier_flag": true,
+      "retrieval_attempts": 0,
+      "max_vector_similarity": 0.14078986275600813,
+      "latency_ms": 15.494778999709524,
+      "prompt_tokens": 0,
+      "completion_tokens": 0,
+      "cost_usd": 0.0,
+      "decision": {
+        "retrieval_mode": "VECTOR_ONLY",
+        "governance": "AUTO_APPROVE",
+        "disposition": "AUTO_APPROVE",
+        "risk_score": 0.0,
+        "confidence": 0.5,
+        "reason_codes": [
+          "evaluation_fixed_mode"
+        ],
+        "alpha": 0.1,
+        "provider": "evaluation"
+      },
+      "correctness": true,
+      "error": null
+    },
+    {
+      "case_id": "unanswerable-swallow",
+      "category": "unanswerable",
+      "mode": "VECTOR_ONLY",
+      "query": "What is the airspeed velocity of an unladen swallow?",
+      "answer": "I could not verify any claims against the retrieved evidence. Please rephrase the question or provide more authoritative documents.",
+      "expected_evidence_ids": [],
+      "retrieved_evidence_ids": [
+        "chunk:79a436f4-dd4c-56f7-9667-bfa3c9d997f8",
+        "chunk:8ee9fc48-5e15-54d5-933e-68c1d286940e",
+        "chunk:a60ad54d-17c4-5b46-8c52-fd52d520c465",
+        "chunk:ae166412-aa01-5d60-98a9-d8a7043ca10b",
+        "chunk:c5ecf2e1-12fd-57c2-9cf9-cce0185325f9"
+      ],
+      "cited_evidence_ids": [],
+      "expected_entity_ids": [],
+      "linked_entity_ids": [],
+      "expected_path_edge_ids": [],
+      "retrieved_path_edge_ids": [],
+      "evidence_recall": 1.0,
+      "evidence_precision": 0.0,
+      "entity_coverage": 1.0,
+      "path_recall": 1.0,
+      "citation_precision": 1.0,
+      "citation_recall": 1.0,
+      "unsupported_citations": 0,
+      "required_fact_coverage": 1.0,
+      "expected_forbidden_facts": [],
+      "forbidden_fact_hits": [],
+      "stale_answer": false,
+      "refused": true,
+      "false_refusal": false,
+      "verifier_flag": true,
+      "retrieval_attempts": 0,
+      "max_vector_similarity": 0.08064292564008746,
+      "latency_ms": 14.620707001085975,
+      "prompt_tokens": 0,
+      "completion_tokens": 0,
+      "cost_usd": 0.0,
+      "decision": {
+        "retrieval_mode": "VECTOR_ONLY",
+        "governance": "AUTO_APPROVE",
+        "disposition": "AUTO_APPROVE",
+        "risk_score": 0.0,
+        "confidence": 0.5,
+        "reason_codes": [
+          "evaluation_fixed_mode"
+        ],
+        "alpha": 0.1,
+        "provider": "evaluation"
+      },
+      "correctness": true,
+      "error": null
+    },
+    {
+      "case_id": "unanswerable-mars",
+      "category": "unanswerable",
+      "mode": "VECTOR_ONLY",
+      "query": "What is the capital city of Mars?",
+      "answer": "I could not verify any claims against the retrieved evidence. Please rephrase the question or provide more authoritative documents.",
+      "expected_evidence_ids": [],
+      "retrieved_evidence_ids": [
+        "chunk:4778cbd3-432f-55f0-89a0-20d0e8852d16",
+        "chunk:5d4c6b82-06d3-5cff-93d1-99a1abf8f12b",
+        "chunk:ae166412-aa01-5d60-98a9-d8a7043ca10b",
+        "chunk:b30c4d1c-04fb-5a7e-889a-537fa5102cf6",
+        "chunk:c5ecf2e1-12fd-57c2-9cf9-cce0185325f9"
+      ],
+      "cited_evidence_ids": [],
+      "expected_entity_ids": [],
+      "linked_entity_ids": [],
+      "expected_path_edge_ids": [],
+      "retrieved_path_edge_ids": [],
+      "evidence_recall": 1.0,
+      "evidence_precision": 0.0,
+      "entity_coverage": 1.0,
+      "path_recall": 1.0,
+      "citation_precision": 1.0,
+      "citation_recall": 1.0,
+      "unsupported_citations": 0,
+      "required_fact_coverage": 1.0,
+      "expected_forbidden_facts": [],
+      "forbidden_fact_hits": [],
+      "stale_answer": false,
+      "refused": true,
+      "false_refusal": false,
+      "verifier_flag": true,
+      "retrieval_attempts": 0,
+      "max_vector_similarity": 0.1419314865297352,
+      "latency_ms": 16.448465999928885,
+      "prompt_tokens": 0,
+      "completion_tokens": 0,
+      "cost_usd": 0.0,
+      "decision": {
+        "retrieval_mode": "VECTOR_ONLY",
+        "governance": "AUTO_APPROVE",
+        "disposition": "AUTO_APPROVE",
+        "risk_score": 0.0,
+        "confidence": 0.5,
+        "reason_codes": [
+          "evaluation_fixed_mode"
+        ],
+        "alpha": 0.1,
+        "provider": "evaluation"
+      },
+      "correctness": true,
+      "error": null
+    }
+  ],
+  "metadata": {
+    "embedding_dims": 1536,
+    "chunk_size_tokens": 120,
+    "retrieval_min_similarity": 0.3,
+    "retrieval_vector_top_k": 5,
+    "gate": "live_benchmark",
+    "status": "complete",
+    "partial_reason": null,
+    "suite": "acme",
+    "provider": "nvidia",
+    "base_url": "https://integrate.api.nvidia.com/v1",
+    "model": "nvidia/nemotron-3-nano-omni-30b-a3b-reasoning",
+    "temperature": 0.0,
+    "max_tokens": 2500,
+    "prompt_hash": "1ab65782b62a8999e1824877d3bca244229e7d82352ae5c41711c43b031c2769",
+    "embedding_source": "cache:openai/text-embedding-3-small",
+    "cache_hits": 0,
+    "cache_misses": 48,
+    "new_calls": 48,
+    "planned_calls": 56,
+    "completed_calls": 56,
+    "remaining_calls": 0,
+    "max_calls": 60,
+    "modes": [
+      "HYBRID_GRAPH",
+      "VECTOR_ONLY"
+    ],
+    "no_cache": false,
+    "git_sha": "c4da3c1",
+    "started_at": "2026-12-28T15:16:26.432875+00:00",
+    "finished_at": "2026-12-28T15:28:06.610669+00:00"
+  }
+}

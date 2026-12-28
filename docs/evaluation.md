@@ -266,6 +266,12 @@ make benchmark                       # live OpenRouter pytest benchmark (exclude
 make list-presets                    # show free-tier live provider presets
 make live-dry SUITE=supply_chain PROVIDER=gemini MODEL=<model-id>
 make live SUITE=supply_chain PROVIDER=gemini MODEL=<model-id>
+make demo                            # offline supply-chain walkthrough (requires services)
+make demo DEMO_ARGS=--live            # same walkthrough from the cached live synthesis
+make demo-export                     # regenerate docs/assets/demo-traces.json from fixtures
+make demo-export SOURCE=live PROVIDER=gemini MODEL=<model-id>  # cache-only live export
+make live-summary                   # markdown tables/failures from complete live reports
+uv run python -m scripts.summarize_live
 make eval-embeddings                 # rebuild the Acme embedding cache
 make eval-challenge-embeddings       # rebuild the Vault embedding cache
 make eval-supply-chain-embeddings    # rebuild the supply-chain embedding cache
@@ -282,7 +288,34 @@ legacy live pytest path writes `evals/results/benchmark.json`,
 git except finalized live runner reports under
 `evals/results/live/<suite>__<provider>__<model-slug>.json`; the disposable
 per-call cache lives in `evals/results/live/cache/` and stays local. CI uploads
-the deterministic reports as artifacts.
+the deterministic reports as artifacts. `scripts/summarize_live.py` reads only
+complete reports with `metadata.remaining_calls == 0`, prints partial-run warnings to stderr,
+and computes Wilson intervals for correctness plus bootstrap mean intervals for
+required-fact coverage.
+
+## Replay demo traces
+
+`evals/demo_cases.json` pins the curated cases shown in the site's `#demo`
+section (supply-chain bridge cases, the version trap, one Vault bridge case, and
+one Acme multi-hop case, both retrieval modes when available).
+`scripts/export_demo_traces.py` runs the same harness over cached embeddings and
+writes `docs/assets/demo-traces.json`:
+
+- default (`--source recorded`): replays the committed synthesis recordings, so
+  it is fully offline and deterministic; traces are labelled
+  `source: "recorded_fixtures"`;
+- `--source live`: reads the resumable live cache in cache-only mode
+  (`ResumableSynthesis(cache_only=True)`), fails with a clear error on any cache
+  miss, and never makes API calls; traces are labelled `source: "live_cache"`
+  and keep the original recorded timestamp.
+
+When the default output path is used, the exporter also refreshes the
+no-JavaScript fallback inside `docs/index.html` so it always matches the default
+trace. The committed `docs/assets/demo-traces.json` was exported with
+`--source live --provider gemini --model gemini-3.1-flash-lite` after the Gemini
+live runs completed; regenerating with no flags replaces it with the recorded
+fixture replay. Unit tests validate the trace schema, curated case ids, paired
+modes, fallback sync, and the absence of secret-like strings.
 
 ## Known limitations
 

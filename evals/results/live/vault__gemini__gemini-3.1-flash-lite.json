@@ -1,0 +1,2047 @@
+{
+  "schema_version": 1,
+  "generated_at": "2026-12-28T14:43:23.978767+00:00",
+  "corpus_schema_version": 1,
+  "corpus_hash": "c22f34b7a50aedc283f5b1b4804b6dec69545dc34055bf825e472e59eda31626",
+  "embedding_model": "openai/text-embedding-3-small",
+  "modes": [
+    {
+      "mode": "HYBRID_GRAPH",
+      "cases": 13,
+      "answerable_cases": 11,
+      "unanswerable_cases": 2,
+      "evidence_recall": 1.0,
+      "evidence_precision": 0.5096877869605142,
+      "entity_coverage": 1.0,
+      "path_recall": 1.0,
+      "citation_precision": 0.8863636363636364,
+      "citation_recall": 0.7993506493506494,
+      "unsupported_citations": 0,
+      "required_fact_coverage": 0.9090909090909091,
+      "stale_answer_rate": 0.0,
+      "forbidden_fact_hits": 0,
+      "refusal_accuracy": 1.0,
+      "false_refusal_rate": 0.0,
+      "stability": 1.0,
+      "p50_latency_ms": 6671.6015259989945,
+      "p95_latency_ms": 9157.632975399973,
+      "total_prompt_tokens": 3479,
+      "total_completion_tokens": 668,
+      "total_cost_usd": 0.0
+    },
+    {
+      "mode": "VECTOR_ONLY",
+      "cases": 13,
+      "answerable_cases": 11,
+      "unanswerable_cases": 2,
+      "evidence_recall": 0.1448051948051948,
+      "evidence_precision": 0.09090909090909091,
+      "entity_coverage": 1.0,
+      "path_recall": 0.0,
+      "citation_precision": 0.24242424242424243,
+      "citation_recall": 0.1266233766233766,
+      "unsupported_citations": 0,
+      "required_fact_coverage": 0.5454545454545454,
+      "stale_answer_rate": 0.0,
+      "forbidden_fact_hits": 0,
+      "refusal_accuracy": 1.0,
+      "false_refusal_rate": 0.0,
+      "stability": 1.0,
+      "p50_latency_ms": 7687.568061999627,
+      "p95_latency_ms": 37753.13014500015,
+      "total_prompt_tokens": 8509,
+      "total_completion_tokens": 1051,
+      "total_cost_usd": 0.0
+    }
+  ],
+  "cases": [
+    {
+      "case_id": "bridge-pod-to-auth-role",
+      "category": "multi_hop",
+      "mode": "HYBRID_GRAPH",
+      "query": "When a Kubernetes Pod authenticates with its service account, which role does Vault authorize it for?",
+      "answer": "The Kubernetes auth method contains a Kubernetes Auth Role used for authentication.",
+      "expected_evidence_ids": [
+        "chunk:13444f35-5f58-500a-8546-8374df2a15ad",
+        "chunk:70f36a77-a69a-5f08-8511-b4b6484d8411",
+        "edge:24e31066-b550-55d8-b586-a22359bb5127",
+        "edge:3bc863e2-c841-57c5-9373-ee8559d171a8",
+        "edge:53ce3c4c-098c-5be2-bde9-5c06e712adbc"
+      ],
+      "retrieved_evidence_ids": [
+        "chunk:13444f35-5f58-500a-8546-8374df2a15ad",
+        "chunk:70f36a77-a69a-5f08-8511-b4b6484d8411",
+        "chunk:9323684d-a4c4-5cf5-af49-384cd7d80ec0",
+        "edge:24e31066-b550-55d8-b586-a22359bb5127",
+        "edge:3bc863e2-c841-57c5-9373-ee8559d171a8",
+        "edge:53ce3c4c-098c-5be2-bde9-5c06e712adbc",
+        "edge:c183ce76-1ada-50e2-baa0-4e26c6be3fdb"
+      ],
+      "cited_evidence_ids": [
+        "chunk:70f36a77-a69a-5f08-8511-b4b6484d8411",
+        "edge:53ce3c4c-098c-5be2-bde9-5c06e712adbc"
+      ],
+      "expected_entity_ids": [
+        "a380236e-612f-5e42-bcc1-e1266db860d8"
+      ],
+      "linked_entity_ids": [
+        "a380236e-612f-5e42-bcc1-e1266db860d8"
+      ],
+      "expected_path_edge_ids": [
+        [
+          "edge:3bc863e2-c841-57c5-9373-ee8559d171a8",
+          "edge:24e31066-b550-55d8-b586-a22359bb5127",
+          "edge:53ce3c4c-098c-5be2-bde9-5c06e712adbc"
+        ]
+      ],
+      "retrieved_path_edge_ids": [
+        [
+          "edge:3bc863e2-c841-57c5-9373-ee8559d171a8"
+        ],
+        [
+          "edge:3bc863e2-c841-57c5-9373-ee8559d171a8",
+          "edge:24e31066-b550-55d8-b586-a22359bb5127",
+          "edge:53ce3c4c-098c-5be2-bde9-5c06e712adbc"
+        ],
+        [
+          "edge:3bc863e2-c841-57c5-9373-ee8559d171a8",
+          "edge:24e31066-b550-55d8-b586-a22359bb5127",
+          "edge:c183ce76-1ada-50e2-baa0-4e26c6be3fdb"
+        ]
+      ],
+      "evidence_recall": 1.0,
+      "evidence_precision": 0.7142857142857143,
+      "entity_coverage": 1.0,
+      "path_recall": 1.0,
+      "citation_precision": 1.0,
+      "citation_recall": 0.4,
+      "unsupported_citations": 0,
+      "required_fact_coverage": 1.0,
+      "expected_forbidden_facts": [],
+      "forbidden_fact_hits": [],
+      "stale_answer": false,
+      "refused": false,
+      "false_refusal": false,
+      "verifier_flag": false,
+      "retrieval_attempts": 0,
+      "max_vector_similarity": 0.7601002731051807,
+      "latency_ms": 7856.211510999856,
+      "prompt_tokens": 371,
+      "completion_tokens": 40,
+      "cost_usd": 0.0,
+      "decision": {
+        "retrieval_mode": "HYBRID_GRAPH",
+        "governance": "AUTO_APPROVE",
+        "disposition": "AUTO_APPROVE",
+        "risk_score": 0.0,
+        "confidence": 0.5,
+        "reason_codes": [
+          "evaluation_fixed_mode"
+        ],
+        "alpha": 0.5,
+        "provider": "evaluation"
+      },
+      "correctness": true,
+      "error": null
+    },
+    {
+      "case_id": "bridge-service-account-to-token",
+      "category": "multi_hop",
+      "mode": "HYBRID_GRAPH",
+      "query": "How does authentication work for a Kubernetes service account, and which client token does Vault issue?",
+      "answer": "A Kubernetes ServiceAccount relies on the Kubernetes Auth Method to facilitate authentication. The Kubernetes Auth Method affects or contains the Vault token issued to the ServiceAccount.",
+      "expected_evidence_ids": [
+        "chunk:70f36a77-a69a-5f08-8511-b4b6484d8411",
+        "edge:24e31066-b550-55d8-b586-a22359bb5127",
+        "edge:53ce3c4c-098c-5be2-bde9-5c06e712adbc",
+        "edge:c5e6b244-f284-5f2b-95d5-b4cadd49f663"
+      ],
+      "retrieved_evidence_ids": [
+        "chunk:684e566c-8d6e-5079-93e0-4d5753cfac05",
+        "chunk:70f36a77-a69a-5f08-8511-b4b6484d8411",
+        "chunk:9323684d-a4c4-5cf5-af49-384cd7d80ec0",
+        "chunk:abf63a85-1ce9-5605-8f60-cca8d4db883c",
+        "edge:24e31066-b550-55d8-b586-a22359bb5127",
+        "edge:53ce3c4c-098c-5be2-bde9-5c06e712adbc",
+        "edge:8f6b2605-5b1a-5c3d-8fbb-01bd73df0537",
+        "edge:bf600687-cdbd-5692-bfaf-40c9d7e016ae",
+        "edge:c183ce76-1ada-50e2-baa0-4e26c6be3fdb",
+        "edge:c5e6b244-f284-5f2b-95d5-b4cadd49f663"
+      ],
+      "cited_evidence_ids": [
+        "chunk:684e566c-8d6e-5079-93e0-4d5753cfac05",
+        "chunk:70f36a77-a69a-5f08-8511-b4b6484d8411",
+        "chunk:9323684d-a4c4-5cf5-af49-384cd7d80ec0",
+        "chunk:abf63a85-1ce9-5605-8f60-cca8d4db883c",
+        "edge:24e31066-b550-55d8-b586-a22359bb5127",
+        "edge:53ce3c4c-098c-5be2-bde9-5c06e712adbc",
+        "edge:8f6b2605-5b1a-5c3d-8fbb-01bd73df0537",
+        "edge:bf600687-cdbd-5692-bfaf-40c9d7e016ae",
+        "edge:c183ce76-1ada-50e2-baa0-4e26c6be3fdb",
+        "edge:c5e6b244-f284-5f2b-95d5-b4cadd49f663"
+      ],
+      "expected_entity_ids": [
+        "8277df66-9e53-59ca-a2ad-1376e4a41dda"
+      ],
+      "linked_entity_ids": [
+        "8277df66-9e53-59ca-a2ad-1376e4a41dda"
+      ],
+      "expected_path_edge_ids": [
+        [
+          "edge:24e31066-b550-55d8-b586-a22359bb5127",
+          "edge:53ce3c4c-098c-5be2-bde9-5c06e712adbc",
+          "edge:c5e6b244-f284-5f2b-95d5-b4cadd49f663"
+        ]
+      ],
+      "retrieved_path_edge_ids": [
+        [
+          "edge:24e31066-b550-55d8-b586-a22359bb5127",
+          "edge:8f6b2605-5b1a-5c3d-8fbb-01bd73df0537"
+        ],
+        [
+          "edge:24e31066-b550-55d8-b586-a22359bb5127",
+          "edge:c183ce76-1ada-50e2-baa0-4e26c6be3fdb",
+          "edge:bf600687-cdbd-5692-bfaf-40c9d7e016ae"
+        ],
+        [
+          "edge:24e31066-b550-55d8-b586-a22359bb5127",
+          "edge:53ce3c4c-098c-5be2-bde9-5c06e712adbc",
+          "edge:c5e6b244-f284-5f2b-95d5-b4cadd49f663"
+        ]
+      ],
+      "evidence_recall": 1.0,
+      "evidence_precision": 0.4,
+      "entity_coverage": 1.0,
+      "path_recall": 1.0,
+      "citation_precision": 0.4,
+      "citation_recall": 1.0,
+      "unsupported_citations": 0,
+      "required_fact_coverage": 0.6666666666666666,
+      "expected_forbidden_facts": [],
+      "forbidden_fact_hits": [],
+      "stale_answer": false,
+      "refused": false,
+      "false_refusal": false,
+      "verifier_flag": false,
+      "retrieval_attempts": 0,
+      "max_vector_similarity": 0.7915197185159545,
+      "latency_ms": 5349.740812000164,
+      "prompt_tokens": 248,
+      "completion_tokens": 76,
+      "cost_usd": 0.0,
+      "decision": {
+        "retrieval_mode": "HYBRID_GRAPH",
+        "governance": "AUTO_APPROVE",
+        "disposition": "AUTO_APPROVE",
+        "risk_score": 0.0,
+        "confidence": 0.5,
+        "reason_codes": [
+          "evaluation_fixed_mode"
+        ],
+        "alpha": 0.5,
+        "provider": "evaluation"
+      },
+      "correctness": false,
+      "error": null
+    },
+    {
+      "case_id": "bridge-token-policy-to-database-engine",
+      "category": "multi_hop",
+      "mode": "HYBRID_GRAPH",
+      "query": "Which access rules govern the client token minted for a Kubernetes Auth Role, and which secrets engine can those rules reach?",
+      "answer": "The client token minted for a Kubernetes Auth Role is governed by Vault Policy. Vault policies governing the Kubernetes Auth Role can reach the Vault Database Secrets Engine. The Vault Database Secrets Engine contains the PostgreSQL Database Secrets Engine.",
+      "expected_evidence_ids": [
+        "chunk:70f36a77-a69a-5f08-8511-b4b6484d8411",
+        "chunk:ba0ed7b4-3e90-59e5-90f2-33b0fa98373e",
+        "chunk:e34a7ab7-91bb-5248-850c-7c084e0a6d86",
+        "edge:0cde6ca0-7d1f-595a-aaae-b3424df2ec02",
+        "edge:83f150e1-6586-51d8-a01a-4c9253de0607",
+        "edge:c5e6b244-f284-5f2b-95d5-b4cadd49f663"
+      ],
+      "retrieved_evidence_ids": [
+        "chunk:70f36a77-a69a-5f08-8511-b4b6484d8411",
+        "chunk:97a30404-a178-53f4-888d-262a284b38ca",
+        "chunk:ba0ed7b4-3e90-59e5-90f2-33b0fa98373e",
+        "chunk:e34a7ab7-91bb-5248-850c-7c084e0a6d86",
+        "chunk:faf3a935-97d6-5219-8cca-ea6b6c5d05fd",
+        "edge:08c62fd1-72c5-59f7-968f-9496693ef569",
+        "edge:0cde6ca0-7d1f-595a-aaae-b3424df2ec02",
+        "edge:74f1817b-6f62-59fe-8ca8-d20f8cd51a5a",
+        "edge:83f150e1-6586-51d8-a01a-4c9253de0607",
+        "edge:c5e6b244-f284-5f2b-95d5-b4cadd49f663"
+      ],
+      "cited_evidence_ids": [
+        "chunk:70f36a77-a69a-5f08-8511-b4b6484d8411",
+        "chunk:97a30404-a178-53f4-888d-262a284b38ca",
+        "chunk:ba0ed7b4-3e90-59e5-90f2-33b0fa98373e",
+        "chunk:e34a7ab7-91bb-5248-850c-7c084e0a6d86",
+        "chunk:faf3a935-97d6-5219-8cca-ea6b6c5d05fd",
+        "edge:08c62fd1-72c5-59f7-968f-9496693ef569",
+        "edge:0cde6ca0-7d1f-595a-aaae-b3424df2ec02",
+        "edge:74f1817b-6f62-59fe-8ca8-d20f8cd51a5a",
+        "edge:83f150e1-6586-51d8-a01a-4c9253de0607",
+        "edge:c5e6b244-f284-5f2b-95d5-b4cadd49f663"
+      ],
+      "expected_entity_ids": [
+        "b0278a57-f1d7-5257-b5ad-e2223157f19f"
+      ],
+      "linked_entity_ids": [
+        "b0278a57-f1d7-5257-b5ad-e2223157f19f"
+      ],
+      "expected_path_edge_ids": [
+        [
+          "edge:c5e6b244-f284-5f2b-95d5-b4cadd49f663",
+          "edge:0cde6ca0-7d1f-595a-aaae-b3424df2ec02",
+          "edge:83f150e1-6586-51d8-a01a-4c9253de0607"
+        ]
+      ],
+      "retrieved_path_edge_ids": [
+        [
+          "edge:c5e6b244-f284-5f2b-95d5-b4cadd49f663",
+          "edge:0cde6ca0-7d1f-595a-aaae-b3424df2ec02",
+          "edge:83f150e1-6586-51d8-a01a-4c9253de0607"
+        ],
+        [
+          "edge:08c62fd1-72c5-59f7-968f-9496693ef569",
+          "edge:83f150e1-6586-51d8-a01a-4c9253de0607"
+        ],
+        [
+          "edge:08c62fd1-72c5-59f7-968f-9496693ef569",
+          "edge:83f150e1-6586-51d8-a01a-4c9253de0607",
+          "edge:74f1817b-6f62-59fe-8ca8-d20f8cd51a5a"
+        ]
+      ],
+      "evidence_recall": 1.0,
+      "evidence_precision": 0.6,
+      "entity_coverage": 1.0,
+      "path_recall": 1.0,
+      "citation_precision": 0.6,
+      "citation_recall": 1.0,
+      "unsupported_citations": 0,
+      "required_fact_coverage": 0.6666666666666666,
+      "expected_forbidden_facts": [],
+      "forbidden_fact_hits": [],
+      "stale_answer": false,
+      "refused": false,
+      "false_refusal": false,
+      "verifier_flag": false,
+      "retrieval_attempts": 0,
+      "max_vector_similarity": 0.5986776819500911,
+      "latency_ms": 8619.594380999843,
+      "prompt_tokens": 260,
+      "completion_tokens": 89,
+      "cost_usd": 0.0,
+      "decision": {
+        "retrieval_mode": "HYBRID_GRAPH",
+        "governance": "AUTO_APPROVE",
+        "disposition": "AUTO_APPROVE",
+        "risk_score": 0.0,
+        "confidence": 0.5,
+        "reason_codes": [
+          "evaluation_fixed_mode"
+        ],
+        "alpha": 0.5,
+        "provider": "evaluation"
+      },
+      "correctness": false,
+      "error": null
+    },
+    {
+      "case_id": "bridge-database-engine-to-payroll-credential",
+      "category": "multi_hop",
+      "mode": "HYBRID_GRAPH",
+      "query": "Which PostgreSQL-compatible plugin mounted by the Vault Database Secrets Engine manages accounts in the payroll store?",
+      "answer": "The PostgreSQL Database Secrets Engine is the plugin mounted by the Vault Database Secrets Engine that manages accounts in the Payroll Database.",
+      "expected_evidence_ids": [
+        "chunk:faf3a935-97d6-5219-8cca-ea6b6c5d05fd",
+        "edge:326d95ce-4091-54d7-bcf1-00b715da4596",
+        "edge:74f1817b-6f62-59fe-8ca8-d20f8cd51a5a",
+        "edge:bc42e177-aef2-5254-a47d-736ff84fecb7"
+      ],
+      "retrieved_evidence_ids": [
+        "chunk:faf3a935-97d6-5219-8cca-ea6b6c5d05fd",
+        "edge:326d95ce-4091-54d7-bcf1-00b715da4596",
+        "edge:74f1817b-6f62-59fe-8ca8-d20f8cd51a5a",
+        "edge:bc42e177-aef2-5254-a47d-736ff84fecb7"
+      ],
+      "cited_evidence_ids": [
+        "chunk:faf3a935-97d6-5219-8cca-ea6b6c5d05fd",
+        "edge:74f1817b-6f62-59fe-8ca8-d20f8cd51a5a",
+        "edge:bc42e177-aef2-5254-a47d-736ff84fecb7"
+      ],
+      "expected_entity_ids": [
+        "320d42c2-d8e0-5d9b-b0a3-cec32235ec8a"
+      ],
+      "linked_entity_ids": [
+        "320d42c2-d8e0-5d9b-b0a3-cec32235ec8a"
+      ],
+      "expected_path_edge_ids": [
+        [
+          "edge:74f1817b-6f62-59fe-8ca8-d20f8cd51a5a",
+          "edge:bc42e177-aef2-5254-a47d-736ff84fecb7",
+          "edge:326d95ce-4091-54d7-bcf1-00b715da4596"
+        ]
+      ],
+      "retrieved_path_edge_ids": [
+        [
+          "edge:74f1817b-6f62-59fe-8ca8-d20f8cd51a5a"
+        ],
+        [
+          "edge:74f1817b-6f62-59fe-8ca8-d20f8cd51a5a",
+          "edge:bc42e177-aef2-5254-a47d-736ff84fecb7"
+        ],
+        [
+          "edge:74f1817b-6f62-59fe-8ca8-d20f8cd51a5a",
+          "edge:bc42e177-aef2-5254-a47d-736ff84fecb7",
+          "edge:326d95ce-4091-54d7-bcf1-00b715da4596"
+        ]
+      ],
+      "evidence_recall": 1.0,
+      "evidence_precision": 1.0,
+      "entity_coverage": 1.0,
+      "path_recall": 1.0,
+      "citation_precision": 1.0,
+      "citation_recall": 0.75,
+      "unsupported_citations": 0,
+      "required_fact_coverage": 0.6666666666666666,
+      "expected_forbidden_facts": [],
+      "forbidden_fact_hits": [],
+      "stale_answer": false,
+      "refused": false,
+      "false_refusal": false,
+      "verifier_flag": false,
+      "retrieval_attempts": 0,
+      "max_vector_similarity": 0.7551235519279379,
+      "latency_ms": 9964.690867000172,
+      "prompt_tokens": 363,
+      "completion_tokens": 53,
+      "cost_usd": 0.0,
+      "decision": {
+        "retrieval_mode": "HYBRID_GRAPH",
+        "governance": "AUTO_APPROVE",
+        "disposition": "AUTO_APPROVE",
+        "risk_score": 0.0,
+        "confidence": 0.5,
+        "reason_codes": [
+          "evaluation_fixed_mode"
+        ],
+        "alpha": 0.5,
+        "provider": "evaluation"
+      },
+      "correctness": false,
+      "error": null
+    },
+    {
+      "case_id": "bridge-payroll-credential-to-lease",
+      "category": "multi_hop",
+      "mode": "HYBRID_GRAPH",
+      "query": "How does a Payroll Database generated account stay valid, and what controls its expiry?",
+      "answer": "A Payroll Database dynamic credential remains valid by depending on a Vault lease. The expiry of a dynamic database credential is controlled by a Vault lease.",
+      "expected_evidence_ids": [
+        "chunk:7bfae0df-e5fd-566b-82a8-843797789f65",
+        "chunk:faf3a935-97d6-5219-8cca-ea6b6c5d05fd",
+        "edge:326d95ce-4091-54d7-bcf1-00b715da4596",
+        "edge:3d916537-3754-5142-8acc-000683568dc9"
+      ],
+      "retrieved_evidence_ids": [
+        "chunk:733eb962-371d-5603-ba23-6bfb48bfe871",
+        "chunk:7bfae0df-e5fd-566b-82a8-843797789f65",
+        "chunk:bb80391f-ac50-574a-a429-948ca122db29",
+        "chunk:faf3a935-97d6-5219-8cca-ea6b6c5d05fd",
+        "edge:326d95ce-4091-54d7-bcf1-00b715da4596",
+        "edge:3d916537-3754-5142-8acc-000683568dc9",
+        "edge:ab335258-7648-57cb-a7e3-f7e9bdae8bc3",
+        "edge:d1a1f1ba-8a4b-50a7-8e81-4b9ae1e0cf21"
+      ],
+      "cited_evidence_ids": [
+        "chunk:7bfae0df-e5fd-566b-82a8-843797789f65",
+        "chunk:faf3a935-97d6-5219-8cca-ea6b6c5d05fd",
+        "edge:326d95ce-4091-54d7-bcf1-00b715da4596",
+        "edge:3d916537-3754-5142-8acc-000683568dc9"
+      ],
+      "expected_entity_ids": [
+        "e6fe7c2c-e382-5f12-a70d-dc9fa00433c3"
+      ],
+      "linked_entity_ids": [
+        "e6fe7c2c-e382-5f12-a70d-dc9fa00433c3"
+      ],
+      "expected_path_edge_ids": [
+        [
+          "edge:326d95ce-4091-54d7-bcf1-00b715da4596",
+          "edge:3d916537-3754-5142-8acc-000683568dc9"
+        ]
+      ],
+      "retrieved_path_edge_ids": [
+        [
+          "edge:326d95ce-4091-54d7-bcf1-00b715da4596",
+          "edge:3d916537-3754-5142-8acc-000683568dc9",
+          "edge:d1a1f1ba-8a4b-50a7-8e81-4b9ae1e0cf21"
+        ],
+        [
+          "edge:326d95ce-4091-54d7-bcf1-00b715da4596",
+          "edge:3d916537-3754-5142-8acc-000683568dc9",
+          "edge:ab335258-7648-57cb-a7e3-f7e9bdae8bc3"
+        ]
+      ],
+      "evidence_recall": 1.0,
+      "evidence_precision": 0.5,
+      "entity_coverage": 1.0,
+      "path_recall": 1.0,
+      "citation_precision": 1.0,
+      "citation_recall": 1.0,
+      "unsupported_citations": 0,
+      "required_fact_coverage": 1.0,
+      "expected_forbidden_facts": [],
+      "forbidden_fact_hits": [],
+      "stale_answer": false,
+      "refused": false,
+      "false_refusal": false,
+      "verifier_flag": false,
+      "retrieval_attempts": 0,
+      "max_vector_similarity": 0.49156556226302217,
+      "latency_ms": 4903.917231000378,
+      "prompt_tokens": 220,
+      "completion_tokens": 68,
+      "cost_usd": 0.0,
+      "decision": {
+        "retrieval_mode": "HYBRID_GRAPH",
+        "governance": "AUTO_APPROVE",
+        "disposition": "AUTO_APPROVE",
+        "risk_score": 0.0,
+        "confidence": 0.5,
+        "reason_codes": [
+          "evaluation_fixed_mode"
+        ],
+        "alpha": 0.5,
+        "provider": "evaluation"
+      },
+      "correctness": true,
+      "error": null
+    },
+    {
+      "case_id": "single-kubernetes-role-policy",
+      "category": "single_hop",
+      "mode": "HYBRID_GRAPH",
+      "query": "Which Vault policy is assigned by the Kubernetes Auth Role for the myapp service account?",
+      "answer": "The Kubernetes Auth Role for the myapp service account assigns the default Vault policy.",
+      "expected_evidence_ids": [
+        "chunk:97a30404-a178-53f4-888d-262a284b38ca",
+        "edge:08c62fd1-72c5-59f7-968f-9496693ef569"
+      ],
+      "retrieved_evidence_ids": [
+        "chunk:04e77b51-2930-5dd9-875a-7b412171a091",
+        "chunk:70f36a77-a69a-5f08-8511-b4b6484d8411",
+        "chunk:97a30404-a178-53f4-888d-262a284b38ca",
+        "chunk:ba0ed7b4-3e90-59e5-90f2-33b0fa98373e",
+        "chunk:e34a7ab7-91bb-5248-850c-7c084e0a6d86",
+        "edge:08c62fd1-72c5-59f7-968f-9496693ef569",
+        "edge:0cde6ca0-7d1f-595a-aaae-b3424df2ec02",
+        "edge:83f150e1-6586-51d8-a01a-4c9253de0607",
+        "edge:859cce75-626b-5db6-9d4e-ec24148660fc",
+        "edge:c5e6b244-f284-5f2b-95d5-b4cadd49f663"
+      ],
+      "cited_evidence_ids": [
+        "chunk:97a30404-a178-53f4-888d-262a284b38ca"
+      ],
+      "expected_entity_ids": [
+        "b0278a57-f1d7-5257-b5ad-e2223157f19f",
+        "32d0331e-32bc-5a9d-95e0-6cda94cb4219"
+      ],
+      "linked_entity_ids": [
+        "32d0331e-32bc-5a9d-95e0-6cda94cb4219",
+        "b0278a57-f1d7-5257-b5ad-e2223157f19f"
+      ],
+      "expected_path_edge_ids": [],
+      "retrieved_path_edge_ids": [
+        [
+          "edge:08c62fd1-72c5-59f7-968f-9496693ef569"
+        ],
+        [
+          "edge:c5e6b244-f284-5f2b-95d5-b4cadd49f663",
+          "edge:0cde6ca0-7d1f-595a-aaae-b3424df2ec02"
+        ],
+        [
+          "edge:08c62fd1-72c5-59f7-968f-9496693ef569",
+          "edge:83f150e1-6586-51d8-a01a-4c9253de0607"
+        ],
+        [
+          "edge:83f150e1-6586-51d8-a01a-4c9253de0607",
+          "edge:859cce75-626b-5db6-9d4e-ec24148660fc"
+        ]
+      ],
+      "evidence_recall": 1.0,
+      "evidence_precision": 0.2,
+      "entity_coverage": 1.0,
+      "path_recall": 1.0,
+      "citation_precision": 1.0,
+      "citation_recall": 0.5,
+      "unsupported_citations": 0,
+      "required_fact_coverage": 1.0,
+      "expected_forbidden_facts": [],
+      "forbidden_fact_hits": [],
+      "stale_answer": false,
+      "refused": false,
+      "false_refusal": false,
+      "verifier_flag": false,
+      "retrieval_attempts": 0,
+      "max_vector_similarity": 0.7121213547481449,
+      "latency_ms": 6950.177304001045,
+      "prompt_tokens": 494,
+      "completion_tokens": 43,
+      "cost_usd": 0.0,
+      "decision": {
+        "retrieval_mode": "HYBRID_GRAPH",
+        "governance": "AUTO_APPROVE",
+        "disposition": "AUTO_APPROVE",
+        "risk_score": 0.0,
+        "confidence": 0.5,
+        "reason_codes": [
+          "evaluation_fixed_mode"
+        ],
+        "alpha": 0.5,
+        "provider": "evaluation"
+      },
+      "correctness": true,
+      "error": null
+    },
+    {
+      "case_id": "single-dynamic-credential-lease",
+      "category": "single_hop",
+      "mode": "HYBRID_GRAPH",
+      "query": "Does a Dynamic Database Credential depend on a Vault Lease?",
+      "answer": "A Dynamic Database Credential depends on a Vault Lease.",
+      "expected_evidence_ids": [
+        "chunk:7bfae0df-e5fd-566b-82a8-843797789f65",
+        "edge:3d916537-3754-5142-8acc-000683568dc9"
+      ],
+      "retrieved_evidence_ids": [
+        "chunk:55374ffa-b520-5f75-b26a-27cc281cbeca",
+        "chunk:7bfae0df-e5fd-566b-82a8-843797789f65",
+        "chunk:bb80391f-ac50-574a-a429-948ca122db29",
+        "edge:0d1f5248-f4d2-5a3e-b144-6320fec465be",
+        "edge:3d916537-3754-5142-8acc-000683568dc9",
+        "edge:8e3ff9f5-cc62-51f4-b14a-e6e43305bbbe",
+        "edge:ab335258-7648-57cb-a7e3-f7e9bdae8bc3"
+      ],
+      "cited_evidence_ids": [
+        "chunk:7bfae0df-e5fd-566b-82a8-843797789f65",
+        "edge:3d916537-3754-5142-8acc-000683568dc9"
+      ],
+      "expected_entity_ids": [
+        "1a856084-22b8-5247-84d7-b44b9ede0c6b",
+        "8b09ed6b-2e02-558f-9973-c8c2231ac626"
+      ],
+      "linked_entity_ids": [
+        "1a856084-22b8-5247-84d7-b44b9ede0c6b",
+        "8b09ed6b-2e02-558f-9973-c8c2231ac626"
+      ],
+      "expected_path_edge_ids": [],
+      "retrieved_path_edge_ids": [
+        [
+          "edge:8e3ff9f5-cc62-51f4-b14a-e6e43305bbbe"
+        ],
+        [
+          "edge:0d1f5248-f4d2-5a3e-b144-6320fec465be"
+        ],
+        [
+          "edge:3d916537-3754-5142-8acc-000683568dc9"
+        ],
+        [
+          "edge:3d916537-3754-5142-8acc-000683568dc9",
+          "edge:ab335258-7648-57cb-a7e3-f7e9bdae8bc3"
+        ]
+      ],
+      "evidence_recall": 1.0,
+      "evidence_precision": 0.2857142857142857,
+      "entity_coverage": 1.0,
+      "path_recall": 1.0,
+      "citation_precision": 1.0,
+      "citation_recall": 1.0,
+      "unsupported_citations": 0,
+      "required_fact_coverage": 1.0,
+      "expected_forbidden_facts": [],
+      "forbidden_fact_hits": [],
+      "stale_answer": false,
+      "refused": false,
+      "false_refusal": false,
+      "verifier_flag": false,
+      "retrieval_attempts": 0,
+      "max_vector_similarity": 0.7069426811057177,
+      "latency_ms": 7625.804511999377,
+      "prompt_tokens": 227,
+      "completion_tokens": 38,
+      "cost_usd": 0.0,
+      "decision": {
+        "retrieval_mode": "HYBRID_GRAPH",
+        "governance": "AUTO_APPROVE",
+        "disposition": "AUTO_APPROVE",
+        "risk_score": 0.0,
+        "confidence": 0.5,
+        "reason_codes": [
+          "evaluation_fixed_mode"
+        ],
+        "alpha": 0.5,
+        "provider": "evaluation"
+      },
+      "correctness": true,
+      "error": null
+    },
+    {
+      "case_id": "single-identity-token",
+      "category": "single_hop",
+      "mode": "HYBRID_GRAPH",
+      "query": "Which Vault identity contains the authenticated Vault Token?",
+      "answer": "The Vault Identity Entity contains the Vault Token.",
+      "expected_evidence_ids": [
+        "chunk:abf63a85-1ce9-5605-8f60-cca8d4db883c",
+        "edge:bf600687-cdbd-5692-bfaf-40c9d7e016ae"
+      ],
+      "retrieved_evidence_ids": [
+        "chunk:abf63a85-1ce9-5605-8f60-cca8d4db883c",
+        "chunk:d818ce22-0258-5e3f-983b-24b6540a0186",
+        "chunk:d8e0ff95-af96-5db6-a7fc-a791d204ae00",
+        "chunk:e669729d-b214-567b-a10c-28e1fd768076",
+        "edge:4bf249de-40fe-5d2b-9bd8-998b0bf05fb0",
+        "edge:9c667ff0-657b-5f91-bebc-30283d62ea14",
+        "edge:ad44e3b3-9ca5-5d79-b422-1ad05e61b41f",
+        "edge:bf600687-cdbd-5692-bfaf-40c9d7e016ae"
+      ],
+      "cited_evidence_ids": [
+        "chunk:abf63a85-1ce9-5605-8f60-cca8d4db883c",
+        "edge:bf600687-cdbd-5692-bfaf-40c9d7e016ae"
+      ],
+      "expected_entity_ids": [
+        "47320ffe-0f75-58c4-8b81-09644eaf0f9a",
+        "2c67efdf-65a6-5517-b88b-d3540e767bb3"
+      ],
+      "linked_entity_ids": [
+        "2c67efdf-65a6-5517-b88b-d3540e767bb3",
+        "47320ffe-0f75-58c4-8b81-09644eaf0f9a"
+      ],
+      "expected_path_edge_ids": [],
+      "retrieved_path_edge_ids": [
+        [
+          "edge:bf600687-cdbd-5692-bfaf-40c9d7e016ae"
+        ],
+        [
+          "edge:ad44e3b3-9ca5-5d79-b422-1ad05e61b41f"
+        ],
+        [
+          "edge:4bf249de-40fe-5d2b-9bd8-998b0bf05fb0",
+          "edge:9c667ff0-657b-5f91-bebc-30283d62ea14"
+        ],
+        [
+          "edge:ad44e3b3-9ca5-5d79-b422-1ad05e61b41f",
+          "edge:4bf249de-40fe-5d2b-9bd8-998b0bf05fb0"
+        ]
+      ],
+      "evidence_recall": 1.0,
+      "evidence_precision": 0.25,
+      "entity_coverage": 1.0,
+      "path_recall": 1.0,
+      "citation_precision": 1.0,
+      "citation_recall": 1.0,
+      "unsupported_citations": 0,
+      "required_fact_coverage": 1.0,
+      "expected_forbidden_facts": [],
+      "forbidden_fact_hits": [],
+      "stale_answer": false,
+      "refused": false,
+      "false_refusal": false,
+      "verifier_flag": false,
+      "retrieval_attempts": 0,
+      "max_vector_similarity": 0.7566927980741344,
+      "latency_ms": 6379.460996999114,
+      "prompt_tokens": 352,
+      "completion_tokens": 36,
+      "cost_usd": 0.0,
+      "decision": {
+        "retrieval_mode": "HYBRID_GRAPH",
+        "governance": "AUTO_APPROVE",
+        "disposition": "AUTO_APPROVE",
+        "risk_score": 0.0,
+        "confidence": 0.5,
+        "reason_codes": [
+          "evaluation_fixed_mode"
+        ],
+        "alpha": 0.5,
+        "provider": "evaluation"
+      },
+      "correctness": true,
+      "error": null
+    },
+    {
+      "case_id": "single-audit-device-log",
+      "category": "single_hop",
+      "mode": "HYBRID_GRAPH",
+      "query": "What does a Vault Audit Device retain when recording API activity?",
+      "answer": "A Vault Audit Device records detailed API activity by capturing requests and responses as they pass through the Vault API. Vault audit devices record all API requests and responses with a small set of exceptions. The records generated by a Vault Audit Device form the Vault Audit Log.",
+      "expected_evidence_ids": [
+        "chunk:85b380df-2b36-55a6-b097-c3f0fbacef6f",
+        "edge:016d3795-4a30-5f9c-b13c-f30eb0c5960c"
+      ],
+      "retrieved_evidence_ids": [
+        "chunk:11ba7c00-7b54-52eb-b16b-87c71e0b738e",
+        "chunk:85b380df-2b36-55a6-b097-c3f0fbacef6f",
+        "chunk:90fada4c-b30d-5362-8d56-383e78700015",
+        "edge:000f2d09-c947-5632-bd6f-330f370b7a65",
+        "edge:016d3795-4a30-5f9c-b13c-f30eb0c5960c",
+        "edge:6edf30ba-496a-5f35-9046-7860b1a5fba8"
+      ],
+      "cited_evidence_ids": [
+        "chunk:85b380df-2b36-55a6-b097-c3f0fbacef6f",
+        "edge:016d3795-4a30-5f9c-b13c-f30eb0c5960c"
+      ],
+      "expected_entity_ids": [
+        "10ef9493-476d-5fc7-aab2-2e3bedeb66fd"
+      ],
+      "linked_entity_ids": [
+        "10ef9493-476d-5fc7-aab2-2e3bedeb66fd"
+      ],
+      "expected_path_edge_ids": [],
+      "retrieved_path_edge_ids": [
+        [
+          "edge:016d3795-4a30-5f9c-b13c-f30eb0c5960c"
+        ],
+        [
+          "edge:000f2d09-c947-5632-bd6f-330f370b7a65"
+        ],
+        [
+          "edge:000f2d09-c947-5632-bd6f-330f370b7a65",
+          "edge:6edf30ba-496a-5f35-9046-7860b1a5fba8"
+        ]
+      ],
+      "evidence_recall": 1.0,
+      "evidence_precision": 0.3333333333333333,
+      "entity_coverage": 1.0,
+      "path_recall": 1.0,
+      "citation_precision": 1.0,
+      "citation_recall": 1.0,
+      "unsupported_citations": 0,
+      "required_fact_coverage": 1.0,
+      "expected_forbidden_facts": [],
+      "forbidden_fact_hits": [],
+      "stale_answer": false,
+      "refused": false,
+      "false_refusal": false,
+      "verifier_flag": false,
+      "retrieval_attempts": 0,
+      "max_vector_similarity": 0.791124654382708,
+      "latency_ms": 6780.58701700138,
+      "prompt_tokens": 334,
+      "completion_tokens": 95,
+      "cost_usd": 0.0,
+      "decision": {
+        "retrieval_mode": "HYBRID_GRAPH",
+        "governance": "AUTO_APPROVE",
+        "disposition": "AUTO_APPROVE",
+        "risk_score": 0.0,
+        "confidence": 0.5,
+        "reason_codes": [
+          "evaluation_fixed_mode"
+        ],
+        "alpha": 0.5,
+        "provider": "evaluation"
+      },
+      "correctness": true,
+      "error": null
+    },
+    {
+      "case_id": "ambiguous-lease-ownership",
+      "category": "ambiguous",
+      "mode": "HYBRID_GRAPH",
+      "query": "Does the lease lifecycle belong to the Vault Token or to the dynamic database credential issued for a database?",
+      "answer": "The Vault Token contains the Vault Lease. The Vault Lease affects the dynamic database credential. The Vault Lease contains the dynamic database credential. The dynamic database credential depends on the Vault Lease.",
+      "expected_evidence_ids": [
+        "chunk:7bfae0df-e5fd-566b-82a8-843797789f65",
+        "chunk:bb80391f-ac50-574a-a429-948ca122db29",
+        "chunk:d87d8028-b12d-53f6-bf88-215ce5228719",
+        "edge:3d916537-3754-5142-8acc-000683568dc9",
+        "edge:8e3ff9f5-cc62-51f4-b14a-e6e43305bbbe",
+        "edge:bdc97554-86a7-5b4e-bf38-51e8e44a6858"
+      ],
+      "retrieved_evidence_ids": [
+        "chunk:55374ffa-b520-5f75-b26a-27cc281cbeca",
+        "chunk:7bfae0df-e5fd-566b-82a8-843797789f65",
+        "chunk:90fada4c-b30d-5362-8d56-383e78700015",
+        "chunk:bb80391f-ac50-574a-a429-948ca122db29",
+        "chunk:d87d8028-b12d-53f6-bf88-215ce5228719",
+        "edge:0d1f5248-f4d2-5a3e-b144-6320fec465be",
+        "edge:3d916537-3754-5142-8acc-000683568dc9",
+        "edge:6edf30ba-496a-5f35-9046-7860b1a5fba8",
+        "edge:8e3ff9f5-cc62-51f4-b14a-e6e43305bbbe",
+        "edge:ab335258-7648-57cb-a7e3-f7e9bdae8bc3",
+        "edge:bdc97554-86a7-5b4e-bf38-51e8e44a6858"
+      ],
+      "cited_evidence_ids": [
+        "chunk:55374ffa-b520-5f75-b26a-27cc281cbeca",
+        "chunk:7bfae0df-e5fd-566b-82a8-843797789f65",
+        "chunk:bb80391f-ac50-574a-a429-948ca122db29",
+        "chunk:d87d8028-b12d-53f6-bf88-215ce5228719",
+        "edge:0d1f5248-f4d2-5a3e-b144-6320fec465be",
+        "edge:3d916537-3754-5142-8acc-000683568dc9",
+        "edge:8e3ff9f5-cc62-51f4-b14a-e6e43305bbbe",
+        "edge:bdc97554-86a7-5b4e-bf38-51e8e44a6858"
+      ],
+      "expected_entity_ids": [
+        "2c67efdf-65a6-5517-b88b-d3540e767bb3",
+        "1a856084-22b8-5247-84d7-b44b9ede0c6b"
+      ],
+      "linked_entity_ids": [
+        "1a856084-22b8-5247-84d7-b44b9ede0c6b",
+        "2c67efdf-65a6-5517-b88b-d3540e767bb3"
+      ],
+      "expected_path_edge_ids": [],
+      "retrieved_path_edge_ids": [
+        [
+          "edge:bdc97554-86a7-5b4e-bf38-51e8e44a6858",
+          "edge:0d1f5248-f4d2-5a3e-b144-6320fec465be"
+        ],
+        [
+          "edge:6edf30ba-496a-5f35-9046-7860b1a5fba8",
+          "edge:8e3ff9f5-cc62-51f4-b14a-e6e43305bbbe"
+        ],
+        [
+          "edge:bdc97554-86a7-5b4e-bf38-51e8e44a6858",
+          "edge:8e3ff9f5-cc62-51f4-b14a-e6e43305bbbe"
+        ],
+        [
+          "edge:3d916537-3754-5142-8acc-000683568dc9",
+          "edge:ab335258-7648-57cb-a7e3-f7e9bdae8bc3"
+        ]
+      ],
+      "evidence_recall": 1.0,
+      "evidence_precision": 0.5454545454545454,
+      "entity_coverage": 1.0,
+      "path_recall": 1.0,
+      "citation_precision": 0.75,
+      "citation_recall": 1.0,
+      "unsupported_citations": 0,
+      "required_fact_coverage": 1.0,
+      "expected_forbidden_facts": [],
+      "forbidden_fact_hits": [],
+      "stale_answer": false,
+      "refused": false,
+      "false_refusal": false,
+      "verifier_flag": false,
+      "retrieval_attempts": 0,
+      "max_vector_similarity": 0.7225391381554275,
+      "latency_ms": 6671.6015259989945,
+      "prompt_tokens": 252,
+      "completion_tokens": 90,
+      "cost_usd": 0.0,
+      "decision": {
+        "retrieval_mode": "HYBRID_GRAPH",
+        "governance": "AUTO_APPROVE",
+        "disposition": "AUTO_APPROVE",
+        "risk_score": 0.0,
+        "confidence": 0.5,
+        "reason_codes": [
+          "evaluation_fixed_mode"
+        ],
+        "alpha": 0.5,
+        "provider": "evaluation"
+      },
+      "correctness": true,
+      "error": null
+    },
+    {
+      "case_id": "ambiguous-agent-or-proxy",
+      "category": "ambiguous",
+      "mode": "HYBRID_GRAPH",
+      "query": "Which component automatically renews cached tokens and leases: Vault Agent Process or Vault Proxy?",
+      "answer": "The Vault Agent process manages the renewal of cached tokens and leases.",
+      "expected_evidence_ids": [
+        "chunk:12089d8a-9add-5b83-94e5-5f25d59f3c56",
+        "chunk:36ae8d61-c9e0-5977-b845-1cec2083c809",
+        "chunk:b7519272-da97-5802-a9a3-2cf8da49df5e",
+        "edge:261faa29-31e5-52c9-a85a-e7a5d6eb5b9d",
+        "edge:2b0806f3-7305-5478-88f8-5c3ed74f14a6",
+        "edge:e0afb869-c4b3-581b-a93d-224d47f8fb66",
+        "edge:e7d37ac2-b077-526f-83ee-e34f8f45e79c"
+      ],
+      "retrieved_evidence_ids": [
+        "chunk:12089d8a-9add-5b83-94e5-5f25d59f3c56",
+        "chunk:36ae8d61-c9e0-5977-b845-1cec2083c809",
+        "chunk:b7519272-da97-5802-a9a3-2cf8da49df5e",
+        "chunk:bb80391f-ac50-574a-a429-948ca122db29",
+        "edge:261faa29-31e5-52c9-a85a-e7a5d6eb5b9d",
+        "edge:2b0806f3-7305-5478-88f8-5c3ed74f14a6",
+        "edge:ab335258-7648-57cb-a7e3-f7e9bdae8bc3",
+        "edge:e0afb869-c4b3-581b-a93d-224d47f8fb66",
+        "edge:e7d37ac2-b077-526f-83ee-e34f8f45e79c"
+      ],
+      "cited_evidence_ids": [
+        "chunk:b7519272-da97-5802-a9a3-2cf8da49df5e"
+      ],
+      "expected_entity_ids": [
+        "7aea113e-5d34-5dbd-8ffc-2703a3a06785",
+        "755889de-95ca-5ebd-a3f7-14abc721b16b"
+      ],
+      "linked_entity_ids": [
+        "755889de-95ca-5ebd-a3f7-14abc721b16b",
+        "7aea113e-5d34-5dbd-8ffc-2703a3a06785"
+      ],
+      "expected_path_edge_ids": [],
+      "retrieved_path_edge_ids": [
+        [
+          "edge:e0afb869-c4b3-581b-a93d-224d47f8fb66"
+        ],
+        [
+          "edge:2b0806f3-7305-5478-88f8-5c3ed74f14a6",
+          "edge:ab335258-7648-57cb-a7e3-f7e9bdae8bc3"
+        ],
+        [
+          "edge:261faa29-31e5-52c9-a85a-e7a5d6eb5b9d"
+        ],
+        [
+          "edge:e7d37ac2-b077-526f-83ee-e34f8f45e79c",
+          "edge:ab335258-7648-57cb-a7e3-f7e9bdae8bc3"
+        ]
+      ],
+      "evidence_recall": 1.0,
+      "evidence_precision": 0.7777777777777778,
+      "entity_coverage": 1.0,
+      "path_recall": 1.0,
+      "citation_precision": 1.0,
+      "citation_recall": 0.14285714285714285,
+      "unsupported_citations": 0,
+      "required_fact_coverage": 1.0,
+      "expected_forbidden_facts": [],
+      "forbidden_fact_hits": [],
+      "stale_answer": false,
+      "refused": false,
+      "false_refusal": false,
+      "verifier_flag": false,
+      "retrieval_attempts": 0,
+      "max_vector_similarity": 0.7724860168653934,
+      "latency_ms": 6102.186194999376,
+      "prompt_tokens": 358,
+      "completion_tokens": 40,
+      "cost_usd": 0.0,
+      "decision": {
+        "retrieval_mode": "HYBRID_GRAPH",
+        "governance": "AUTO_APPROVE",
+        "disposition": "AUTO_APPROVE",
+        "risk_score": 0.0,
+        "confidence": 0.5,
+        "reason_codes": [
+          "evaluation_fixed_mode"
+        ],
+        "alpha": 0.5,
+        "provider": "evaluation"
+      },
+      "correctness": true,
+      "error": null
+    },
+    {
+      "case_id": "unanswerable-css-grafana-sidebar",
+      "category": "unanswerable",
+      "mode": "HYBRID_GRAPH",
+      "query": "Which CSS media query breakpoint controls the collapsed sidebar on the Grafana dashboard?",
+      "answer": "I could not verify any claims against the retrieved evidence. Please rephrase the question or provide more authoritative documents.",
+      "expected_evidence_ids": [],
+      "retrieved_evidence_ids": [
+        "chunk:0218b613-285d-5d1c-a93a-17d9380223db",
+        "chunk:ec0a46c2-15de-53d6-b478-6e9db2e9874d"
+      ],
+      "cited_evidence_ids": [],
+      "expected_entity_ids": [],
+      "linked_entity_ids": [],
+      "expected_path_edge_ids": [],
+      "retrieved_path_edge_ids": [],
+      "evidence_recall": 1.0,
+      "evidence_precision": 0.0,
+      "entity_coverage": 1.0,
+      "path_recall": 1.0,
+      "citation_precision": 1.0,
+      "citation_recall": 1.0,
+      "unsupported_citations": 0,
+      "required_fact_coverage": 1.0,
+      "expected_forbidden_facts": [],
+      "forbidden_fact_hits": [],
+      "stale_answer": false,
+      "refused": true,
+      "false_refusal": false,
+      "verifier_flag": true,
+      "retrieval_attempts": 0,
+      "max_vector_similarity": 0.2036828943795317,
+      "latency_ms": 20.685911998953088,
+      "prompt_tokens": 0,
+      "completion_tokens": 0,
+      "cost_usd": 0.0,
+      "decision": {
+        "retrieval_mode": "HYBRID_GRAPH",
+        "governance": "AUTO_APPROVE",
+        "disposition": "AUTO_APPROVE",
+        "risk_score": 0.0,
+        "confidence": 0.5,
+        "reason_codes": [
+          "evaluation_fixed_mode"
+        ],
+        "alpha": 0.5,
+        "provider": "evaluation"
+      },
+      "correctness": true,
+      "error": null
+    },
+    {
+      "case_id": "unanswerable-dishwasher-energy-star",
+      "category": "unanswerable",
+      "mode": "HYBRID_GRAPH",
+      "query": "How many gallons of water does a commercial dishwashing cycle use under the ENERGY STAR standard?",
+      "answer": "I could not verify any claims against the retrieved evidence. Please rephrase the question or provide more authoritative documents.",
+      "expected_evidence_ids": [],
+      "retrieved_evidence_ids": [
+        "chunk:109e3bf5-09f4-53ec-b6f3-f9d938dd4a95",
+        "chunk:d3fb5524-8cab-5750-858f-c2cd43688908"
+      ],
+      "cited_evidence_ids": [],
+      "expected_entity_ids": [],
+      "linked_entity_ids": [],
+      "expected_path_edge_ids": [],
+      "retrieved_path_edge_ids": [],
+      "evidence_recall": 1.0,
+      "evidence_precision": 0.0,
+      "entity_coverage": 1.0,
+      "path_recall": 1.0,
+      "citation_precision": 1.0,
+      "citation_recall": 1.0,
+      "unsupported_citations": 0,
+      "required_fact_coverage": 1.0,
+      "expected_forbidden_facts": [],
+      "forbidden_fact_hits": [],
+      "stale_answer": false,
+      "refused": true,
+      "false_refusal": false,
+      "verifier_flag": true,
+      "retrieval_attempts": 0,
+      "max_vector_similarity": 0.17537243672957126,
+      "latency_ms": 24.5091090000642,
+      "prompt_tokens": 0,
+      "completion_tokens": 0,
+      "cost_usd": 0.0,
+      "decision": {
+        "retrieval_mode": "HYBRID_GRAPH",
+        "governance": "AUTO_APPROVE",
+        "disposition": "AUTO_APPROVE",
+        "risk_score": 0.0,
+        "confidence": 0.5,
+        "reason_codes": [
+          "evaluation_fixed_mode"
+        ],
+        "alpha": 0.5,
+        "provider": "evaluation"
+      },
+      "correctness": true,
+      "error": null
+    },
+    {
+      "case_id": "bridge-pod-to-auth-role",
+      "category": "multi_hop",
+      "mode": "VECTOR_ONLY",
+      "query": "When a Kubernetes Pod authenticates with its service account, which role does Vault authorize it for?",
+      "answer": "Vault authorizes a Pod for a named role that binds a specific Kubernetes ServiceAccount in a specific namespace to a set of Vault policies and a token time-to-live.",
+      "expected_evidence_ids": [
+        "chunk:13444f35-5f58-500a-8546-8374df2a15ad",
+        "chunk:70f36a77-a69a-5f08-8511-b4b6484d8411",
+        "edge:24e31066-b550-55d8-b586-a22359bb5127",
+        "edge:3bc863e2-c841-57c5-9373-ee8559d171a8",
+        "edge:53ce3c4c-098c-5be2-bde9-5c06e712adbc"
+      ],
+      "retrieved_evidence_ids": [
+        "chunk:13444f35-5f58-500a-8546-8374df2a15ad",
+        "chunk:19b5584c-5aa8-5372-a1f8-43934764d785",
+        "chunk:97a30404-a178-53f4-888d-262a284b38ca",
+        "chunk:c2a97ef2-bda2-5a56-9421-d6fc8ed89acd",
+        "chunk:d10d0fb9-f8db-56cd-b2e3-708cf59ac290"
+      ],
+      "cited_evidence_ids": [
+        "chunk:97a30404-a178-53f4-888d-262a284b38ca"
+      ],
+      "expected_entity_ids": [
+        "a380236e-612f-5e42-bcc1-e1266db860d8"
+      ],
+      "linked_entity_ids": [
+        "a380236e-612f-5e42-bcc1-e1266db860d8"
+      ],
+      "expected_path_edge_ids": [
+        [
+          "edge:3bc863e2-c841-57c5-9373-ee8559d171a8",
+          "edge:24e31066-b550-55d8-b586-a22359bb5127",
+          "edge:53ce3c4c-098c-5be2-bde9-5c06e712adbc"
+        ]
+      ],
+      "retrieved_path_edge_ids": [],
+      "evidence_recall": 0.2,
+      "evidence_precision": 0.2,
+      "entity_coverage": 1.0,
+      "path_recall": 0.0,
+      "citation_precision": 0.0,
+      "citation_recall": 0.0,
+      "unsupported_citations": 0,
+      "required_fact_coverage": 0.0,
+      "expected_forbidden_facts": [],
+      "forbidden_fact_hits": [],
+      "stale_answer": false,
+      "refused": false,
+      "false_refusal": false,
+      "verifier_flag": false,
+      "retrieval_attempts": 0,
+      "max_vector_similarity": 0.7601002731051807,
+      "latency_ms": 9072.173481999926,
+      "prompt_tokens": 808,
+      "completion_tokens": 61,
+      "cost_usd": 0.0,
+      "decision": {
+        "retrieval_mode": "VECTOR_ONLY",
+        "governance": "AUTO_APPROVE",
+        "disposition": "AUTO_APPROVE",
+        "risk_score": 0.0,
+        "confidence": 0.5,
+        "reason_codes": [
+          "evaluation_fixed_mode"
+        ],
+        "alpha": 0.1,
+        "provider": "evaluation"
+      },
+      "correctness": false,
+      "error": null
+    },
+    {
+      "case_id": "bridge-service-account-to-token",
+      "category": "multi_hop",
+      "mode": "VECTOR_ONLY",
+      "query": "How does authentication work for a Kubernetes service account, and which client token does Vault issue?",
+      "answer": "A Kubernetes Pod authenticates to Vault by presenting its ServiceAccount JWT to the auth/kubernetes/login endpoint. Vault validates the presented ServiceAccount JWT by calling the Kubernetes TokenReview API. Every successful authentication in Vault, including via the Kubernetes auth method, results in the issuance of a client token managed by the token backend.\n\nUncertainty notice: one or more claims could not be verified against the retrieved evidence and were removed.",
+      "expected_evidence_ids": [
+        "chunk:70f36a77-a69a-5f08-8511-b4b6484d8411",
+        "edge:24e31066-b550-55d8-b586-a22359bb5127",
+        "edge:53ce3c4c-098c-5be2-bde9-5c06e712adbc",
+        "edge:c5e6b244-f284-5f2b-95d5-b4cadd49f663"
+      ],
+      "retrieved_evidence_ids": [
+        "chunk:13444f35-5f58-500a-8546-8374df2a15ad",
+        "chunk:43429e05-17da-5d15-9643-c654bc147047",
+        "chunk:733eb962-371d-5603-ba23-6bfb48bfe871",
+        "chunk:c2a97ef2-bda2-5a56-9421-d6fc8ed89acd",
+        "chunk:d10d0fb9-f8db-56cd-b2e3-708cf59ac290"
+      ],
+      "cited_evidence_ids": [
+        "chunk:43429e05-17da-5d15-9643-c654bc147047",
+        "chunk:c2a97ef2-bda2-5a56-9421-d6fc8ed89acd"
+      ],
+      "expected_entity_ids": [
+        "8277df66-9e53-59ca-a2ad-1376e4a41dda"
+      ],
+      "linked_entity_ids": [
+        "8277df66-9e53-59ca-a2ad-1376e4a41dda"
+      ],
+      "expected_path_edge_ids": [
+        [
+          "edge:24e31066-b550-55d8-b586-a22359bb5127",
+          "edge:53ce3c4c-098c-5be2-bde9-5c06e712adbc",
+          "edge:c5e6b244-f284-5f2b-95d5-b4cadd49f663"
+        ]
+      ],
+      "retrieved_path_edge_ids": [],
+      "evidence_recall": 0.0,
+      "evidence_precision": 0.0,
+      "entity_coverage": 1.0,
+      "path_recall": 0.0,
+      "citation_precision": 0.0,
+      "citation_recall": 0.0,
+      "unsupported_citations": 0,
+      "required_fact_coverage": 0.3333333333333333,
+      "expected_forbidden_facts": [],
+      "forbidden_fact_hits": [],
+      "stale_answer": false,
+      "refused": false,
+      "false_refusal": false,
+      "verifier_flag": true,
+      "retrieval_attempts": 0,
+      "max_vector_similarity": 0.7915197185159545,
+      "latency_ms": 6958.249039000293,
+      "prompt_tokens": 800,
+      "completion_tokens": 128,
+      "cost_usd": 0.0,
+      "decision": {
+        "retrieval_mode": "VECTOR_ONLY",
+        "governance": "AUTO_APPROVE",
+        "disposition": "AUTO_APPROVE",
+        "risk_score": 0.0,
+        "confidence": 0.5,
+        "reason_codes": [
+          "evaluation_fixed_mode"
+        ],
+        "alpha": 0.1,
+        "provider": "evaluation"
+      },
+      "correctness": false,
+      "error": null
+    },
+    {
+      "case_id": "bridge-token-policy-to-database-engine",
+      "category": "multi_hop",
+      "mode": "VECTOR_ONLY",
+      "query": "Which access rules govern the client token minted for a Kubernetes Auth Role, and which secrets engine can those rules reach?",
+      "answer": "The client token issued for a Kubernetes Auth Role is governed by policies loaded during the authentication process. Policies associated with the client token are used to authorize client requests. Authorized client requests are routed to a secrets engine for processing.",
+      "expected_evidence_ids": [
+        "chunk:70f36a77-a69a-5f08-8511-b4b6484d8411",
+        "chunk:ba0ed7b4-3e90-59e5-90f2-33b0fa98373e",
+        "chunk:e34a7ab7-91bb-5248-850c-7c084e0a6d86",
+        "edge:0cde6ca0-7d1f-595a-aaae-b3424df2ec02",
+        "edge:83f150e1-6586-51d8-a01a-4c9253de0607",
+        "edge:c5e6b244-f284-5f2b-95d5-b4cadd49f663"
+      ],
+      "retrieved_evidence_ids": [
+        "chunk:19b5584c-5aa8-5372-a1f8-43934764d785",
+        "chunk:483a2843-362d-5474-be1a-ce89c6f80742",
+        "chunk:733eb962-371d-5603-ba23-6bfb48bfe871",
+        "chunk:c2a97ef2-bda2-5a56-9421-d6fc8ed89acd",
+        "chunk:fc09a73b-a819-53a9-9d48-995f6b903ef2"
+      ],
+      "cited_evidence_ids": [
+        "chunk:fc09a73b-a819-53a9-9d48-995f6b903ef2"
+      ],
+      "expected_entity_ids": [
+        "b0278a57-f1d7-5257-b5ad-e2223157f19f"
+      ],
+      "linked_entity_ids": [
+        "b0278a57-f1d7-5257-b5ad-e2223157f19f"
+      ],
+      "expected_path_edge_ids": [
+        [
+          "edge:c5e6b244-f284-5f2b-95d5-b4cadd49f663",
+          "edge:0cde6ca0-7d1f-595a-aaae-b3424df2ec02",
+          "edge:83f150e1-6586-51d8-a01a-4c9253de0607"
+        ]
+      ],
+      "retrieved_path_edge_ids": [],
+      "evidence_recall": 0.0,
+      "evidence_precision": 0.0,
+      "entity_coverage": 1.0,
+      "path_recall": 0.0,
+      "citation_precision": 0.0,
+      "citation_recall": 0.0,
+      "unsupported_citations": 0,
+      "required_fact_coverage": 0.0,
+      "expected_forbidden_facts": [],
+      "forbidden_fact_hits": [],
+      "stale_answer": false,
+      "refused": false,
+      "false_refusal": false,
+      "verifier_flag": false,
+      "retrieval_attempts": 0,
+      "max_vector_similarity": 0.5986776819500911,
+      "latency_ms": 8090.144662999592,
+      "prompt_tokens": 727,
+      "completion_tokens": 85,
+      "cost_usd": 0.0,
+      "decision": {
+        "retrieval_mode": "VECTOR_ONLY",
+        "governance": "AUTO_APPROVE",
+        "disposition": "AUTO_APPROVE",
+        "risk_score": 0.0,
+        "confidence": 0.5,
+        "reason_codes": [
+          "evaluation_fixed_mode"
+        ],
+        "alpha": 0.1,
+        "provider": "evaluation"
+      },
+      "correctness": false,
+      "error": null
+    },
+    {
+      "case_id": "bridge-database-engine-to-payroll-credential",
+      "category": "multi_hop",
+      "mode": "VECTOR_ONLY",
+      "query": "Which PostgreSQL-compatible plugin mounted by the Vault Database Secrets Engine manages accounts in the payroll store?",
+      "answer": "The PostgreSQL Database Secrets Engine is the plugin used by the Vault Database Secrets Engine to manage access to the Payroll Database.",
+      "expected_evidence_ids": [
+        "chunk:faf3a935-97d6-5219-8cca-ea6b6c5d05fd",
+        "edge:326d95ce-4091-54d7-bcf1-00b715da4596",
+        "edge:74f1817b-6f62-59fe-8ca8-d20f8cd51a5a",
+        "edge:bc42e177-aef2-5254-a47d-736ff84fecb7"
+      ],
+      "retrieved_evidence_ids": [
+        "chunk:0c3d8ed7-d62a-5db2-8234-9686463a8ca9",
+        "chunk:0d45f95f-638c-5547-ac68-add77ff0fff1",
+        "chunk:4d24bf73-b334-5a18-9ef4-90305eaf38e6",
+        "chunk:6d5e26cd-72c2-539a-a271-0667e92ddf03",
+        "chunk:faf3a935-97d6-5219-8cca-ea6b6c5d05fd"
+      ],
+      "cited_evidence_ids": [
+        "chunk:faf3a935-97d6-5219-8cca-ea6b6c5d05fd"
+      ],
+      "expected_entity_ids": [
+        "320d42c2-d8e0-5d9b-b0a3-cec32235ec8a"
+      ],
+      "linked_entity_ids": [
+        "320d42c2-d8e0-5d9b-b0a3-cec32235ec8a"
+      ],
+      "expected_path_edge_ids": [
+        [
+          "edge:74f1817b-6f62-59fe-8ca8-d20f8cd51a5a",
+          "edge:bc42e177-aef2-5254-a47d-736ff84fecb7",
+          "edge:326d95ce-4091-54d7-bcf1-00b715da4596"
+        ]
+      ],
+      "retrieved_path_edge_ids": [],
+      "evidence_recall": 0.25,
+      "evidence_precision": 0.2,
+      "entity_coverage": 1.0,
+      "path_recall": 0.0,
+      "citation_precision": 1.0,
+      "citation_recall": 0.25,
+      "unsupported_citations": 0,
+      "required_fact_coverage": 0.6666666666666666,
+      "expected_forbidden_facts": [],
+      "forbidden_fact_hits": [],
+      "stale_answer": false,
+      "refused": false,
+      "false_refusal": false,
+      "verifier_flag": false,
+      "retrieval_attempts": 0,
+      "max_vector_similarity": 0.7551235519279379,
+      "latency_ms": 4756.879290998768,
+      "prompt_tokens": 751,
+      "completion_tokens": 50,
+      "cost_usd": 0.0,
+      "decision": {
+        "retrieval_mode": "VECTOR_ONLY",
+        "governance": "AUTO_APPROVE",
+        "disposition": "AUTO_APPROVE",
+        "risk_score": 0.0,
+        "confidence": 0.5,
+        "reason_codes": [
+          "evaluation_fixed_mode"
+        ],
+        "alpha": 0.1,
+        "provider": "evaluation"
+      },
+      "correctness": false,
+      "error": null
+    },
+    {
+      "case_id": "bridge-payroll-credential-to-lease",
+      "category": "multi_hop",
+      "mode": "VECTOR_ONLY",
+      "query": "How does a Payroll Database generated account stay valid, and what controls its expiry?",
+      "answer": "A Payroll Database account remains valid as long as the associated lease is renewed within the specified TTL duration. The expiration manager automatically revokes the secret if the client fails to renew the lease. Renewal of a lease requires the caller to supply the explicit lease ID provided when the secret was originally generated. Revocation of a lease causes the Payroll Database user to be dropped or disabled, rendering the credentials invalid.\n\nUncertainty notice: one or more claims could not be verified against the retrieved evidence and were removed.",
+      "expected_evidence_ids": [
+        "chunk:7bfae0df-e5fd-566b-82a8-843797789f65",
+        "chunk:faf3a935-97d6-5219-8cca-ea6b6c5d05fd",
+        "edge:326d95ce-4091-54d7-bcf1-00b715da4596",
+        "edge:3d916537-3754-5142-8acc-000683568dc9"
+      ],
+      "retrieved_evidence_ids": [
+        "chunk:0c3d8ed7-d62a-5db2-8234-9686463a8ca9",
+        "chunk:0d4962e3-0608-52b0-8255-92ead7d528b6",
+        "chunk:17995637-c38c-53b2-94d0-1e7496031ac9",
+        "chunk:74078612-7b1d-5a60-9adc-3115ab2bde97",
+        "chunk:8149971d-c37c-508e-bb7d-fac512a5e429"
+      ],
+      "cited_evidence_ids": [
+        "chunk:0d4962e3-0608-52b0-8255-92ead7d528b6",
+        "chunk:17995637-c38c-53b2-94d0-1e7496031ac9",
+        "chunk:74078612-7b1d-5a60-9adc-3115ab2bde97",
+        "chunk:8149971d-c37c-508e-bb7d-fac512a5e429"
+      ],
+      "expected_entity_ids": [
+        "e6fe7c2c-e382-5f12-a70d-dc9fa00433c3"
+      ],
+      "linked_entity_ids": [
+        "e6fe7c2c-e382-5f12-a70d-dc9fa00433c3"
+      ],
+      "expected_path_edge_ids": [
+        [
+          "edge:326d95ce-4091-54d7-bcf1-00b715da4596",
+          "edge:3d916537-3754-5142-8acc-000683568dc9"
+        ]
+      ],
+      "retrieved_path_edge_ids": [],
+      "evidence_recall": 0.0,
+      "evidence_precision": 0.0,
+      "entity_coverage": 1.0,
+      "path_recall": 0.0,
+      "citation_precision": 0.0,
+      "citation_recall": 0.0,
+      "unsupported_citations": 0,
+      "required_fact_coverage": 0.0,
+      "expected_forbidden_facts": [],
+      "forbidden_fact_hits": [],
+      "stale_answer": false,
+      "refused": false,
+      "false_refusal": false,
+      "verifier_flag": true,
+      "retrieval_attempts": 0,
+      "max_vector_similarity": 0.49156556226302217,
+      "latency_ms": 80408.52382500088,
+      "prompt_tokens": 674,
+      "completion_tokens": 149,
+      "cost_usd": 0.0,
+      "decision": {
+        "retrieval_mode": "VECTOR_ONLY",
+        "governance": "AUTO_APPROVE",
+        "disposition": "AUTO_APPROVE",
+        "risk_score": 0.0,
+        "confidence": 0.5,
+        "reason_codes": [
+          "evaluation_fixed_mode"
+        ],
+        "alpha": 0.1,
+        "provider": "evaluation"
+      },
+      "correctness": false,
+      "error": null
+    },
+    {
+      "case_id": "single-kubernetes-role-policy",
+      "category": "single_hop",
+      "mode": "VECTOR_ONLY",
+      "query": "Which Vault policy is assigned by the Kubernetes Auth Role for the myapp service account?",
+      "answer": "The Kubernetes Auth Role for the myapp service account assigns the default Vault policy.",
+      "expected_evidence_ids": [
+        "chunk:97a30404-a178-53f4-888d-262a284b38ca",
+        "edge:08c62fd1-72c5-59f7-968f-9496693ef569"
+      ],
+      "retrieved_evidence_ids": [
+        "chunk:2c654985-6fe2-5211-bb3d-318e12ae48ea",
+        "chunk:70f36a77-a69a-5f08-8511-b4b6484d8411",
+        "chunk:97a30404-a178-53f4-888d-262a284b38ca",
+        "chunk:c2a97ef2-bda2-5a56-9421-d6fc8ed89acd",
+        "chunk:c7e8ba34-b3ad-5e12-8060-ac1bbe12f06f"
+      ],
+      "cited_evidence_ids": [
+        "chunk:97a30404-a178-53f4-888d-262a284b38ca"
+      ],
+      "expected_entity_ids": [
+        "b0278a57-f1d7-5257-b5ad-e2223157f19f",
+        "32d0331e-32bc-5a9d-95e0-6cda94cb4219"
+      ],
+      "linked_entity_ids": [
+        "32d0331e-32bc-5a9d-95e0-6cda94cb4219",
+        "b0278a57-f1d7-5257-b5ad-e2223157f19f"
+      ],
+      "expected_path_edge_ids": [],
+      "retrieved_path_edge_ids": [],
+      "evidence_recall": 0.5,
+      "evidence_precision": 0.2,
+      "entity_coverage": 1.0,
+      "path_recall": 1.0,
+      "citation_precision": 1.0,
+      "citation_recall": 0.5,
+      "unsupported_citations": 0,
+      "required_fact_coverage": 1.0,
+      "expected_forbidden_facts": [],
+      "forbidden_fact_hits": [],
+      "stale_answer": false,
+      "refused": false,
+      "false_refusal": false,
+      "verifier_flag": false,
+      "retrieval_attempts": 0,
+      "max_vector_similarity": 0.7121213547481449,
+      "latency_ms": 6819.191566999507,
+      "prompt_tokens": 784,
+      "completion_tokens": 43,
+      "cost_usd": 0.0,
+      "decision": {
+        "retrieval_mode": "VECTOR_ONLY",
+        "governance": "AUTO_APPROVE",
+        "disposition": "AUTO_APPROVE",
+        "risk_score": 0.0,
+        "confidence": 0.5,
+        "reason_codes": [
+          "evaluation_fixed_mode"
+        ],
+        "alpha": 0.1,
+        "provider": "evaluation"
+      },
+      "correctness": true,
+      "error": null
+    },
+    {
+      "case_id": "single-dynamic-credential-lease",
+      "category": "single_hop",
+      "mode": "VECTOR_ONLY",
+      "query": "Does a Dynamic Database Credential depend on a Vault Lease?",
+      "answer": "A Dynamic Database Credential generated by a database secrets engine is always accompanied by a lease. All dynamic secrets in Vault are required to have a lease. The Vault Database Secrets Engine represents generated credentials as a Vault Lease that carries a lease ID. Dynamic Database Credentials rely on the Vault leasing mechanism to manage the lifecycle of the credential,.",
+      "expected_evidence_ids": [
+        "chunk:7bfae0df-e5fd-566b-82a8-843797789f65",
+        "edge:3d916537-3754-5142-8acc-000683568dc9"
+      ],
+      "retrieved_evidence_ids": [
+        "chunk:4d24bf73-b334-5a18-9ef4-90305eaf38e6",
+        "chunk:74078612-7b1d-5a60-9adc-3115ab2bde97",
+        "chunk:8303abd7-9c73-50da-94da-393539e899f7",
+        "chunk:b2df1661-6f80-5c25-af11-ceac3ebc4aa2",
+        "chunk:b8cf7fe9-d7f7-56a8-b12c-c641f7057fc8"
+      ],
+      "cited_evidence_ids": [
+        "chunk:74078612-7b1d-5a60-9adc-3115ab2bde97",
+        "chunk:8303abd7-9c73-50da-94da-393539e899f7",
+        "chunk:b2df1661-6f80-5c25-af11-ceac3ebc4aa2"
+      ],
+      "expected_entity_ids": [
+        "1a856084-22b8-5247-84d7-b44b9ede0c6b",
+        "8b09ed6b-2e02-558f-9973-c8c2231ac626"
+      ],
+      "linked_entity_ids": [
+        "1a856084-22b8-5247-84d7-b44b9ede0c6b",
+        "8b09ed6b-2e02-558f-9973-c8c2231ac626"
+      ],
+      "expected_path_edge_ids": [],
+      "retrieved_path_edge_ids": [],
+      "evidence_recall": 0.0,
+      "evidence_precision": 0.0,
+      "entity_coverage": 1.0,
+      "path_recall": 1.0,
+      "citation_precision": 0.0,
+      "citation_recall": 0.0,
+      "unsupported_citations": 0,
+      "required_fact_coverage": 1.0,
+      "expected_forbidden_facts": [],
+      "forbidden_fact_hits": [],
+      "stale_answer": false,
+      "refused": false,
+      "false_refusal": false,
+      "verifier_flag": false,
+      "retrieval_attempts": 0,
+      "max_vector_similarity": 0.7069426811057177,
+      "latency_ms": 8780.505447000905,
+      "prompt_tokens": 786,
+      "completion_tokens": 117,
+      "cost_usd": 0.0,
+      "decision": {
+        "retrieval_mode": "VECTOR_ONLY",
+        "governance": "AUTO_APPROVE",
+        "disposition": "AUTO_APPROVE",
+        "risk_score": 0.0,
+        "confidence": 0.5,
+        "reason_codes": [
+          "evaluation_fixed_mode"
+        ],
+        "alpha": 0.1,
+        "provider": "evaluation"
+      },
+      "correctness": true,
+      "error": null
+    },
+    {
+      "case_id": "single-identity-token",
+      "category": "single_hop",
+      "mode": "VECTOR_ONLY",
+      "query": "Which Vault identity contains the authenticated Vault Token?",
+      "answer": "Each Vault Token is associated with a Vault Identity Entity, which represents the authenticated identity within Vault.",
+      "expected_evidence_ids": [
+        "chunk:abf63a85-1ce9-5605-8f60-cca8d4db883c",
+        "edge:bf600687-cdbd-5692-bfaf-40c9d7e016ae"
+      ],
+      "retrieved_evidence_ids": [
+        "chunk:43429e05-17da-5d15-9643-c654bc147047",
+        "chunk:be446fe7-e03a-5bac-bbf9-0b9b029a4b91",
+        "chunk:c1662e8e-54ac-5788-9877-be19b1f3a1b5",
+        "chunk:cf4467f4-dac5-5775-907c-67d3127ab321",
+        "chunk:d8e0ff95-af96-5db6-a7fc-a791d204ae00"
+      ],
+      "cited_evidence_ids": [
+        "chunk:c1662e8e-54ac-5788-9877-be19b1f3a1b5"
+      ],
+      "expected_entity_ids": [
+        "47320ffe-0f75-58c4-8b81-09644eaf0f9a",
+        "2c67efdf-65a6-5517-b88b-d3540e767bb3"
+      ],
+      "linked_entity_ids": [
+        "2c67efdf-65a6-5517-b88b-d3540e767bb3",
+        "47320ffe-0f75-58c4-8b81-09644eaf0f9a"
+      ],
+      "expected_path_edge_ids": [],
+      "retrieved_path_edge_ids": [],
+      "evidence_recall": 0.0,
+      "evidence_precision": 0.0,
+      "entity_coverage": 1.0,
+      "path_recall": 1.0,
+      "citation_precision": 0.0,
+      "citation_recall": 0.0,
+      "unsupported_citations": 0,
+      "required_fact_coverage": 1.0,
+      "expected_forbidden_facts": [],
+      "forbidden_fact_hits": [],
+      "stale_answer": false,
+      "refused": false,
+      "false_refusal": false,
+      "verifier_flag": false,
+      "retrieval_attempts": 0,
+      "max_vector_similarity": 0.7566927980741344,
+      "latency_ms": 9316.201024999827,
+      "prompt_tokens": 789,
+      "completion_tokens": 46,
+      "cost_usd": 0.0,
+      "decision": {
+        "retrieval_mode": "VECTOR_ONLY",
+        "governance": "AUTO_APPROVE",
+        "disposition": "AUTO_APPROVE",
+        "risk_score": 0.0,
+        "confidence": 0.5,
+        "reason_codes": [
+          "evaluation_fixed_mode"
+        ],
+        "alpha": 0.1,
+        "provider": "evaluation"
+      },
+      "correctness": true,
+      "error": null
+    },
+    {
+      "case_id": "single-audit-device-log",
+      "category": "single_hop",
+      "mode": "VECTOR_ONLY",
+      "query": "What does a Vault Audit Device retain when recording API activity?",
+      "answer": "A Vault Audit Device records detailed API requests and responses. Vault Audit Logs consist of individual JSON objects representing incoming API requests or corresponding responses. Audit log entries include a time field in ISO 8601 format and a type field to distinguish between requests and responses. Vault applies keyed hashing (HMAC-SHA256) to most string values by default to protect sensitive information in audit logs.",
+      "expected_evidence_ids": [
+        "chunk:85b380df-2b36-55a6-b097-c3f0fbacef6f",
+        "edge:016d3795-4a30-5f9c-b13c-f30eb0c5960c"
+      ],
+      "retrieved_evidence_ids": [
+        "chunk:27cbe85f-95f9-598f-9372-11016ec001de",
+        "chunk:45f63daf-defd-5c2d-ab37-dc1b504a3e75",
+        "chunk:85b380df-2b36-55a6-b097-c3f0fbacef6f",
+        "chunk:8943e472-c15a-5a17-94ac-a84647746b25",
+        "chunk:febd3593-e09a-57a3-8fe3-9c18f33ec045"
+      ],
+      "cited_evidence_ids": [
+        "chunk:45f63daf-defd-5c2d-ab37-dc1b504a3e75",
+        "chunk:85b380df-2b36-55a6-b097-c3f0fbacef6f",
+        "chunk:8943e472-c15a-5a17-94ac-a84647746b25"
+      ],
+      "expected_entity_ids": [
+        "10ef9493-476d-5fc7-aab2-2e3bedeb66fd"
+      ],
+      "linked_entity_ids": [
+        "10ef9493-476d-5fc7-aab2-2e3bedeb66fd"
+      ],
+      "expected_path_edge_ids": [],
+      "retrieved_path_edge_ids": [],
+      "evidence_recall": 0.5,
+      "evidence_precision": 0.2,
+      "entity_coverage": 1.0,
+      "path_recall": 1.0,
+      "citation_precision": 0.3333333333333333,
+      "citation_recall": 0.5,
+      "unsupported_citations": 0,
+      "required_fact_coverage": 1.0,
+      "expected_forbidden_facts": [],
+      "forbidden_fact_hits": [],
+      "stale_answer": false,
+      "refused": false,
+      "false_refusal": false,
+      "verifier_flag": false,
+      "retrieval_attempts": 0,
+      "max_vector_similarity": 0.791124654382708,
+      "latency_ms": 7687.568061999627,
+      "prompt_tokens": 794,
+      "completion_tokens": 128,
+      "cost_usd": 0.0,
+      "decision": {
+        "retrieval_mode": "VECTOR_ONLY",
+        "governance": "AUTO_APPROVE",
+        "disposition": "AUTO_APPROVE",
+        "risk_score": 0.0,
+        "confidence": 0.5,
+        "reason_codes": [
+          "evaluation_fixed_mode"
+        ],
+        "alpha": 0.1,
+        "provider": "evaluation"
+      },
+      "correctness": true,
+      "error": null
+    },
+    {
+      "case_id": "ambiguous-lease-ownership",
+      "category": "ambiguous",
+      "mode": "VECTOR_ONLY",
+      "query": "Does the lease lifecycle belong to the Vault Token or to the dynamic database credential issued for a database?",
+      "answer": "The lease model applies to both Vault Tokens when issued as service tokens and dynamic database credentials. A Vault Token Record carries lease metadata when issued as a service token. A Dynamic Database Credential Record generated by a database secrets engine is always accompanied by a lease. Vault creates a lease for every dynamic secret and service type authentication token. The lease ID is the handle used to manage the lifecycle of a specific dynamic database credential. Clients use the lease ID to renew or revoke dynamic database credentials.",
+      "expected_evidence_ids": [
+        "chunk:7bfae0df-e5fd-566b-82a8-843797789f65",
+        "chunk:bb80391f-ac50-574a-a429-948ca122db29",
+        "chunk:d87d8028-b12d-53f6-bf88-215ce5228719",
+        "edge:3d916537-3754-5142-8acc-000683568dc9",
+        "edge:8e3ff9f5-cc62-51f4-b14a-e6e43305bbbe",
+        "edge:bdc97554-86a7-5b4e-bf38-51e8e44a6858"
+      ],
+      "retrieved_evidence_ids": [
+        "chunk:74078612-7b1d-5a60-9adc-3115ab2bde97",
+        "chunk:8303abd7-9c73-50da-94da-393539e899f7",
+        "chunk:b2df1661-6f80-5c25-af11-ceac3ebc4aa2",
+        "chunk:b8cf7fe9-d7f7-56a8-b12c-c641f7057fc8",
+        "chunk:c9c5e063-a1c3-5c09-a659-666e077f0256"
+      ],
+      "cited_evidence_ids": [
+        "chunk:74078612-7b1d-5a60-9adc-3115ab2bde97",
+        "chunk:8303abd7-9c73-50da-94da-393539e899f7",
+        "chunk:b2df1661-6f80-5c25-af11-ceac3ebc4aa2",
+        "chunk:c9c5e063-a1c3-5c09-a659-666e077f0256"
+      ],
+      "expected_entity_ids": [
+        "2c67efdf-65a6-5517-b88b-d3540e767bb3",
+        "1a856084-22b8-5247-84d7-b44b9ede0c6b"
+      ],
+      "linked_entity_ids": [
+        "1a856084-22b8-5247-84d7-b44b9ede0c6b",
+        "2c67efdf-65a6-5517-b88b-d3540e767bb3"
+      ],
+      "expected_path_edge_ids": [],
+      "retrieved_path_edge_ids": [],
+      "evidence_recall": 0.0,
+      "evidence_precision": 0.0,
+      "entity_coverage": 1.0,
+      "path_recall": 1.0,
+      "citation_precision": 0.0,
+      "citation_recall": 0.0,
+      "unsupported_citations": 0,
+      "required_fact_coverage": 0.0,
+      "expected_forbidden_facts": [],
+      "forbidden_fact_hits": [],
+      "stale_answer": false,
+      "refused": false,
+      "false_refusal": false,
+      "verifier_flag": false,
+      "retrieval_attempts": 0,
+      "max_vector_similarity": 0.7225391381554275,
+      "latency_ms": 5024.292305000927,
+      "prompt_tokens": 792,
+      "completion_tokens": 158,
+      "cost_usd": 0.0,
+      "decision": {
+        "retrieval_mode": "VECTOR_ONLY",
+        "governance": "AUTO_APPROVE",
+        "disposition": "AUTO_APPROVE",
+        "risk_score": 0.0,
+        "confidence": 0.5,
+        "reason_codes": [
+          "evaluation_fixed_mode"
+        ],
+        "alpha": 0.1,
+        "provider": "evaluation"
+      },
+      "correctness": false,
+      "error": null
+    },
+    {
+      "case_id": "ambiguous-agent-or-proxy",
+      "category": "ambiguous",
+      "mode": "VECTOR_ONLY",
+      "query": "Which component automatically renews cached tokens and leases: Vault Agent Process or Vault Proxy?",
+      "answer": "The Vault Agent process manages the renewals of cached tokens and leases. The Vault Agent manages the renewal of cached tokens and leases to ensure credentials remain valid without client intervention. Vault Agent handles the renewal process for locally retrieved dynamic secrets.",
+      "expected_evidence_ids": [
+        "chunk:12089d8a-9add-5b83-94e5-5f25d59f3c56",
+        "chunk:36ae8d61-c9e0-5977-b845-1cec2083c809",
+        "chunk:b7519272-da97-5802-a9a3-2cf8da49df5e",
+        "edge:261faa29-31e5-52c9-a85a-e7a5d6eb5b9d",
+        "edge:2b0806f3-7305-5478-88f8-5c3ed74f14a6",
+        "edge:e0afb869-c4b3-581b-a93d-224d47f8fb66",
+        "edge:e7d37ac2-b077-526f-83ee-e34f8f45e79c"
+      ],
+      "retrieved_evidence_ids": [
+        "chunk:35885b9f-7dcc-5159-800c-1bd8567b8e82",
+        "chunk:58202de3-7a24-58dd-be99-303e57d299a9",
+        "chunk:5f001d97-4940-5937-89ba-67ec44da758f",
+        "chunk:b7519272-da97-5802-a9a3-2cf8da49df5e",
+        "chunk:d2e512ac-827b-5082-9207-08a72ddd08ed"
+      ],
+      "cited_evidence_ids": [
+        "chunk:58202de3-7a24-58dd-be99-303e57d299a9",
+        "chunk:b7519272-da97-5802-a9a3-2cf8da49df5e",
+        "chunk:d2e512ac-827b-5082-9207-08a72ddd08ed"
+      ],
+      "expected_entity_ids": [
+        "7aea113e-5d34-5dbd-8ffc-2703a3a06785",
+        "755889de-95ca-5ebd-a3f7-14abc721b16b"
+      ],
+      "linked_entity_ids": [
+        "755889de-95ca-5ebd-a3f7-14abc721b16b",
+        "7aea113e-5d34-5dbd-8ffc-2703a3a06785"
+      ],
+      "expected_path_edge_ids": [],
+      "retrieved_path_edge_ids": [],
+      "evidence_recall": 0.14285714285714285,
+      "evidence_precision": 0.2,
+      "entity_coverage": 1.0,
+      "path_recall": 1.0,
+      "citation_precision": 0.3333333333333333,
+      "citation_recall": 0.14285714285714285,
+      "unsupported_citations": 0,
+      "required_fact_coverage": 1.0,
+      "expected_forbidden_facts": [],
+      "forbidden_fact_hits": [],
+      "stale_answer": false,
+      "refused": false,
+      "false_refusal": false,
+      "verifier_flag": false,
+      "retrieval_attempts": 0,
+      "max_vector_similarity": 0.7724860168653934,
+      "latency_ms": 8364.109181999083,
+      "prompt_tokens": 804,
+      "completion_tokens": 86,
+      "cost_usd": 0.0,
+      "decision": {
+        "retrieval_mode": "VECTOR_ONLY",
+        "governance": "AUTO_APPROVE",
+        "disposition": "AUTO_APPROVE",
+        "risk_score": 0.0,
+        "confidence": 0.5,
+        "reason_codes": [
+          "evaluation_fixed_mode"
+        ],
+        "alpha": 0.1,
+        "provider": "evaluation"
+      },
+      "correctness": true,
+      "error": null
+    },
+    {
+      "case_id": "unanswerable-css-grafana-sidebar",
+      "category": "unanswerable",
+      "mode": "VECTOR_ONLY",
+      "query": "Which CSS media query breakpoint controls the collapsed sidebar on the Grafana dashboard?",
+      "answer": "I could not verify any claims against the retrieved evidence. Please rephrase the question or provide more authoritative documents.",
+      "expected_evidence_ids": [],
+      "retrieved_evidence_ids": [
+        "chunk:0218b613-285d-5d1c-a93a-17d9380223db",
+        "chunk:5351ed2f-a253-57ce-95ea-aa419628bbab",
+        "chunk:6e9240b8-0cb5-5ade-a065-d8a9e8dd4c15",
+        "chunk:ec0a46c2-15de-53d6-b478-6e9db2e9874d",
+        "chunk:fd85a25d-a5af-550b-bc74-646dd7afa099"
+      ],
+      "cited_evidence_ids": [],
+      "expected_entity_ids": [],
+      "linked_entity_ids": [],
+      "expected_path_edge_ids": [],
+      "retrieved_path_edge_ids": [],
+      "evidence_recall": 1.0,
+      "evidence_precision": 0.0,
+      "entity_coverage": 1.0,
+      "path_recall": 1.0,
+      "citation_precision": 1.0,
+      "citation_recall": 1.0,
+      "unsupported_citations": 0,
+      "required_fact_coverage": 1.0,
+      "expected_forbidden_facts": [],
+      "forbidden_fact_hits": [],
+      "stale_answer": false,
+      "refused": true,
+      "false_refusal": false,
+      "verifier_flag": true,
+      "retrieval_attempts": 0,
+      "max_vector_similarity": 0.2036828943795317,
+      "latency_ms": 25.161380999634275,
+      "prompt_tokens": 0,
+      "completion_tokens": 0,
+      "cost_usd": 0.0,
+      "decision": {
+        "retrieval_mode": "VECTOR_ONLY",
+        "governance": "AUTO_APPROVE",
+        "disposition": "AUTO_APPROVE",
+        "risk_score": 0.0,
+        "confidence": 0.5,
+        "reason_codes": [
+          "evaluation_fixed_mode"
+        ],
+        "alpha": 0.1,
+        "provider": "evaluation"
+      },
+      "correctness": true,
+      "error": null
+    },
+    {
+      "case_id": "unanswerable-dishwasher-energy-star",
+      "category": "unanswerable",
+      "mode": "VECTOR_ONLY",
+      "query": "How many gallons of water does a commercial dishwashing cycle use under the ENERGY STAR standard?",
+      "answer": "I could not verify any claims against the retrieved evidence. Please rephrase the question or provide more authoritative documents.",
+      "expected_evidence_ids": [],
+      "retrieved_evidence_ids": [
+        "chunk:109e3bf5-09f4-53ec-b6f3-f9d938dd4a95",
+        "chunk:4b0f2c4a-0298-5be6-a756-d328e11ecc20",
+        "chunk:859dc7c3-a3a2-5bb2-bab8-b727075370a1",
+        "chunk:d3fb5524-8cab-5750-858f-c2cd43688908",
+        "chunk:fdfc11b9-334a-52c2-9b74-ce8aa02a07a2"
+      ],
+      "cited_evidence_ids": [],
+      "expected_entity_ids": [],
+      "linked_entity_ids": [],
+      "expected_path_edge_ids": [],
+      "retrieved_path_edge_ids": [],
+      "evidence_recall": 1.0,
+      "evidence_precision": 0.0,
+      "entity_coverage": 1.0,
+      "path_recall": 1.0,
+      "citation_precision": 1.0,
+      "citation_recall": 1.0,
+      "unsupported_citations": 0,
+      "required_fact_coverage": 1.0,
+      "expected_forbidden_facts": [],
+      "forbidden_fact_hits": [],
+      "stale_answer": false,
+      "refused": true,
+      "false_refusal": false,
+      "verifier_flag": true,
+      "retrieval_attempts": 0,
+      "max_vector_similarity": 0.17537243672957126,
+      "latency_ms": 22.768999999243533,
+      "prompt_tokens": 0,
+      "completion_tokens": 0,
+      "cost_usd": 0.0,
+      "decision": {
+        "retrieval_mode": "VECTOR_ONLY",
+        "governance": "AUTO_APPROVE",
+        "disposition": "AUTO_APPROVE",
+        "risk_score": 0.0,
+        "confidence": 0.5,
+        "reason_codes": [
+          "evaluation_fixed_mode"
+        ],
+        "alpha": 0.1,
+        "provider": "evaluation"
+      },
+      "correctness": true,
+      "error": null
+    }
+  ],
+  "metadata": {
+    "embedding_dims": 1536,
+    "chunk_size_tokens": 120,
+    "retrieval_min_similarity": 0.3,
+    "retrieval_vector_top_k": 5,
+    "gate": "live_benchmark",
+    "status": "complete",
+    "partial_reason": null,
+    "suite": "vault",
+    "provider": "gemini",
+    "base_url": "https://generativelanguage.googleapis.com/v1beta/openai/",
+    "model": "gemini-3.1-flash-lite",
+    "temperature": 0.0,
+    "max_tokens": 2500,
+    "prompt_hash": "1ab65782b62a8999e1824877d3bca244229e7d82352ae5c41711c43b031c2769",
+    "embedding_source": "cache:openai/text-embedding-3-small",
+    "cache_hits": 0,
+    "cache_misses": 22,
+    "new_calls": 22,
+    "planned_calls": 26,
+    "completed_calls": 26,
+    "remaining_calls": 0,
+    "max_calls": 60,
+    "modes": [
+      "HYBRID_GRAPH",
+      "VECTOR_ONLY"
+    ],
+    "no_cache": false,
+    "git_sha": "c4da3c1",
+    "started_at": "2026-12-28T14:39:24.794283+00:00",
+    "finished_at": "2026-12-28T14:43:23.978736+00:00"
+  }
+}

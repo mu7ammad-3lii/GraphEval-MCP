@@ -1,0 +1,37 @@
+{
+  "schema_version": 1,
+  "provider": "gemini",
+  "model": "gemini-3.1-flash-lite",
+  "picks": [
+    {
+      "suite": "supply_chain",
+      "case_id": "bridge-cloudfoundry-spring4shell",
+      "modes": ["HYBRID_GRAPH", "VECTOR_ONLY"],
+      "title": "Transitive Spring4Shell exposure through Cloud Foundry"
+    },
+    {
+      "suite": "supply_chain",
+      "case_id": "multi-spring4shell-kev",
+      "modes": ["HYBRID_GRAPH", "VECTOR_ONLY"],
+      "title": "Spring4Shell governed by the CISA KEV Catalog"
+    },
+    {
+      "suite": "supply_chain",
+      "case_id": "version-trap-next-16.3.0",
+      "modes": ["HYBRID_GRAPH", "VECTOR_ONLY"],
+      "title": "Version trap: npm:next@16.3.0 (unanswerable)"
+    },
+    {
+      "suite": "vault",
+      "case_id": "bridge-pod-to-auth-role",
+      "modes": ["HYBRID_GRAPH", "VECTOR_ONLY"],
+      "title": "Kubernetes Pod authentication to a Vault auth role"
+    },
+    {
+      "suite": "acme",
+      "case_id": "multi-gateway-ledger-retention",
+      "modes": ["HYBRID_GRAPH", "VECTOR_ONLY"],
+      "title": "Acme Gateway to ledger retention policy"
+    }
+  ]
+}
